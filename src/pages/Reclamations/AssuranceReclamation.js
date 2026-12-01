@@ -209,6 +209,8 @@ const AssuranceReclamation = (props) => {
       ? loadItemFromSessionStorage("app-user")
       : undefined;
   let hbt = user.posteDto.habilitations.split(",");
+  // Classer et contentieux : le serveur les réserve au Pilote et à H5 ; le DE sans H5 consulte seulement
+  const peutClasser = hbt.includes("H5") || user.additionalRole !== "DE";
 
   const [open, setOpen] = React.useState(false);
   const [couleur, setCouleur] = React.useState(false);
@@ -1345,7 +1347,7 @@ const AssuranceReclamation = (props) => {
           unit={props.unit}
           created_by={props.created_by}
           creationDate={creationDate}
-          visibleActions={props.authorize ? ['classer', 'contentieux'] : ['contentieux']}
+          visibleActions={peutClasser ? ['classer', 'contentieux'] : []}
           onActionOverride={(key) => {
             if (key === 'classer') handleModal({ preventDefault: () => {} });
             if (key === 'contentieux') { setRecours([]); setShowContentieuxModal(true); }

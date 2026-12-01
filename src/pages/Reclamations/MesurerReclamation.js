@@ -1392,65 +1392,46 @@ const MesurerReclamation = (props) => {
     mesureForm = "";
   }
 
+  // Désapprobation (règle de l'ancienne version) : le DE seulement, motif obligatoire ; le serveur refuse les autres.
   let deForm = "";
   if (addR === "DE") {
     deForm = (
-      <>
-        <div className="row">
-          <div className="col s12">
-            <details>
-              <summary className="text-details pb-5">
-                Vous n'êtes pas d'accord avec la solution proposée ?
-              </summary>
-
-              <div className="col s12 input-field">
-                <textarea
-                  id="motif"
-                  name="motif"
-                  placeholder=""
-                  className="materialize-textarea textarea-size"
-                  value={props.motif}
-                  onChange={(e) => props.motifChanged(e.target.value)}
-                ></textarea>
-                <label htmlFor="content" className={"active"}>
-                  Motif de désapprobation
-                </label>
-                <small className="errorTxt4">
-                  <div id="cpassword-error" className="error">
-                    {props.errors !== undefined ? props.errors.motif : ""}
-                  </div>
-                </small>
-              </div>
-              <div className="col s12 display-flex justify-content-end mt-3">
-                {actif !== undefined && actif ? (
-                  <>
-                    <LoadingButton
-                      onClick={handleDisapprove}
-                      className="waves-effect waves-effect-b waves-light btn-small mr-1 red-text red lighten-4"
-                      loading={props.etat2}
-                      loadingPosition="end"
-                      endIcon={<SaveIcon />}
-                      variant="contained"
-                      sx={{ textTransform: "initial" }}
-                    >
-                      <span>Désapprouver</span>
-                    </LoadingButton>
-                  </>
-                ) : (
-                  <div className="card-alert card red lighten-5">
-                    <div className="card-content red-text">
-                      <ul>Veuillez activer une licence.</ul>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </details>
-          </div>
+      <details style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", padding: "16px 24px" }}>
+        <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#1e293b" }}>
+          Vous n'êtes pas d'accord avec la solution proposée ?
+        </summary>
+        <div style={{ marginTop: 14 }}>
+          <label htmlFor="motif" style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#475569", marginBottom: 6 }}>
+            Motif de désapprobation <span style={{ color: "#dc2626" }}>*</span>
+          </label>
+          <textarea
+            id="motif"
+            name="motif"
+            rows={3}
+            value={props.motif || ""}
+            onChange={(e) => props.motifChanged(e.target.value)}
+            style={{ width: "100%", minHeight: 80, border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 14px", fontSize: 13, color: "#1e293b", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }}
+          />
+          {props.errors?.motif && <div style={{ color: "#ef4444", fontSize: 12, marginTop: 6 }}>{props.errors.motif}</div>}
+          {actif !== undefined && actif ? (
+            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
+              <LoadingButton
+                onClick={handleDisapprove}
+                loading={Boolean(props.etat2)}
+                loadingPosition="end"
+                endIcon={<SaveIcon />}
+                variant="outlined"
+                sx={{ textTransform: "none", borderRadius: 2, fontWeight: 600, color: "#b91c1c", borderColor: "#fecaca", background: "#fef2f2", "&:hover": { background: "#fee2e2", borderColor: "#b91c1c" } }}
+              >
+                <span>Désapprouver</span>
+              </LoadingButton>
+            </div>
+          ) : (
+            <div style={{ color: "#b91c1c", fontSize: 12.5, marginTop: 10 }}>Veuillez activer une licence.</div>
+          )}
         </div>
-      </>
+      </details>
     );
-  } else {
-    deForm = "";
   }
 
   let content = [];
@@ -1909,6 +1890,7 @@ const MesurerReclamation = (props) => {
                       );
                     })()}
 
+                    {deForm}
                   </div>
                 );
               })(),

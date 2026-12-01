@@ -204,6 +204,7 @@ import AutorenewIcon from "@mui/icons-material/Autorenew";
 import EmailDialog from "./widgets/EmailDialog";
 import { WarningAmber } from "@mui/icons-material";
 import { usePermissions } from "../Reclamations/widgets/usePermissions";
+import { raSansMain } from "../../Utils/perimetreRa";
 //import { KTApp } from "../../Utils/blockui";
 import { ButtonBase } from "@mui/material";
 import ClaimsKPIBar from "../Reclamations/components/ClaimsKPIBar";
@@ -372,6 +373,7 @@ const TraiterDenonciation = (props) => {
     isRa,
     raCanOpenSession,
   } = usePermissions(user, props);
+  const sansMain = raSansMain(user, props); // RA invité sur un dossier d'une autre agence
 
   // ── Hooks Phase 2/3 ──────────────────────────────────────────────────────
   const {
@@ -1765,7 +1767,7 @@ const TraiterDenonciation = (props) => {
         props.transmitted === "true" &&
         addR === "MOLDUE";
       const isRaNotTransmitted = user.ra === true && props.transmitted === "false";
-      const showTreatForm = hasTreatmentRole && (isCreatorNotTransmitted || isTransmittedToMoldue || isRaNotTransmitted);
+      const showTreatForm = !sansMain && hasTreatmentRole && (isCreatorNotTransmitted || isTransmittedToMoldue || isRaNotTransmitted);
       // les boutons ne sont affichés que si le vrai formulaire l'est (droit du niveau de risque compris)
       treatActionsVisible = showTreatForm && Boolean(props.authorize);
 
@@ -1891,6 +1893,15 @@ const TraiterDenonciation = (props) => {
               </div>
             )}
           </>
+        );
+      } else if (sansMain) {
+        treatForm = (
+          <TreatNotice tone="warn">
+            Cette dénonciation est d'une autre agence : vous pouvez la consulter, mais pas la traiter.
+            {showJoinBtn && props.session?.status === "OPEN" ? (
+              <><br />Vous êtes invité(e) à une session sur ce dossier : ouvrez l'onglet « Collaboratif » pour la rejoindre.</>
+            ) : null}
+          </TreatNotice>
         );
       } else if (!hasTreatmentRole) {
         treatForm = (
@@ -2173,7 +2184,7 @@ const TraiterDenonciation = (props) => {
           </div>
         );
 
-        if (hbt.includes("H6") || addR === "PILOTE" || (user.ra === true && props.transmitted === "false")) {
+        if (!sansMain && (hbt.includes("H6") || addR === "PILOTE" || (user.ra === true && props.transmitted === "false"))) {
           treatForm = (
             <>
               {personAffect}
@@ -2219,7 +2230,7 @@ const TraiterDenonciation = (props) => {
           tmp = "";
         }
 
-        if (hbt.includes("H6") || addR === "PILOTE" || (user.ra === true && props.transmitted === "false")) {
+        if (!sansMain && (hbt.includes("H6") || addR === "PILOTE" || (user.ra === true && props.transmitted === "false"))) {
           treatForm = (
             <>
               {afForm}
@@ -2922,6 +2933,7 @@ const TraiterDenonciation = (props) => {
 
   // Règles de l'ancienne version : ni Pilote ni H6, et le destinataire d'une transmission doit être MOLDUE.
   const canTransmit =
+    !sansMain &&
     (addR !== "PILOTE" && !hbt.includes("H6")) &&
     ((user.firstAndLastName === props.created_by && props.transmitted === "false") ||
       (user.firstAndLastName === props.transmittedTo && props.transmitted === "true" && addR === "MOLDUE") ||
@@ -2931,11 +2943,12 @@ const TraiterDenonciation = (props) => {
   // celui qui a transmis perd la main.
   const hasTransmittedIt = props.transmitted === "true" && user.firstAndLastName === props.transmittedBy;
   const canAffect =
-    props.status === "SAVED" && !hasTransmittedIt &&
+    !sansMain && props.status === "SAVED" && !hasTransmittedIt &&
     (hbt.includes("H6") || addR === "PILOTE" ||
       (user.ra === true && (props.transmitted !== "true" || props.transmittedTo === user.firstAndLastName)));
   // Réaffecter : un RA seulement si la dénonciation n'est pas transmise.
   const canReaffect =
+    !sansMain &&
     (hbt.includes("H6") || addR === "PILOTE" || (user.ra === true && props.transmitted === "false")) &&
     ["AFFECTED", "UNSATISFIED", "PARTIAL_SATISFIED", "CLASSED"].includes(props.status);
 
@@ -3346,7 +3359,7 @@ const TraiterDenonciation = (props) => {
           currentUser={user}
 
           visibleActions={[
-            (addR === "PILOTE" || hbt.includes("H6")) && props.status === "SAVED" && 'convertir',
+            !sansMain && (addR === "PILOTE" || hbt.includes("H6")) && props.status === "SAVED" && 'convertir',
             canAffect && 'affecter',
             canReaffect && 'reaffecter',
             canTransmit && 'transmettre',
