@@ -648,7 +648,8 @@ const TraiterReclamation = (props) => {
 
       let resp;
       if (resolveWaMode === "text") {
-        const message = getSolutionWhatsappMessage(claim);
+        // Texte de la solution seul : le service WhatsApp ajoute lui-même l'en-tête (sinon il apparaît deux fois)
+        const message = getSolutionTextToSend(claim);
         resp = await axios.post(
           HOST + "api/whatgpr/send-with-survey",
           {

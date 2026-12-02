@@ -112,7 +112,8 @@ export default function SendSolutionWhatsappDialog({
     onClose();
   };
 
-  const solutionMessage = `✅ Votre réclamation a été traitée.\n\n📋 Solution apportée :\n${solutionText || ""}`;
+  // Texte de la solution seul : le service WhatsApp ajoute lui-même « Votre réclamation a été traitée / Solution apportée »
+  const solutionMessage = solutionText || "";
 
   const handleSend = async () => {
     const to = toWhatsappJid(phone);
