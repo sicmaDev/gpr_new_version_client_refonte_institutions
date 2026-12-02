@@ -24,8 +24,21 @@ import {
   ecarterDoublon,
 } from "../../offline/syncQueue";
 import { runSync, retrySyncEntry } from "../../offline/syncManager";
-import { formatDate } from "../../Utils/utils";
+import { formatDate, formatDate3 } from "../../Utils/utils";
 import { notify } from "../../Utils/alert";
+
+// Date d'une réclamation déjà sur le serveur : elle arrive au format « 24-11-2026 10:00 », que formatDate ne sait
+// pas lire (erreur, donc page blanche). On la lit avec formatDate3 ; si le format est autre, on l'affiche telle quelle.
+const dateDoublon = (valeur) => {
+  if (!valeur) return null;
+  try {
+    const lue = formatDate3(String(valeur));
+    if (lue) return lue;
+    return isNaN(new Date(valeur).getTime()) ? String(valeur) : formatDate(valeur);
+  } catch {
+    return String(valeur);
+  }
+};
 
 // Page dédiée à la synchronisation des réclamations/dénonciations/suggestions
 // capturées offline (cf. audit "Offline — GPR" du 22/09/2026, section 9 —
@@ -68,8 +81,8 @@ const PD = "var(--gpr-primary-dark, #003d62)";
 
 // Réclamations existantes pour le même téléphone : l'utilisateur décide d'envoyer quand même ou non.
 const DoublonDialog = ({ entry, onClose, onEnvoyer, onEcarter, enCours }) => (
-  <Dialog open={!!entry} onClose={() => !enCours && onClose()} maxWidth="sm" fullWidth PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-    <div style={{ background: `linear-gradient(135deg, ${PD} 0%, ${P} 100%)`, padding: "18px 24px", display: "flex", alignItems: "center", gap: 12 }}>
+  <Dialog open={!!entry} onClose={() => !enCours && onClose()} maxWidth="sm" fullWidth scroll="paper" PaperProps={{ style: { borderRadius: 16 } }}>
+    <div style={{ background: `linear-gradient(135deg, ${PD} 0%, ${P} 100%)`, borderRadius: "16px 16px 0 0", padding: "18px 24px", display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
       <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <ContentCopyIcon style={{ color: "#fff", fontSize: 19 }} />
       </div>
@@ -81,7 +94,7 @@ const DoublonDialog = ({ entry, onClose, onEnvoyer, onEcarter, enCours }) => (
         <CloseIcon style={{ fontSize: 16 }} />
       </IconButton>
     </div>
-    <DialogContent sx={{ px: 3, pt: 2.5, pb: 1 }}>
+    <DialogContent sx={{ pl: 3, pr: 2, pt: 2.5, pb: 1.5 }}>
       <p style={{ margin: "0 0 12px", fontSize: 13.5, color: "#334155", lineHeight: 1.6 }}>
         Cette réclamation a été saisie hors ligne
         {entry?.client ? <> pour <strong>{entry.client}</strong></> : null}
@@ -93,16 +106,16 @@ const DoublonDialog = ({ entry, onClose, onEnvoyer, onEcarter, enCours }) => (
           <strong>Saisie hors ligne :</strong> {entry.contenu}
         </div>
       )}
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 280, overflowY: "auto" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingRight: 8 }}>
         {(entry?.doublons || []).map((d) => (
-          <div key={d.codeClient} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 12px" }}>
+          <div key={d.codeClient} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 14px", background: "#fff" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <strong style={{ fontFamily: "monospace", color: P }}>{d.codeClient}</strong>
               {d.statut && <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 20, background: "#f1f5f9", color: "#475569" }}>{d.statut}</span>}
               {d.autreAgence && <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 20, background: "var(--gpr-primary-light, #e6f0f6)", color: "var(--gpr-primary, #005081)" }}>Autre agence</span>}
             </div>
             <div style={{ fontSize: 12.5, color: "#475569", marginTop: 4 }}>
-              {[d.client, d.objet, d.agence, d.date ? formatDate(d.date) : null].filter(Boolean).join(" · ")}
+              {[d.client, d.objet, d.agence, dateDoublon(d.date)].filter(Boolean).join(" · ")}
             </div>
           </div>
         ))}
