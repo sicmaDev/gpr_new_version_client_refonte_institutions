@@ -10,7 +10,7 @@ import { notify } from '../../Utils/alert';
 import { KTApp } from '../../Utils/blockui';
 import { HOST } from '../../Utils/globals';
 import { loadItemFromLocalStorage, loadItemFromSessionStorage, saveItemToLocalStorage, saveItemToSessionStorage } from '../../Utils/utils';
-import { useThemeColors, getPagePrimary, darkenColor } from '../../context/ThemeColorsContext';
+import { useThemeColors, getPagePrimary, darkenColor, contrasteAvecBlanc } from '../../context/ThemeColorsContext';
 import { isAppearanceVisible } from '../../Utils/license';
 
 const SAVE_API = HOST + 'api/v1/config/setting/others/appearance/create';
@@ -20,6 +20,8 @@ const DEFAULT_COLOR = '#005081';
 const label = { display: 'block', fontSize: 12, fontWeight: 700, color: '#475569', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.4px' };
 const card  = { background: '#fff', borderRadius: 12, padding: '24px', boxShadow: '0 1px 4px rgba(0,0,0,0.08)', border: '1px solid #e2e8f0' };
 
+const hexValide = (c) => /^#[0-9A-Fa-f]{6}$/.test(c || '');
+
 const SectionTitle = ({ icon: Icon, title }) => (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
         <Icon sx={{ fontSize: 16, color: 'var(--gpr-primary, #005081)' }} />
@@ -28,8 +30,8 @@ const SectionTitle = ({ icon: Icon, title }) => (
 );
 
 const Apparence = () => {
-    const { setColors } = useThemeColors();
-    // option non incluse : la page reste visible mais en lecture seule (le serveur refuse aussi toute sauvegarde)
+    const { setColors, essai, essayer, arreterEssai } = useThemeColors();
+    // option non incluse : on peut essayer couleurs et logo dans l'aperçu, mais rien n'est enregistré (le serveur refuse aussi)
     const locked = !isAppearanceVisible();
 
     // Valeurs sauvegardées (référence pour Réinitialiser)
@@ -88,11 +90,29 @@ const Apparence = () => {
     }, []);
 
     const primary     = getPagePrimary({ sidebarColor, topbarColor });
+
+    // Lisibilité : le texte des boutons et des en-têtes reste blanc
+    const peuLisibles = [
+        hexValide(sidebarColor) && contrasteAvecBlanc(sidebarColor) < 3 ? 'la couleur Sidebar (boutons, en-têtes et menu)' : null,
+        hexValide(topbarColor) && contrasteAvecBlanc(topbarColor) < 3 ? 'la couleur Topbar (barre du haut)' : null,
+    ].filter(Boolean);
+
+    const handleEssayer = () => {
+        if (!hexValide(sidebarColor) || !hexValide(topbarColor)) {
+            notify('Couleur incomplète : utilisez le format #RRGGBB', 'error');
+            return;
+        }
+        essayer({ sidebarColor, topbarColor }, logo || null);
+        notify(locked
+            ? "Ceci est un essai : vous seul(e) voyez ces couleurs. Elles disparaîtront si vous actualisez la page. Pour les garder, contactez l'équipe SICMA."
+            : "Ceci est un essai : vous seul(e) voyez ces couleurs. Elles disparaîtront si vous actualisez la page. Pour les garder et les appliquer à tous, cliquez sur Sauvegarder.",
+            'info');
+    };
     const primaryDark = darkenColor(primary, 0.15);
 
     // Upload logo
     const readLogo = (file) => {
-        if (!file || locked) return;
+        if (!file) return;
         const ext = file.name.split('.').pop().toLowerCase();
         if (!['jpg', 'jpeg', 'png'].includes(ext)) {
             notify('Format non accepté. Utilisez JPG, JPEG ou PNG uniquement.', 'error');
@@ -109,20 +129,23 @@ const Apparence = () => {
 
     const handleFileInput   = (e) => { readLogo(e.target.files[0]); e.target.value = ''; };
     const handleDrop        = (e) => { e.preventDefault(); setIsDragging(false); readLogo(e.dataTransfer.files[0]); };
-    const handleZoneClick   = () => { if (!locked) fileInputRef.current?.click(); };
-    const handleDragOver    = (e) => { e.preventDefault(); if (!locked) setIsDragging(true); };
+    const handleZoneClick   = () => { fileInputRef.current?.click(); };
+    const handleDragOver    = (e) => { e.preventDefault(); setIsDragging(true); };
     const handleDragLeave   = () => setIsDragging(false);
 
     const handleReset = () => {
-        if (locked) return;
         setSidebarColor(DEFAULT_COLOR);
         setTopbarColor(DEFAULT_COLOR);
         setLogo(null);
+        if (locked) return; // aperçu seulement : l'application garde ses couleurs
         setColors({ sidebarColor: DEFAULT_COLOR, topbarColor: DEFAULT_COLOR }, null);
     };
 
     const handleSave = async () => {
-        if (locked) return;
+        if (locked) {
+            notify("Aperçu uniquement : la personnalisation de l'apparence n'est pas incluse dans votre offre. Contactez SICMA pour l'activer.", 'warning');
+            return;
+        }
         setSaving(true);
         KTApp.blockPage({ overlayColor: '#000000', type: 'v2', state: 'danger', message: 'Sauvegarde en cours...' });
         try {
@@ -186,12 +209,12 @@ const Apparence = () => {
                         Option non incluse dans votre abonnement
                     </Typography>
                     <Typography sx={{ fontSize: 12.5, color: '#64748B', mt: 0.4 }}>
-                        Cette page vous montre ce que permet la personnalisation de l'apparence. Pour l'activer, contactez SICMA.
+                        Vous pouvez essayer des couleurs et un logo : le résultat s'affiche dans l'aperçu, mais rien n'est enregistré. Pour activer cette option, contactez SICMA.
                     </Typography>
                 </Box>
             )}
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, ...(locked ? { '& input, & button': { cursor: 'not-allowed' } } : {}) }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
 
                 {/* ── Colonne gauche : configuration ── */}
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -206,14 +229,12 @@ const Apparence = () => {
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                     <input
                                         type="color"
-                                        disabled={locked}
                                         value={sidebarColor}
                                         onChange={e => setSidebarColor(e.target.value)}
                                         style={{ width: 40, height: 40, border: 'none', cursor: 'pointer', borderRadius: 8, padding: 0 }}
                                     />
                                     <input
                                         type="text"
-                                        disabled={locked}
                                         value={sidebarColor}
                                         onChange={e => { if (/^#[0-9A-Fa-f]{0,6}$/.test(e.target.value)) setSidebarColor(e.target.value); }}
                                         style={{ flex: 1, border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', fontSize: 13, fontFamily: 'monospace', outline: 'none' }}
@@ -225,14 +246,12 @@ const Apparence = () => {
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                     <input
                                         type="color"
-                                        disabled={locked}
                                         value={topbarColor}
                                         onChange={e => setTopbarColor(e.target.value)}
                                         style={{ width: 40, height: 40, border: 'none', cursor: 'pointer', borderRadius: 8, padding: 0 }}
                                     />
                                     <input
                                         type="text"
-                                        disabled={locked}
                                         value={topbarColor}
                                         onChange={e => { if (/^#[0-9A-Fa-f]{0,6}$/.test(e.target.value)) setTopbarColor(e.target.value); }}
                                         style={{ flex: 1, border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', fontSize: 13, fontFamily: 'monospace', outline: 'none' }}
@@ -240,6 +259,15 @@ const Apparence = () => {
                                 </Box>
                             </Box>
                         </Box>
+
+                        {peuLisibles.length > 0 && (
+                            <Box sx={{ mt: 2, p: 1.5, borderRadius: 2, background: '#FFFBEB', border: '1px solid #FDE68A' }}>
+                                <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#92400E' }}>Couleur trop claire</Typography>
+                                <Typography sx={{ fontSize: 12, color: '#92400E', mt: 0.3 }}>
+                                    Le texte blanc sera difficile à lire sur {peuLisibles.join(' et sur ')}. Choisissez une couleur plus foncée.
+                                </Typography>
+                            </Box>
+                        )}
 
                         <Box sx={{ mt: 2, p: 1.5, background: '#f8fafc', borderRadius: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
                             <Box sx={{ width: 20, height: 20, borderRadius: '50%', background: primary, border: '2px solid #e2e8f0' }} />
@@ -279,9 +307,7 @@ const Apparence = () => {
                                 cursor: 'pointer',
                                 transition: 'all 0.2s',
                                 minHeight: 120,
-                                opacity: locked ? 0.6 : 1,
-                                cursor: locked ? 'not-allowed' : 'pointer',
-                                '&:hover': locked ? {} : { borderColor: primary, background: primary + '11' }
+                                '&:hover': { borderColor: primary, background: primary + '11' }
                             }}
                         >
                             {logo ? (
@@ -299,7 +325,7 @@ const Apparence = () => {
 
                         {logo && (
                             <Box sx={{ mt: 1.5, textAlign: 'right' }}>
-                                <Button size="small" color="error" disabled={locked} onClick={() => setLogo(null)} sx={{ fontSize: 11 }}>
+                                <Button size="small" color="error" onClick={() => setLogo(null)} sx={{ fontSize: 11 }}>
                                     Supprimer le logo
                                 </Button>
                             </Box>
@@ -389,27 +415,36 @@ const Apparence = () => {
                     </Box>
 
                     <Typography sx={{ fontSize: 11, color: '#94a3b8', mt: 1.5, textAlign: 'center' }}>
-                        {locked ? 'Aperçu de la fonction (lecture seule)' : "L'aperçu se met à jour en temps réel • Les changements sont appliqués après sauvegarde"}
+                        {locked ? "Aperçu uniquement • Rien n'est enregistré, l'application garde ses couleurs" : "L'aperçu se met à jour en temps réel • Les changements sont appliqués après sauvegarde"}
+                    </Typography>
+
+                    {/* Essai sur toute l'application, pour cette personne seulement */}
+                    <Button
+                        fullWidth
+                        variant="outlined"
+                        onClick={essai ? arreterEssai : handleEssayer}
+                        sx={{ mt: 2, borderRadius: 2, textTransform: 'none', fontSize: 13 }}
+                    >
+                        {essai ? "Arrêter l'essai" : "Essayer sur toute l'application"}
+                    </Button>
+                    <Typography sx={{ fontSize: 11, color: '#94a3b8', mt: 0.8, textAlign: 'center' }}>
+                        Vous seul(e) voyez l'essai, sur tous les écrans, jusqu'à ce que vous l'arrêtiez ou rechargiez la page.
                     </Typography>
 
                     {/* Boutons */}
                     <Box sx={{ display: 'flex', gap: 1.5, mt: 2 }}>
-                        {!locked && (
-                            <Button
-                                variant="outlined"
-                                startIcon={<RestartAltIcon />}
-                                disabled={locked}
-                                onClick={handleReset}
-                                sx={{ flex: 1, borderRadius: 2, textTransform: 'none', fontSize: 13 }}
-                            >
-                                Réinitialiser
-                            </Button>
-                        )}
+                        <Button
+                            variant="outlined"
+                            startIcon={<RestartAltIcon />}
+                            onClick={handleReset}
+                            sx={{ flex: 1, borderRadius: 2, textTransform: 'none', fontSize: 13 }}
+                        >
+                            Réinitialiser
+                        </Button>
                         <LoadingButton
                             variant="contained"
                             startIcon={<SaveIcon />}
                             loading={saving}
-                            disabled={locked}
                             onClick={handleSave}
                             sx={{ flex: 2, borderRadius: 2, textTransform: 'none', fontSize: 13 }}
                         >

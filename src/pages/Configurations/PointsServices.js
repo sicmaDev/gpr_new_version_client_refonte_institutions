@@ -42,6 +42,7 @@ import AddDuplicateFormModal from "../../components/shared/AddDuplicateFormModal
 import LocalisationPointService, { localisationDepuis, localisationPourServeur, localisationVide, verifierLocalisation } from "./LocalisationPointService";
 import { enregistrerLocalisationApi, localisationsPointsServiceApi } from "../../apis/Rapports/CarteApi";
 import ViewModeToggle from "../../components/shared/ViewModeToggle";
+import ArbrePointsService from "../../components/shared/ArbrePointsService";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import PlaceIcon from "@mui/icons-material/Place";
 import BusinessIcon from "@mui/icons-material/Business";
@@ -913,7 +914,7 @@ const PointsServices = (props) => {
                             />
                         ))}
                     </Box>
-                    <ViewModeToggle value={viewMode} onChange={setViewMode} />
+                    <ViewModeToggle value={viewMode} onChange={setViewMode} avecArbre />
                 </Box>
 
                 {/* ── En-tête ── */}
@@ -960,7 +961,13 @@ const PointsServices = (props) => {
                 </Box>
 
                 {/* ── Vue tableau / cartes ── */}
-                {viewMode === "list" ? (
+                {viewMode === "tree" ? (
+                    <ArbrePointsService
+                        items={props.items}
+                        users={(() => { try { const u = loadItemFromLocalStorage("app-users") || loadItemFromSessionStorage("app-users"); return Array.isArray(u) ? u : []; } catch { return []; } })()}
+                        onEdit={(sp) => handleEditClick(sp)({ preventDefault: () => {} })}
+                    />
+                ) : viewMode === "list" ? (
                     <ConfigTable
                         items={filteredItems}
                         exportClassName="app-ps"

@@ -117,6 +117,7 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import LazyChartSkeleton from "./LazyChartSkeleton";
 import { data } from "jquery";
+import SelecteurPointsService from "../../components/shared/SelecteurPointsService";
 Chart.register(ChartDataLabels);
 Chart.register(...registerables);
 
@@ -425,6 +426,8 @@ const Global = (props) => {
     });
     optionsUnits = optionsUnits.filter((o) => defaultRaServicePoints.includes(o.value));
   }
+  // Points de service du périmètre, avec leur rattachement, pour le filtre en arbre
+  const pointsDuPerimetre = (Array.isArray(units) ? units : []).filter((u) => optionsUnits.some((o) => o.value === u.id));
 
   const pageTopRef = useRef(null);
   const reportRef = useRef(null);
@@ -3784,18 +3787,7 @@ const Global = (props) => {
                   {/* Points de service */}
                   <div>
                     <label style={filterLabelStyle}>Points de service</label>
-                    <Select
-                      isMulti
-                      styles={filterSelectStyles}
-                      placeholder="Tous"
-                      options={optionsUnits}
-                      value={optionsUnits.filter((o) => unit.includes(o.value))}
-                      onChange={(e) => {
-                        let arrau = [];
-                        for (let i = 0; i < (e || []).length; i++) arrau.push(e[i].value);
-                        setUnit(arrau);
-                      }}
-                    />
+                    <SelecteurPointsService points={pointsDuPerimetre} value={unit} onChange={setUnit} />
                   </div>
 
                 </div>

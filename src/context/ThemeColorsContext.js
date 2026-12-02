@@ -34,6 +34,17 @@ export const getPagePrimary = (colors) => {
     return colors.sidebarColor || DEFAULT_COLOR;
 };
 
+// Rapport de contraste entre une couleur et le blanc (1 à 21). Sous 3, un texte blanc posé dessus est difficile à lire.
+export const contrasteAvecBlanc = (hex) => {
+    try {
+        const h = hex.replace('#', '');
+        if (h.length !== 6) return 21;
+        const lin = (c) => { const v = parseInt(c, 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        const l = 0.2126 * lin(h.slice(0, 2)) + 0.7152 * lin(h.slice(2, 4)) + 0.0722 * lin(h.slice(4, 6));
+        return 1.05 / (l + 0.05);
+    } catch { return 21; }
+};
+
 // Picks white or dark text depending on how light the given background color is,
 // so text stays readable if an institution picks a near-white theme color.
 export const getContrastText = (hex) => {
@@ -56,7 +67,18 @@ const injectCssVars = (colors) => {
     document.documentElement.style.setProperty('--gpr-topbar',  colors.topbarColor  || DEFAULT_COLOR);
 };
 
-const ThemeColorsContext = createContext({ colors: DEFAULT_COLORS, setColors: () => {}, logo: null });
+const ThemeColorsContext = createContext({ colors: DEFAULT_COLORS, setColors: () => {}, logo: null, essai: false, essayer: () => {}, arreterEssai: () => {} });
+
+// Bandeau affiché pendant un essai d'apparence, sur tous les écrans, tant que l'essai n'est pas arrêté
+const BandeauEssai = ({ onArreter }) => (
+    <div style={{ position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 2000, display: 'flex', alignItems: 'center', gap: 12,
+        padding: '10px 14px 10px 18px', background: '#0F172A', color: '#fff', borderRadius: 12, boxShadow: '0 8px 24px rgba(15,23,42,0.3)',
+        fontFamily: 'inherit', fontSize: 13, maxWidth: 'calc(100vw - 32px)', flexWrap: 'wrap' }}>
+        <span>Essai d'apparence en cours : vous seul(e) voyez ces couleurs, elles disparaîtront si vous actualisez la page.</span>
+        <button type="button" onClick={onArreter} style={{ border: 'none', borderRadius: 8, padding: '6px 12px', background: '#fff', color: '#0F172A',
+            fontWeight: 700, fontSize: 12.5, cursor: 'pointer', fontFamily: 'inherit' }}>Arrêter l'essai</button>
+    </div>
+);
 
 const readAppearanceFromStorage = () => {
     try {
@@ -78,6 +100,9 @@ const readAppearanceFromStorage = () => {
 export const ThemeColorsProvider = ({ children }) => {
     const [colors, setColorsState] = useState(readAppearanceFromStorage);
     const [logo, setLogo] = useState(() => readAppearanceFromStorage().logo);
+    // Essai : couleurs et logo appliqués à tout l'écran de cette personne seulement, sans rien enregistrer
+    const [essai, setEssai] = useState(false);
+    const avantEssai = React.useRef(null);
 
     // Inject CSS variables whenever colors change
     useEffect(() => {
@@ -106,7 +131,27 @@ export const ThemeColorsProvider = ({ children }) => {
         return () => window.removeEventListener('gpr-auth-loaded', handler);
     }, []);
 
+    const essayer = (next, newLogo) => {
+        if (!avantEssai.current) avantEssai.current = { colors, logo };
+        setColorsState(next);
+        injectCssVars(next);
+        if (newLogo !== undefined) setLogo(newLogo || null);
+        setEssai(true);
+    };
+
+    const arreterEssai = () => {
+        const avant = avantEssai.current;
+        avantEssai.current = null;
+        setEssai(false);
+        if (!avant) return;
+        setColorsState(avant.colors);
+        injectCssVars(avant.colors);
+        setLogo(avant.logo);
+    };
+
     const setColors = (next, newLogo) => {
+        avantEssai.current = null;
+        setEssai(false);
         setColorsState(next);
         injectCssVars(next);
         if (newLogo !== undefined) setLogo(newLogo || null);
@@ -123,8 +168,9 @@ export const ThemeColorsProvider = ({ children }) => {
     };
 
     return (
-        <ThemeColorsContext.Provider value={{ colors, setColors, logo }}>
+        <ThemeColorsContext.Provider value={{ colors, setColors, logo, essai, essayer, arreterEssai }}>
             {children}
+            {essai && <BandeauEssai onArreter={arreterEssai} />}
         </ThemeColorsContext.Provider>
     );
 };

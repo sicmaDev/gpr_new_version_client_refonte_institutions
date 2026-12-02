@@ -3,6 +3,7 @@ import Select from "react-select";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { loadItemFromSessionStorage, selectableYears } from "../../Utils/utils";
+import SelecteurPointsService from "../../components/shared/SelecteurPointsService";
 
 const styles = {
   control: (base) => ({ ...base, height: 35, minHeight: 35 }),
@@ -113,6 +114,8 @@ const FiltreRapportForm = ({ value, onChange }) => {
     });
     optionsUnits = optionsUnits.filter((o) => defaultRaServicePoints.includes(o.value));
   }
+  // Points de service du périmètre, avec leur rattachement, pour le filtre en arbre
+  const pointsDuPerimetre = ps.filter((u) => optionsUnits.some((o) => o.value === u.id));
 
   const products = loadList("app-produits");
   const optionsProducts = products.map((product) => ({
@@ -281,15 +284,9 @@ const FiltreRapportForm = ({ value, onChange }) => {
           </div>
 
           <div className="col s12 m12 l12 input-field">
-            <Select
-              isMulti
-              className="react-select-container mt-4"
-              classNamePrefix="react-select"
-              placeholder="Tous"
-              options={optionsUnits}
-              value={optionsUnits.filter((o) => (value.unit ?? []).includes(o.value))}
-              onChange={(e) => update({ unit: (e ?? []).map((o) => o.value) })}
-            />
+            <div className="mt-4">
+              <SelecteurPointsService points={pointsDuPerimetre} value={value.unit ?? []} onChange={(ids) => update({ unit: ids })} />
+            </div>
             <label className="active">Points de service:</label>
           </div>
         </>

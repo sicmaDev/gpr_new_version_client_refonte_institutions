@@ -2,15 +2,17 @@ import React from "react";
 import { Box, Tooltip, IconButton } from "@mui/material";
 import TableRowsIcon from "@mui/icons-material/TableRows";
 import GridViewIcon from "@mui/icons-material/GridView";
+import AccountTreeIcon from "@mui/icons-material/AccountTree";
 
 /**
  * ViewModeToggle - Sélecteur de vue (tableau / cartes) en forme de pilule
  *
  * Props :
- *   value    : "list" | "card"
+ *   value    : "list" | "card" | "tree"
+ *   avecArbre: true pour proposer aussi la vue en arbre (facultatif)
  *   onChange : (mode: "list" | "card") => void
  */
-const ViewModeToggle = ({ value, onChange }) => {
+const ViewModeToggle = ({ value, onChange, avecArbre = false }) => {
   const baseBtnSx = {
     borderRadius: "8px",
     width: 34,
@@ -57,6 +59,17 @@ const ViewModeToggle = ({ value, onChange }) => {
           <GridViewIcon fontSize="small" />
         </IconButton>
       </Tooltip>
+      {avecArbre && (
+        <Tooltip title="Vue arbre">
+          <IconButton
+            size="small"
+            onClick={() => onChange("tree")}
+            sx={{ ...baseBtnSx, ...(value === "tree" ? activeSx : inactiveSx) }}
+          >
+            <AccountTreeIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
     </Box>
   );
 };
