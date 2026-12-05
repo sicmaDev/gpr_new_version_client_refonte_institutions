@@ -2171,7 +2171,7 @@ const EnregistrerReclamation = (props) => {
               <small className="errorTxt4"><div className="error">{props.errors?.recorded_at}</div></small>
             </div>
 
-            <div className="col l6 m12 s12 input-field" ref={collectRef}>
+            <div className="col l6 m6 s12 input-field" ref={collectRef}>
               <Select
                 value={props.collect ? { label: props.collectLibelle, value: props.collect } : "Sélectionner la modalité de dépôt"}
                 options={collectOptions}
@@ -2187,7 +2187,7 @@ const EnregistrerReclamation = (props) => {
               <small className="errorTxt4"><div className="error">{props.errors?.collect}</div></small>
             </div>
 
-            <div className="col l6 m12 s12 input-field" ref={subjectRef}>
+            <div className="col l6 m6 s12 input-field" ref={subjectRef}>
               <Select
                 value={props.subject ? { label: props.subjectLibelle, value: props.subject } : "Sélectionner la catégorie de l'objet"}
                 options={subjectOptions}
@@ -2221,7 +2221,7 @@ const EnregistrerReclamation = (props) => {
               <SuggestionIa suggestion={analyseIa.motif} valeurActuelle={props.underSubjectLibelle} onAppliquer={appliquerMotifIa} />
             </div>
 
-            <div className="col l6 m12 s12 input-field" ref={productRef}>
+            <div className="col l6 m6 s12 input-field" ref={productRef}>
               <Select
                 value={props.product ? { label: props.productLibelle, value: props.product } : "Sélectionner le produit"}
                 options={productOptions}
@@ -2237,7 +2237,7 @@ const EnregistrerReclamation = (props) => {
               <small className="errorTxt4"><div className="error">{props.errors?.product}</div></small>
             </div>
 
-            <div className="col l6 m12 s12 input-field" ref={unitRef}>
+            <div className="col l6 m6 s12 input-field" ref={unitRef}>
               <Select
                 value={props.unit ? { label: props.unitLibelle, value: props.unit } : "Sélectionner le point de service"}
                 options={unitOptions}
@@ -2335,7 +2335,7 @@ const EnregistrerReclamation = (props) => {
               <small className="errorTxt4"><div className="error">{props.errors?.lastname}</div></small>
             </div>
 
-            <div className="col l6 m12 s12 input-field" ref={addressRef}>
+            <div className="col l6 m6 s12 input-field" ref={addressRef}>
               <input
                 id="address"
                 name="address"
@@ -2350,7 +2350,7 @@ const EnregistrerReclamation = (props) => {
               <small className="errorTxt4"><div className="error">{props.errors?.address}</div></small>
             </div>
 
-            <div className="col l6 m12 s12 input-field" ref={phoneRef}>
+            <div className="col l6 m6 s12 input-field" ref={phoneRef}>
               <PhoneInput
                 international
                 countryCallingCodeEditable={false}
@@ -2428,7 +2428,7 @@ const EnregistrerReclamation = (props) => {
               <small className="errorTxt4"><div className="error">{props.errors?.email}</div></small>
             </div>
 
-            <div className="col l6 m12 s12 input-field" ref={genderRef}>
+            <div className="col l6 m6 s12 input-field" ref={genderRef}>
               <Select
                 value={props.gender ? { label: props.gender === "HOMME" ? "Homme" : "Femme", value: props.gender } : null}
                 options={genderOptions}
@@ -2444,7 +2444,7 @@ const EnregistrerReclamation = (props) => {
               <small className="errorTxt4"><div className="error">{props.errors?.gender}</div></small>
             </div>
 
-            <div className="col l6 m12 s12 input-field" ref={languageRef}>
+            <div className="col l6 m6 s12 input-field" ref={languageRef}>
               <Select
                 value={props.language ? { label: props.languageLibelle, value: props.language } : "Sélectionner la langue"}
                 options={languageOptions}
@@ -2460,7 +2460,7 @@ const EnregistrerReclamation = (props) => {
               <small className="errorTxt4"><div className="error">{props.errors?.language}</div></small>
             </div>
 
-            <div className="col l6 m12 s12 input-field">
+            <div className="col l6 m6 s12 input-field">
               <input
                 id="dossierimf"
                 name="dossierimf"
@@ -2608,47 +2608,47 @@ const EnregistrerReclamation = (props) => {
               <span style={{ color: "#424242", fontWeight: "600", fontSize: "14px" }}>Résumé de la réclamation</span>
             </div>
             <div style={{ padding: "4px 14px" }}>
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Client</span>
                 <span style={{ fontWeight: "500", fontSize: "13px" }}>{props.lastname}</span>
               </div>
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Téléphone</span>
                 <span style={{ fontWeight: "500", fontSize: "13px" }}>{cleanPhoneNumber(props.phone)}</span>
               </div>
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Genre</span>
                 <span style={{ fontWeight: "500", fontSize: "13px" }}>{props.gender}</span>
               </div>
               {props.email && (
-                <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+                <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                   <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Email</span>
                   <span style={{ fontWeight: "500", fontSize: "13px" }}>{props.email}</span>
                 </div>
               )}
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Produit</span>
                 <span style={{ fontWeight: "500", fontSize: "13px" }}>{props.productLibelle}</span>
               </div>
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Catégorie</span>
                 <span style={{ fontWeight: "500", fontSize: "13px" }}>{props.subjectLibelle}</span>
               </div>
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Motif</span>
                 <span style={{ fontWeight: "500", fontSize: "13px" }}>{props.underSubjectLibelle}</span>
               </div>
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Point de service</span>
                 <span style={{ fontWeight: "500", fontSize: "13px" }}>{props.unitLibelle}</span>
               </div>
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Date de réception</span>
                 <span style={{ fontWeight: "500", fontSize: "13px" }}>
                   {props.recorded_at ? moment(props.recorded_at, "DD-MM-YYYY HH:mm").format("DD MMMM YYYY [à] HH:mm") : "-"}
                 </span>
               </div>
-              <div style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
+              <div className="wz-recap-ligne" style={{ display: "flex", padding: "7px 0", borderBottom: "1px solid #f5f5f5" }}>
                 <span style={{ color: "#757575", width: "160px", fontSize: "13px", flexShrink: 0 }}>Contenu</span>
                 <span style={{ fontWeight: "500", fontSize: "13px", flex: 1 }}>
                   {props.content && props.content !== "#ReclamationAudio" && <span>{props.content}</span>}

@@ -1372,7 +1372,7 @@ const EnregistrerDenonciation = (props) => {
                             <small className="errorTxt4"><div className="error">{props.errors?.recorded_at}</div></small>
                         </div>
 
-                        <div className="col l6 m12 s12 input-field" ref={collectRef}>
+                        <div className="col l6 m6 s12 input-field" ref={collectRef}>
                             <Select
                                 value={props.collect ? { label: props.collectLibelle, value: props.collect } : "Sélectionner la modalité de dépôt"}
                                 options={collectOptions} className="react-select-container mt-4" classNamePrefix="react-select"
@@ -1382,7 +1382,7 @@ const EnregistrerDenonciation = (props) => {
                             <small className="errorTxt4"><div className="error">{props.errors?.collect}</div></small>
                         </div>
 
-                        <div className="col l6 m12 s12 input-field" ref={subjectRef}>
+                        <div className="col l6 m6 s12 input-field" ref={subjectRef}>
                             <Select
                                 value={props.subject ? { label: props.subjectLibelle, value: props.subject } : "Sélectionner la catégorie de l'objet"}
                                 options={subjectOptions} className="react-select-container mt-4" classNamePrefix="react-select"
@@ -1404,7 +1404,7 @@ const EnregistrerDenonciation = (props) => {
                             <SuggestionIa suggestion={analyseIa.motif} valeurActuelle={props.underSubjectLibelle} onAppliquer={appliquerMotifIa} />
                         </div>
 
-                        <div className="col l6 m12 s12 input-field" ref={productRef}>
+                        <div className="col l6 m6 s12 input-field" ref={productRef}>
                             <Select
                                 value={props.product ? { label: props.productLibelle, value: props.product } : "Sélectionner le produit"}
                                 options={productOptions} className="react-select-container mt-4" classNamePrefix="react-select"
@@ -1414,7 +1414,7 @@ const EnregistrerDenonciation = (props) => {
                             <small className="errorTxt4"><div className="error">{props.errors?.product}</div></small>
                         </div>
 
-                        <div className="col l6 m12 s12 input-field" ref={unitRef}>
+                        <div className="col l6 m6 s12 input-field" ref={unitRef}>
                             <Select
                                 value={props.unit ? { label: props.unitLibelle, value: props.unit } : "Sélectionner le point de service"}
                                 options={unitOptions} className="react-select-container mt-4" classNamePrefix="react-select"
@@ -1597,29 +1597,29 @@ const EnregistrerDenonciation = (props) => {
                             <span style={{ color: '#424242', fontWeight: '600', fontSize: '14px' }}>Résumé de la dénonciation</span>
                         </div>
                         <div style={{ padding: '4px 14px' }}>
-                            <div style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
+                            <div className="wz-recap-ligne" style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
                                 <span style={{ color: '#757575', width: '160px', fontSize: '13px', flexShrink: 0 }}>Produit</span>
                                 <span style={{ fontWeight: '600', fontSize: '13px' }}>{props.productLibelle}</span>
                             </div>
-                            <div style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
+                            <div className="wz-recap-ligne" style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
                                 <span style={{ color: '#757575', width: '160px', fontSize: '13px', flexShrink: 0 }}>Catégorie</span>
                                 <span style={{ fontWeight: '600', fontSize: '13px' }}>{props.subjectLibelle}</span>
                             </div>
-                            <div style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
+                            <div className="wz-recap-ligne" style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
                                 <span style={{ color: '#757575', width: '160px', fontSize: '13px', flexShrink: 0 }}>Motif</span>
                                 <span style={{ fontWeight: '600', fontSize: '13px' }}>{props.underSubjectLibelle}</span>
                             </div>
-                            <div style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
+                            <div className="wz-recap-ligne" style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
                                 <span style={{ color: '#757575', width: '160px', fontSize: '13px', flexShrink: 0 }}>Point de service</span>
                                 <span style={{ fontWeight: '600', fontSize: '13px' }}>{props.unitLibelle}</span>
                             </div>
-                            <div style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
+                            <div className="wz-recap-ligne" style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
                                 <span style={{ color: '#757575', width: '160px', fontSize: '13px', flexShrink: 0 }}>Date de réception</span>
                                 <span style={{ fontWeight: '600', fontSize: '13px' }}>
                                     {props.recorded_at ? moment(props.recorded_at, 'DD-MM-YYYY HH:mm').format('DD MMMM YYYY [à] HH:mm') : '-'}
                                 </span>
                             </div>
-                            <div style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
+                            <div className="wz-recap-ligne" style={{ display: 'flex', padding: '7px 0', borderBottom: '1px solid #f5f5f5' }}>
                                 <span style={{ color: '#757575', width: '160px', fontSize: '13px', flexShrink: 0 }}>Contenu</span>
                                 <span style={{ fontWeight: '600', fontSize: '13px', flex: 1 }}>
                                     {props.content && props.content !== '#ReclamationAudio' ? props.content : (!props.content && audioRecordings.length === 0 && !props.selectedItemAudio?.length ? '-' : null)}
