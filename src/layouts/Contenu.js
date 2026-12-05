@@ -97,8 +97,9 @@ export default function Contenu() {
                     theme.palette.mode === 'light'
                         ? theme.palette.grey[100]
                         : theme.palette.grey[900],
+                // Hauteur restante au-dessus du pied de page (colonne de Haut.js), au lieu de toute la fenêtre
                 flexGrow: 1,
-                height: '100vh',
+                minHeight: 0,
                 overflowY: 'scroll',
             }}
         >

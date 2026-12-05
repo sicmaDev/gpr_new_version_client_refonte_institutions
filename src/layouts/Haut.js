@@ -26,8 +26,8 @@ import { loadItemFromLocalStorage, loadItemFromSessionStorage } from '../Utils/u
 import { useHistory } from "react-router-dom";
 import WifiOffIcon from '@mui/icons-material/WifiOff';
 import logo from '../assets/images/logo_gpr.jpg';
-import Footer from './Footer';
-import { APP_OWNER, APP_OWNER_WEBSITE } from '../Utils/globals';
+import PiedDePage from './PiedDePage';
+import { APP_OWNER } from '../Utils/globals';
 import { licenseInfo } from '../apis/LoginApi';
 import { useThemeColors } from '../context/ThemeColorsContext';
 import useOnlineStatus from '../hooks/useOnlineStatus';
@@ -37,6 +37,14 @@ const LARGEUR_MOBILE = "(max-width: 992.99px)";
 
 
 const drawerWidth = 250;
+
+// Contenu et pied de page en colonne, à côté du menu : le contenu défile, le pied de page reste en bas
+const ContenuEtPied = ({ message }) => (
+  <div style={{ flexGrow: 1, minWidth: 0, height: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <Contenu/>
+    <PiedDePage message={message} />
+  </div>
+);
 
 const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
   ({ theme, open }) => ({
@@ -433,15 +441,7 @@ export const Haut = (props) => {
                 </div>
                 </div>
             </Drawer>
-            <Contenu/>
-            <footer style={{ padding: '10px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f1f5f9', ...(open && { marginLeft: 0 }) }}>
-              <span style={{ fontSize: 11, color: '#cbd5e1' }}>
-                &copy; {new Date().getFullYear()} <a href={APP_OWNER_WEBSITE} target="_blank" rel="noreferrer" style={{ color: '#94a3b8', textDecoration: 'none' }}>{APP_OWNER}</a>
-              </span>
-              {message !== undefined && (
-                <span style={{ fontSize: 12, color: '#EF4444', fontWeight: 600 }}>{message}</span>
-              )}
-            </footer>
+            <ContenuEtPied message={message} />
           </Box>
       
         </>
@@ -658,23 +658,7 @@ export const Haut = (props) => {
                 </div>
                 </div>
             </Drawer>
-            <Contenu/>
-
-            <footer
-              className="page-footer footer footer-static footer-light footer-bottom white navbar-border navbar-shadow">
-              <div className="footer-copyright" style={{ marginLeft: open ? `${drawerWidth}px` : '72px', transition: 'margin-left 0.2s' }}>
-                <div className="container"><span style={{ fontSize: 11 }}>&copy; {(new Date().getFullYear())} <a href={APP_OWNER_WEBSITE} target="_blank">{APP_OWNER}</a> Tous droits réservés.</span>
-                <span className="right hide-on-small-only hide"> <a href="#"></a></span></div>
-                {message !== undefined &&
-                  (<div className="" style={{color:"red",textAlign:"center",fontWeight:600,fontSize:"11px"}} >
-                    {message}
-                  </div>)
-                }
-              </div>
-
-            </footer>
-
-            {/* <Footer/> */}
+            <ContenuEtPied message={message} />
           </Box>
       
         </>
