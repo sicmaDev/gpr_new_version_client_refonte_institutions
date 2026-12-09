@@ -24,6 +24,7 @@ import {
   InputBase,
   Avatar,
   Chip,
+  useMediaQuery,
 } from "@mui/material";
 import {
   Refresh,
@@ -43,6 +44,7 @@ import {
   RestartAlt,
   Search,
   FiberManualRecord,
+  ArrowBack,
 } from "@mui/icons-material";
 import {
   getMessages,
@@ -75,6 +77,8 @@ import {
 
 // ─── Palette (alignée sur le thème GPR - var(--gpr-primary) + palette slate) ──
 const PRIMARY = "var(--gpr-primary, #005081)";
+// Téléphone (≤ 600 px) : comme WhatsApp, la liste OU la conversation occupe tout l'écran.
+const TELEPHONE = "@media (max-width: 600px)";
 const PRIMARY_DARK = "var(--gpr-primary-dark, #003d62)";
 const PRIMARY_LIGHT = "var(--gpr-primary-light, #00508122)";
 
@@ -214,6 +218,7 @@ const Bubble = ({ msg, selectionActive, selected, onToggle }) => {
       <Box
         sx={{
           maxWidth: "65%",
+          [TELEPHONE]: { maxWidth: "85%" },
           px: 1.4,
           py: 0.65,
           borderRadius: isSent ? "8px 8px 2px 8px" : "8px 8px 8px 2px",
@@ -318,7 +323,8 @@ const DateSep = ({ label }) => (
 
 // ─── Dialog type de conversion ───────────────────────────────────────────────
 const ConvertTypeDialog = ({ open, onClose, onSelect }) => (
-  <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+  <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth
+    PaperProps={{ sx: { [TELEPHONE]: { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
     <DialogTitle sx={{ pb: 1 }}>Convertir en plainte</DialogTitle>
     <DialogContent sx={{ pt: 2 }}>
       <Typography variant="body2" color="text.secondary" gutterBottom>
@@ -724,6 +730,8 @@ const WgprMain = () => {
   const [messages, setMessages] = useState([]);
   const [msgLoading, setMsgLoading] = useState(true);
   const [selectedContact, setSelectedContact] = useState(null);
+  // Téléphone : vrai sous 600 px (liste plein écran, puis conversation plein écran avec ←)
+  const telephone = useMediaQuery("(max-width: 600px)");
   const [selectionActive, setSelectionActive] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [showConvertDialog, setShowConvertDialog] = useState(false);
@@ -1107,6 +1115,12 @@ const WgprMain = () => {
     setSelectedIds([]);
   };
 
+  // Bouton ← (téléphone) : ferme la conversation et la sélection en cours, la liste revient
+  const revenirALaListe = () => {
+    cancelSelection();
+    setSelectedContact(null);
+  };
+
   const selectedMessages = useMemo(
     () => conversation.filter((m) => selectedIds.includes(m.id)),
     [conversation, selectedIds],
@@ -1199,6 +1213,8 @@ const WgprMain = () => {
   const showProgressCard = ["connecting", "authenticated", "syncing"].includes(
     syncState.phase,
   );
+  // Téléphone : ce qui remplace la liste (conversation ouverte, QR ou carte de synchronisation)
+  const panneauDroitVisible = !!selectedContact || showQR || showProgressCard;
 
   return (
     <Box
@@ -1222,7 +1238,7 @@ const WgprMain = () => {
         open={showConnectPopup}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
+        PaperProps={{ sx: { borderRadius: 3, overflow: "hidden", [TELEPHONE]: { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}
       >
         {/* Header */}
         <Box
@@ -1333,6 +1349,7 @@ const WgprMain = () => {
           flexWrap: "wrap",
           gap: 1.5,
           flexShrink: 0,
+          [TELEPHONE]: { px: 1.5, py: 1, gap: 1 },
         }}
       >
         {/* Titre + tabs */}
@@ -1377,8 +1394,8 @@ const WgprMain = () => {
           </Box>
         </Box>
 
-        {/* Statut + actions */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        {/* Statut + actions : sur téléphone, statut et ⟳ sur une ligne, bouton(s) en pleine largeur dessous */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, [TELEPHONE]: { flexBasis: "100%", flexWrap: "wrap", gap: 1, "& .MuiIconButton-root": { ml: "auto" }, "& .MuiButton-root": { order: 1, flexBasis: "100%", whiteSpace: "nowrap", minHeight: 40 } } }}>
           <Box
             sx={{
               display: "flex",
@@ -1539,6 +1556,7 @@ const WgprMain = () => {
           borderRadius: 2.5,
           overflow: "hidden",
           height: "calc(100vh - 175px)",
+          [TELEPHONE]: { height: "calc(100vh - 230px)", minHeight: 420 },
           display: "flex",
           boxShadow: "0 2px 12px rgba(0,0,0,0.12)",
           border: "1px solid #e2e8f0",
@@ -1548,6 +1566,7 @@ const WgprMain = () => {
         <Box
           sx={{
             width: 300,
+            [TELEPHONE]: { width: "100%", borderRight: 0, display: panneauDroitVisible ? "none" : "flex" },
             flexShrink: 0,
             bgcolor: "#FFFFFF",
             display: "flex",
@@ -1607,7 +1626,7 @@ const WgprMain = () => {
                 placeholder="Rechercher..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                sx={{ flex: 1, fontSize: 13, "& input": { p: 0 } }}
+                sx={{ flex: 1, fontSize: 13, "& input": { p: 0 }, [TELEPHONE]: { fontSize: 16 } }}
               />
               {searchQuery && (
                 <IconButton
@@ -1646,6 +1665,7 @@ const WgprMain = () => {
                     bgcolor: activeFilter === f.key ? PRIMARY : "#f1f5f9",
                     color: activeFilter === f.key ? "#fff" : "#64748b",
                     fontSize: 11.5,
+                    [TELEPHONE]: { fontSize: 13, px: 1.5, py: 0.6 },
                     fontWeight: activeFilter === f.key ? 700 : 500,
                     transition: "all 0.15s",
                     "&:hover": {
@@ -1752,6 +1772,7 @@ const WgprMain = () => {
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap",
                             maxWidth: 130,
+                            [TELEPHONE]: { maxWidth: "none", flex: 1, minWidth: 0 },
                           }}
                         >
                           {c.name || displayNumber(c.phone)}
@@ -1828,6 +1849,7 @@ const WgprMain = () => {
           <Box
             sx={{
               flex: 1,
+              [TELEPHONE]: { display: "none" },
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -1873,17 +1895,24 @@ const WgprMain = () => {
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: 1.5,
+                [TELEPHONE]: { px: 1, py: 1, gap: 1, flexWrap: "wrap" },
               }}
             >
-              {/* Avatar + nom + phone */}
+              {/* Avatar + nom + phone ; ← sur téléphone */}
               <Box
                 sx={{
                   display: "flex",
                   alignItems: "center",
                   gap: 1.25,
                   minWidth: 0,
+                  [TELEPHONE]: { gap: 0.75, flex: 1 },
                 }}
               >
+                {telephone && (
+                  <IconButton size="small" onClick={revenirALaListe} aria-label="Retour aux conversations" title="Retour aux conversations">
+                    <ArrowBack />
+                  </IconButton>
+                )}
                 <Avatar
                   sx={{
                     width: 40,
@@ -1903,6 +1932,7 @@ const WgprMain = () => {
                       fontSize: 14.5,
                       color: "#1e293b",
                       lineHeight: 1.3,
+                      [TELEPHONE]: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
                     }}
                   >
                     {selectedContactData?.name ||
@@ -1924,6 +1954,8 @@ const WgprMain = () => {
                   gap: 1,
                   flexWrap: "wrap",
                   justifyContent: "flex-end",
+                  // téléphone, mode sélection : compteur, tout sélectionner, Convertir et ✕ sur une 2e ligne
+                  [TELEPHONE]: selectionActive ? { flexBasis: "100%" } : {},
                 }}
               >
                 {/* Bouton sélectionner / mode sélection */}
@@ -1935,6 +1967,7 @@ const WgprMain = () => {
                     sx={{
                       fontSize: 11.5,
                       py: 0.4,
+                      [TELEPHONE]: { fontSize: 12.5, minHeight: 36 },
                       borderRadius: 1.5,
                       borderColor: "#e2e8f0",
                       color: "#64748b",
@@ -1983,6 +2016,7 @@ const WgprMain = () => {
                           "&:hover": { bgcolor: "#d97706" },
                           fontSize: 11.5,
                           py: 0.35,
+                          [TELEPHONE]: { fontSize: 12.5, minHeight: 36 },
                           borderRadius: 1.5,
                         }}
                       >
