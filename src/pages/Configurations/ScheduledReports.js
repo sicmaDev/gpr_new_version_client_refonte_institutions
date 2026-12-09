@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Autocomplete, Box, CircularProgress, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, ButtonBase, CircularProgress, TextField, Typography } from "@mui/material";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import PersonIcon from "@mui/icons-material/Person";
 import PublicIcon from "@mui/icons-material/Public";
@@ -12,7 +12,10 @@ import { listScheduledReports, testScheduledReport, updateScheduledReport, updat
 import { notify } from "../../Utils/alert";
 import { loadItemFromSessionStorage } from "../../Utils/utils";
 import { slaStatus } from "../../apis/Sla/SlaApi";
-import { SelectField, FieldLabel, fieldProps, Toggle, OutlineButton, SlaDialog, primarySx } from "../Sla/slaUi";
+import { SelectField, FieldLabel, fieldProps, Toggle, OutlineButton, SlaDialog, primarySx, outlineSx } from "../Sla/slaUi";
+
+// materialize.css colore en orange un bouton qui a le focus (button:focus), par exemple au retour d'une fenêtre
+const outlineFocusSx = { ...outlineSx, "&:focus": { backgroundColor: "#fff" } };
 
 const DEFAULT_TIMEZONE = "Africa/Porto-Novo";
 const P = "var(--gpr-primary, #005081)";
@@ -97,7 +100,7 @@ const currentUserEmail = () => {
 };
 
 const Field = ({ label, children, width = 200 }) => (
-    <Box sx={{ minWidth: width, flex: "0 1 auto" }}>
+    <Box sx={{ minWidth: width, flex: "0 1 auto", "@media (max-width: 600px)": { minWidth: 0, width: "100%", "& .MuiFormControl-root": { minWidth: 0, width: "100%" } } }}>
         <FieldLabel>{label}</FieldLabel>
         {children}
     </Box>
@@ -211,17 +214,16 @@ const ScheduledReports = () => {
     const fuseauActuel = (reports[0] && reports[0].timezone) || DEFAULT_TIMEZONE;
 
     return (
-        <div className="card-panel" style={{ borderRadius: 16, padding: "24px 26px", display: "flex", flexDirection: "column", gap: 18 }}>
-            {/* En-tête */}
-            <div>
-                <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "#0f172a" }}>Fréquences des alertes</h1>
-                <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>
-                    Fuseau horaire : <strong style={{ color: "#334155" }}>{fuseauActuel}</strong>{" · "}
-                    <button type="button" onClick={() => { setTimezone(fuseauActuel); setFuseauOuvert(true); }}
-                        style={{ border: "none", background: "none", padding: 0, color: P, fontWeight: 600, fontSize: 13, cursor: "pointer", textDecoration: "underline" }}>
-                        modifier
-                    </button>
-                </p>
+        <div className="card-panel tablette:m-0 tablette:p-4 telephone:p-3 telephone:gap-3.5" style={{ borderRadius: 16, padding: "24px 26px", display: "flex", flexDirection: "column", gap: 18 }}>
+            {/* En-tête : le bouton « Fuseau horaire » à droite du titre (dessous sur téléphone si la place manque) */}
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                <div>
+                    <h1 className="telephone:text-[19px]" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: "#0f172a" }}>Fréquences des alertes</h1>
+                    <p style={{ margin: "4px 0 0", fontSize: 13, color: "#64748b" }}>
+                        Fuseau horaire : <strong style={{ color: "#334155" }}>{fuseauActuel}</strong>
+                    </p>
+                </div>
+                <OutlineButton sx={outlineFocusSx} startIcon={<PublicIcon />} onClick={() => { setTimezone(fuseauActuel); setFuseauOuvert(true); }}>Fuseau horaire</OutlineButton>
             </div>
 
             {slaOn && (
@@ -233,9 +235,9 @@ const ScheduledReports = () => {
                 </Box>
             )}
 
-            {/* Tableau des rapports : un clic choisit le rapport à régler */}
-            <div style={{ border: "1px solid #f1f5f9", borderRadius: 12, overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
+            {/* Tableau des rapports : un clic choisit le rapport à régler (téléphone : les onglets ci-dessous) */}
+            <div className="telephone:hidden" style={{ border: "1px solid #f1f5f9", borderRadius: 12, overflowX: "auto" }}>
+                <table className="tablette:min-w-0 tablette:[&_th]:px-2.5 tablette:[&_td]:px-2.5" style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
                     <thead>
                         <tr style={{ background: "#f8fafc" }}>
                             <th style={th}>Rapport</th><th style={th}>Quand</th><th style={th}>Prochain envoi</th><th style={th}>Dernier envoi</th><th style={th}>État</th>
@@ -265,12 +267,31 @@ const ScheduledReports = () => {
                 </table>
             </div>
 
+            {/* Téléphone : onglets soulignés, un par rapport ; point vert = envoi activé, gris = désactivé.
+                Le « quand » et les dates sont dans le résumé du réglage. */}
+            <Box role="tablist" sx={{ display: "none", "@media (max-width: 600px)": { display: "flex", borderBottom: "1px solid #e2e8f0", mb: -0.5 } }}>
+                {reports.map((r) => {
+                    const actif = r.id === report?.id;
+                    return (
+                        <ButtonBase key={r.id} role="tab" aria-selected={actif} onClick={() => setChoisiId(r.id)}
+                            title={r.enabled ? "Envoi activé" : "Envoi désactivé"}
+                            sx={{ flex: 1, minWidth: 0, gap: 0.9, pt: 1.25, pb: 1.4, px: 0.5, mb: "-1px", fontSize: 13.5, fontWeight: actif ? 700 : 600,
+                                color: actif ? P : "#64748b", borderBottom: "3px solid", borderBottomColor: actif ? P : "transparent",
+                                // materialize.css colore en orange un bouton touché (button:focus)
+                                "&:focus, &:hover": { backgroundColor: "transparent" } }}>
+                            <Box component="span" sx={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: r.enabled ? "#16a34a" : "#cbd5e1" }} />
+                            <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(RECIPIENTS[r.recipientType] || RECIPIENTS.AGENTS).label}</Box>
+                        </ButtonBase>
+                    );
+                })}
+            </Box>
+
             {/* Réglage du rapport choisi */}
             {report && (() => {
                 const { label, description, Icon } = RECIPIENTS[report.recipientType] || RECIPIENTS.AGENTS;
                 return (
-                    <section style={{ border: "1px solid #e2e8f0", borderRadius: 14, overflow: "hidden" }}>
-                        <div style={{ background: `linear-gradient(135deg, ${PD} 0%, ${P} 100%)`, padding: "14px 20px", display: "flex", alignItems: "center", gap: 12 }}>
+                    <section className="telephone:border-0 telephone:rounded-xl" style={{ border: "1px solid #e2e8f0", borderRadius: 14, overflow: "hidden" }}>
+                        <div className="telephone:px-3.5 telephone:py-3" style={{ background: `linear-gradient(135deg, ${PD} 0%, ${P} 100%)`, padding: "14px 20px", display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ width: 34, height: 34, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                                 <Icon style={{ color: "#fff", fontSize: 19 }} />
                             </div>
@@ -280,7 +301,7 @@ const ScheduledReports = () => {
                             </div>
                         </div>
 
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, padding: 20 }}>
+                        <div className="telephone:grid-cols-1 telephone:gap-4 telephone:px-0 telephone:py-3.5" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, padding: 20 }}>
                             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
                                     <Toggle checked={!!report.enabled} onChange={(v) => update(report.id, "enabled", v)} />
@@ -333,7 +354,7 @@ const ScheduledReports = () => {
                             </div>
 
                             {/* Résumé : le réglage en clair et les dates données par le serveur */}
-                            <div style={{ background: "#f8fafc", borderRadius: 12, padding: "16px 18px", alignSelf: "start" }}>
+                            <div className="telephone:p-3.5" style={{ background: "#f8fafc", borderRadius: 12, padding: "16px 18px", alignSelf: "start" }}>
                                 <div style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 10 }}>
                                     <EventIcon style={{ color: P, fontSize: 20, marginTop: 1 }} />
                                     <div>
@@ -351,8 +372,8 @@ const ScheduledReports = () => {
                             </div>
                         </div>
 
-                        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, padding: "14px 20px", borderTop: "1px solid #f1f5f9", flexWrap: "wrap" }}>
-                            <OutlineButton startIcon={<SendIcon />} onClick={() => { setTestEmail(currentUserEmail()); setTestReport(report); }}>Tester l'envoi</OutlineButton>
+                        <div className="telephone:px-0 telephone:pt-3 telephone:pb-0 telephone:flex-nowrap telephone:[&>button]:flex-1 telephone:[&>button]:h-[42px]" style={{ display: "flex", justifyContent: "flex-end", gap: 10, padding: "14px 20px", borderTop: "1px solid #f1f5f9", flexWrap: "wrap" }}>
+                            <OutlineButton sx={outlineFocusSx} startIcon={<SendIcon />} onClick={() => { setTestEmail(currentUserEmail()); setTestReport(report); }}>Tester l'envoi</OutlineButton>
                             <LoadingButton variant="contained" sx={primarySx} loading={savingId === report.id} loadingPosition="start" startIcon={<SaveIcon />} onClick={() => saveReport(report)}>
                                 Enregistrer
                             </LoadingButton>

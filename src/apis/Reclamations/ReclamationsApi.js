@@ -114,10 +114,9 @@ export const listeTousStatuts = async (props) => {
             'Authorization': "Bearer " + loadItemFromSessionStorage('token')
         },
     };
-    await axios(config)
+    // Renvoie la liste, ou null si le chargement a échoué (la page affiche alors un message)
+    return axios(config)
         .then(async function (response) {
-
-            // console.log("response.data.content",response.data.content)
             // Fusionne avec les réclamations capturées localement (online ou
             // offline) pas encore synchronisées, pour qu'elles soient visibles
             // immédiatement sans attendre la prochaine synchro.
@@ -128,8 +127,8 @@ export const listeTousStatuts = async (props) => {
             return merged
         })
         .catch(function (error) {
-            // console.log("errorstatutliste",error)
-            return error;
+            console.error("Liste de toutes les réclamations :", error);
+            return null;
 
         });
 }
@@ -144,17 +143,15 @@ export const listeByStatut = async (props, state) => {
             'Authorization': "Bearer " + loadItemFromSessionStorage('token')
         },
     };
-    await axios(config)
+    // Renvoie la liste, ou null si le chargement a échoué (la page peut alors afficher un message)
+    return axios(config)
         .then(function (response) {
-            // console.log("mesureliste",response.data.content)
-            // console.log("response_______________________",response.data.content)
             props.itemsChanged(response.data.content)
-
             return response.data.content
         })
         .catch(function (error) {
-            // console.log("responseerror",error)
-            return error;
+            console.error("Liste des réclamations par statut :", error);
+            return null;
         });
 }
 
@@ -168,19 +165,16 @@ export const listeTreat = async (props) => {
             'Authorization': "Bearer " + loadItemFromSessionStorage('token')
         },
     };
-    await axios(config)
+    // Renvoie la liste, ou null si le chargement a échoué (la page affiche alors un message)
+    return axios(config)
         .then(function (response) {
-            // console.log("responsetreat", response.data.content)
-
             props.itemsChanged(response.data.content)
-
             return response.data.content
         })
         .catch(function (error) {
-            // console.log("responsetreaterror",error)
-            return error;
-        }
-        );
+            console.error("[reclamations] chargement de la liste à traiter impossible :", error?.message);
+            return null;
+        });
 }
 
 export const detailsTreat = async (props, code) => {
@@ -244,16 +238,15 @@ export const listeAssurance = async (props) => {
             'Authorization': "Bearer " + loadItemFromSessionStorage('token')
         },
     };
-    await axios(config)
+    // Renvoie la liste, ou null si le chargement a échoué (la page peut alors afficher un message)
+    return axios(config)
         .then(function (response) {
-
-            // console.log("responseassure",response.data.content)
             props.itemsChanged(response.data.content)
-
             return response.data.content
         })
         .catch(function (error) {
-            return error;
+            console.error("Liste des réclamations à assurer :", error);
+            return null;
         });
 }
 

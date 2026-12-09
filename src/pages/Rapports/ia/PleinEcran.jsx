@@ -2,6 +2,7 @@
 // onglets Visualisation / Tableau de données / SQL, choix du type, total et légende détaillée.
 import React, { useEffect, useState } from "react";
 import Dialog from "@mui/material/Dialog";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import BarChartIcon from "@mui/icons-material/BarChart";
@@ -24,6 +25,7 @@ const PleinEcran = ({ g, onFermer }) => {
   const [onglet, setOnglet] = useState("graphique");
   const [type, setType] = useState(g?.type || "barh");
   const [copie, setCopie] = useState(false);
+  const telephone = useMediaQuery("(max-width:600px)");
   useEffect(() => { setOnglet("graphique"); setType(g?.type || "barh"); }, [g]);
   if (!g) return null;
   const serie = g.serie || [];
@@ -31,8 +33,9 @@ const PleinEcran = ({ g, onFermer }) => {
   const copier = () => { navigator.clipboard?.writeText(g.sql || ""); setCopie(true); setTimeout(() => setCopie(false), 2000); };
 
   return (
-    <Dialog open={!!g} onClose={onFermer} maxWidth="lg" fullWidth PaperProps={{ style: { borderRadius: 16, overflow: "hidden", height: "88vh" } }}>
-      <div style={{ background: DEGRADE, padding: "16px 22px", display: "flex", alignItems: "center", gap: 12 }}>
+    <Dialog open={!!g} onClose={onFermer} maxWidth="lg" fullWidth fullScreen={telephone}
+      PaperProps={{ style: { borderRadius: telephone ? 0 : 16, overflow: "hidden", height: telephone ? "100%" : "88vh" } }}>
+      <div className="telephone:px-3.5 telephone:py-3" style={{ background: DEGRADE, padding: "16px 22px", display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <BarChartIcon style={{ color: "#fff", fontSize: 20 }} />
         </div>
@@ -45,23 +48,24 @@ const PleinEcran = ({ g, onFermer }) => {
         </IconButton>
       </div>
 
-      <div style={{ padding: "8px 22px", borderBottom: "1px solid #e5e7eb", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", background: "#f8fafc" }}>
+      <div className="telephone:px-3" style={{ padding: "8px 22px", borderBottom: "1px solid #e5e7eb", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", background: "#f8fafc" }}>
         <Onglet actif={onglet === "graphique"} onClick={() => setOnglet("graphique")} Icone={BarChartIcon}>Visualisation</Onglet>
         <Onglet actif={onglet === "tableau"} onClick={() => setOnglet("tableau")} Icone={TableChartOutlinedIcon}>Tableau de données</Onglet>
         {g.sql && <Onglet actif={onglet === "sql"} onClick={() => setOnglet("sql")} Icone={CodeIcon}>SQL</Onglet>}
-        <span style={{ flex: 1 }} />
+        {/* téléphone : le choix du type passe sur sa propre ligne */}
+        <span className="telephone:basis-full" style={{ flex: 1 }} />
         {onglet === "graphique" && serie.length > 0 && <ChoixType type={type} onChange={(t) => (t === "table" ? setOnglet("tableau") : setType(t))} avecTableau />}
       </div>
 
-      <div style={{ flex: 1, overflowY: "auto", padding: 22 }}>
+      <div className="telephone:p-3" style={{ flex: 1, overflowY: "auto", padding: 22 }}>
         {onglet === "graphique" && (serie.length === 0
           ? <div style={{ fontSize: 13, color: "#94a3b8" }}>Pas de valeurs chiffrées à représenter dans cette réponse.</div>
           : (
             <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "stretch" }}>
-              <div style={{ flex: "1 1 520px", minWidth: 0, border: "1px solid #e5e7eb", borderRadius: 12, padding: 12, background: "#fff" }}>
+              <div className="telephone:basis-full telephone:p-2" style={{ flex: "1 1 520px", minWidth: 0, border: "1px solid #e5e7eb", borderRadius: 12, padding: 12, background: "#fff" }}>
                 <GraphiqueIa serie={serie} type={type} hauteur={Math.max(420, type === "barh" ? serie.length * 40 + 40 : 0)} />
               </div>
-              <div style={{ flex: "0 0 280px", border: "1px solid #e5e7eb", borderRadius: 12, padding: 18, background: "#f8fafc", maxHeight: 480, overflowY: "auto" }}>
+              <div className="telephone:grow telephone:basis-full" style={{ flex: "0 0 280px", border: "1px solid #e5e7eb", borderRadius: 12, padding: 18, background: "#f8fafc", maxHeight: 480, overflowY: "auto" }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "#64748b", letterSpacing: 0.5 }}>TOTAL</div>
                 <div style={{ fontSize: 26, fontWeight: 800, color: "#0F172A", marginBottom: 12 }}>{total.toLocaleString("fr-FR")}</div>
                 <div style={{ borderTop: "1px solid #e5e7eb", paddingTop: 10, display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 700, color: "#0F172A", marginBottom: 8 }}>

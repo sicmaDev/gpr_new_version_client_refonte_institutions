@@ -18,12 +18,13 @@ const INST_API = HOST + 'api/v1/config/setting/others/institution/create';
 const DEFAULT_COLOR = '#005081';
 
 const label = { display: 'block', fontSize: 12, fontWeight: 700, color: '#475569', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.4px' };
-const card  = { background: '#fff', borderRadius: 12, padding: '24px', boxShadow: '0 1px 4px rgba(0,0,0,0.08)', border: '1px solid #e2e8f0' };
+const card  = { background: '#fff', borderRadius: 12, padding: '24px', boxShadow: '0 1px 4px rgba(0,0,0,0.08)', border: '1px solid #e2e8f0', minWidth: 0,
+                '@media (max-width: 900px)': { padding: '16px' }, '@media (max-width: 600px)': { padding: '14px' } };
 
 const hexValide = (c) => /^#[0-9A-Fa-f]{6}$/.test(c || '');
 
 const SectionTitle = ({ icon: Icon, title }) => (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2, '@media (max-width: 600px)': { mb: 1.5 } }}>
         <Icon sx={{ fontSize: 16, color: 'var(--gpr-primary, #005081)' }} />
         <Typography sx={{ fontSize: 12, fontWeight: 800, color: 'var(--gpr-primary, #005081)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{title}</Typography>
     </Box>
@@ -191,9 +192,9 @@ const Apparence = () => {
     };
 
     return (
-        <div className="card-panel pb-5" style={{ paddingBottom: 48 }}>
+        <div className="card-panel pb-5 tablette:m-0 tablette:p-4 telephone:p-3" style={{ paddingBottom: 48 }}>
             {/* En-tête */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3, '@media (max-width: 900px)': { mb: 2 } }}>
                 <Box sx={{ width: 38, height: 38, borderRadius: 2, background: '#EEF2FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <PaletteIcon sx={{ color: 'var(--gpr-primary, #005081)', fontSize: 20 }} />
                 </Box>
@@ -214,16 +215,16 @@ const Apparence = () => {
                 </Box>
             )}
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, '@media (max-width: 900px)': { gap: 2 } }}>
 
                 {/* ── Colonne gauche : configuration ── */}
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, '@media (max-width: 900px)': { gap: 2 } }}>
 
                     {/* Couleurs */}
                     <Box sx={card}>
                         <SectionTitle icon={PaletteIcon} title="Couleurs" />
 
-                        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, '@media (max-width: 600px)': { gridTemplateColumns: '1fr', gap: 1.5 } }}>
                             <Box>
                                 <span style={label}>Couleur Sidebar</span>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -237,7 +238,8 @@ const Apparence = () => {
                                         type="text"
                                         value={sidebarColor}
                                         onChange={e => { if (/^#[0-9A-Fa-f]{0,6}$/.test(e.target.value)) setSidebarColor(e.target.value); }}
-                                        style={{ flex: 1, border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', fontSize: 13, fontFamily: 'monospace', outline: 'none' }}
+                                        className="telephone:text-base telephone:py-[7px]"
+                                        style={{ flex: 1, minWidth: 0, border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', fontSize: 13, fontFamily: 'monospace', outline: 'none' }}
                                     />
                                 </Box>
                             </Box>
@@ -254,7 +256,8 @@ const Apparence = () => {
                                         type="text"
                                         value={topbarColor}
                                         onChange={e => { if (/^#[0-9A-Fa-f]{0,6}$/.test(e.target.value)) setTopbarColor(e.target.value); }}
-                                        style={{ flex: 1, border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', fontSize: 13, fontFamily: 'monospace', outline: 'none' }}
+                                        className="telephone:text-base telephone:py-[7px]"
+                                        style={{ flex: 1, minWidth: 0, border: '1.5px solid #e2e8f0', borderRadius: 8, padding: '8px 12px', fontSize: 13, fontFamily: 'monospace', outline: 'none' }}
                                     />
                                 </Box>
                             </Box>
@@ -307,6 +310,7 @@ const Apparence = () => {
                                 cursor: 'pointer',
                                 transition: 'all 0.2s',
                                 minHeight: 120,
+                                '@media (max-width: 600px)': { p: 2 },
                                 '&:hover': { borderColor: primary, background: primary + '11' }
                             }}
                         >
@@ -359,9 +363,9 @@ const Apparence = () => {
                             </Box>
                         </Box>
 
-                        <Box sx={{ display: 'flex', minHeight: 220 }}>
+                        <Box sx={{ display: 'flex', minHeight: 220, '@media (max-width: 600px)': { minHeight: 200 } }}>
                             {/* Mini sidebar */}
-                            <Box sx={{ width: 120, background: sidebarColor, p: 1.5, display: 'flex', flexDirection: 'column', gap: 0.8 }}>
+                            <Box sx={{ width: 120, flexShrink: 0, background: sidebarColor, p: 1.5, display: 'flex', flexDirection: 'column', gap: 0.8, '@media (max-width: 600px)': { width: 96, p: '10px 8px' } }}>
                                 {['Tableau de bord', 'Réclamations', 'Suggestions', 'Rapports', 'Configurations'].map((item) => (
                                     <Box key={item} sx={{ px: 1, py: 0.6, borderRadius: 1.5, background: 'rgba(255,255,255,0.12)' }}>
                                         <Typography sx={{ fontSize: 9, color: 'rgba(255,255,255,0.85)', fontWeight: 500 }}>{item}</Typography>
@@ -370,7 +374,7 @@ const Apparence = () => {
                             </Box>
 
                             {/* Mini contenu */}
-                            <Box sx={{ flex: 1, p: 1.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                            <Box sx={{ flex: 1, minWidth: 0, p: 1.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                                 {/* KPI cards - fidèles au vrai StatCard */}
                                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
                                     {[{ label: 'Réclamations', val: '12' }, { label: 'Traités', val: '8' }].map((kpi) => (
@@ -423,7 +427,7 @@ const Apparence = () => {
                         fullWidth
                         variant="outlined"
                         onClick={essai ? arreterEssai : handleEssayer}
-                        sx={{ mt: 2, borderRadius: 2, textTransform: 'none', fontSize: 13 }}
+                        sx={{ mt: 2, borderRadius: 2, textTransform: 'none', fontSize: 13, '@media (max-width: 600px)': { height: 42 } }}
                     >
                         {essai ? "Arrêter l'essai" : "Essayer sur toute l'application"}
                     </Button>
@@ -432,12 +436,12 @@ const Apparence = () => {
                     </Typography>
 
                     {/* Boutons */}
-                    <Box sx={{ display: 'flex', gap: 1.5, mt: 2 }}>
+                    <Box sx={{ display: 'flex', gap: 1.5, mt: 2, '@media (max-width: 600px)': { gap: 1 } }}>
                         <Button
                             variant="outlined"
                             startIcon={<RestartAltIcon />}
                             onClick={handleReset}
-                            sx={{ flex: 1, borderRadius: 2, textTransform: 'none', fontSize: 13 }}
+                            sx={{ flex: 1, borderRadius: 2, textTransform: 'none', fontSize: 13, whiteSpace: 'nowrap', '@media (max-width: 600px)': { height: 42 } }}
                         >
                             Réinitialiser
                         </Button>
@@ -446,7 +450,7 @@ const Apparence = () => {
                             startIcon={<SaveIcon />}
                             loading={saving}
                             onClick={handleSave}
-                            sx={{ flex: 2, borderRadius: 2, textTransform: 'none', fontSize: 13 }}
+                            sx={{ flex: 2, borderRadius: 2, textTransform: 'none', fontSize: 13, whiteSpace: 'nowrap', '@media (max-width: 600px)': { flex: 1, height: 42 } }}
                         >
                             Sauvegarder
                         </LoadingButton>

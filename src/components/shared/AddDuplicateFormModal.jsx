@@ -166,10 +166,10 @@ const AddDuplicateFormModal = ({
       onClose={handleClose}
       fullWidth
       maxWidth={maxWidth}
-      PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}
+      PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}
     >
       {/* ── Header ── */}
-      <div style={{
+      <div className="telephone:px-4 telephone:py-3.5" style={{
         background: "var(--gpr-primary, #005081)",
         padding: "18px 24px",
         display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -205,7 +205,7 @@ const AddDuplicateFormModal = ({
           <React.Fragment key={formIdx}>
             {/* Séparateur entre instances */}
             {formIdx > 0 && (
-              <Divider sx={{ mx: 3 }}>
+              <Divider sx={{ mx: 3, "@media (max-width: 600px)": { mx: 2 } }}>
                 <span style={{
                   fontSize: 11, fontWeight: 700, color: "#94a3b8",
                   background: "#f8fafc", padding: "2px 10px", borderRadius: 20,
@@ -216,7 +216,7 @@ const AddDuplicateFormModal = ({
             )}
 
             {/* Instance de formulaire */}
-            <div style={{
+            <div className="telephone:p-4" style={{
               padding: "20px 24px",
               background: formIdx % 2 === 0 ? "#fff" : "#fafbff",
               position: "relative",
@@ -248,7 +248,7 @@ const AddDuplicateFormModal = ({
               </div>
 
               {/* Grille des champs */}
-              <div style={{
+              <div className="telephone:grid-cols-1" style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(2, 1fr)",
                 gap: 14,
@@ -271,6 +271,7 @@ const AddDuplicateFormModal = ({
                       f.render(form[f.key], (val) => handleChange(formIdx, f.key, val), formIdx)
                     ) : f.type === "textarea" ? (
                       <textarea
+                        className="telephone:text-base"
                         value={form[f.key]}
                         onChange={(e) => handleChange(formIdx, f.key, e.target.value)}
                         placeholder={f.placeholder || f.label}
@@ -290,6 +291,7 @@ const AddDuplicateFormModal = ({
                       />
                     ) : (
                       <input
+                        className="telephone:text-base"
                         type={f.type || "text"}
                         value={form[f.key]}
                         onChange={(e) => handleChange(formIdx, f.key, e.target.value)}
@@ -322,7 +324,7 @@ const AddDuplicateFormModal = ({
         ))}
 
         {/* ── Bouton dupliquer ── */}
-        <div style={{ padding: "12px 24px 16px" }}>
+        <div className="telephone:px-4" style={{ padding: "12px 24px 16px" }}>
           <button
             onClick={addForm}
             disabled={loading}
@@ -350,17 +352,17 @@ const AddDuplicateFormModal = ({
       </DialogContent>
 
       {/* ── Footer ── */}
-      <DialogActions style={{
+      <DialogActions className="telephone:flex-col telephone:items-stretch telephone:gap-2 telephone:px-4 telephone:[&>div]:ml-0" style={{
         padding: "12px 20px 16px",
         borderTop: "1px solid #f1f5f9",
         display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
-        <span style={{ fontSize: 12.5, color: "#64748b", fontWeight: 600 }}>
+        <span className="telephone:text-center" style={{ fontSize: 12.5, color: "#64748b", fontWeight: 600 }}>
           {validCount > 0
             ? `${validCount} élément${validCount > 1 ? "s" : ""} prêt${validCount > 1 ? "s" : ""} à enregistrer`
             : "Remplissez au moins un formulaire"}
         </span>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div className="telephone:[&>span]:flex-1 telephone:[&_button]:w-full telephone:[&_button]:h-[42px]" style={{ display: "flex", gap: 10 }}>
           <BlockButton disabled={loading}>
             <Button
               onClick={handleClose} disabled={loading}

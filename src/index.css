@@ -225,3 +225,57 @@ table.responsive-table tbody::-webkit-scrollbar {
   margin: 0 !important;
   box-shadow: none !important;
 }
+/* ── Listes « à traiter » (réclamations, dénonciations) : marges de la maquette validée ──
+   Le contenu est entouré du conteneur général (Contenu.js) puis de row / col / container Materialize :
+   près de 50 px de chaque côté sur téléphone. Ici, seul le conteneur général garde sa marge,
+   ramenée à 12 px (tablette) puis 8 px (téléphone) ; même chose pour le vide sous la barre du haut. */
+@media (max-width: 1400px) {
+  .liste-a-traiter .card-panel { padding: 18px; }
+}
+@media (max-width: 900px) {
+  /* Haut : la marge de la page vient de Contenu.js (12 px, 8 px sur téléphone) ; côtés : 12 px puis 8 px */
+  .liste-a-traiter { margin: 0 -12px 0; }
+  .liste-a-traiter .col,
+  .liste-a-traiter .container { padding-left: 0; padding-right: 0; }
+  .liste-a-traiter .section { padding-top: 0; padding-bottom: 0; margin-top: 0; }
+  /* Bas : ni marge de rangée Materialize (20 px) ni « pb-5 » sous la carte */
+  .liste-a-traiter .row { margin-bottom: 0; }
+  .liste-a-traiter .pb-5 { padding-bottom: 0 !important; }
+  .liste-a-traiter .card-panel,
+  .liste-a-traiter .card-panel.pb-5 { padding: 16px !important; margin-bottom: 0; }
+}
+@media (max-width: 600px) {
+  .liste-a-traiter { margin: 0 -8px 0; }
+  .liste-a-traiter .card-panel,
+  .liste-a-traiter .card-panel.pb-5 { padding: 12px !important; }
+}
+
+/* Menu de gauche replié (ordinateur, 72 px) : seulement les icônes, centrées.
+   Sans ces règles, les premières lettres des libellés dépassaient (« GESTI », « D »…). */
+.menu-replie .MuiListItemText-root,
+.menu-replie .menu-chevron,
+.menu-replie .menu-texte-groupe { display: none !important; }
+.menu-replie .MuiListItemButton-root {
+  justify-content: center !important;
+  margin-left: 6px !important;
+  margin-right: 6px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  transform: none !important;
+}
+.menu-replie .MuiListItemButton-root::before { display: none !important; }
+.menu-replie .MuiListItemIcon-root {
+  min-width: 0 !important;
+  justify-content: center;
+  align-self: center !important;
+  padding-top: 0 !important;
+}
+/* Pastilles de nombre (retards, WhatsApp…) : gardées, en petit sur le coin de l'icône */
+.menu-replie .MuiListItemButton-root > span:not(.MuiTouchRipple-root) {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 8px !important;
+  padding: 0 4px !important;
+  min-width: 0 !important;
+}

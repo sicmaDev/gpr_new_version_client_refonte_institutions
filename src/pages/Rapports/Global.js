@@ -95,6 +95,7 @@ import {
   Popover,
   Typography,
   LinearProgress,
+  useMediaQuery,
 } from "@mui/material";
 import { Chat, NoBackpack } from "@mui/icons-material";
 import ChartDataLabels from "chartjs-plugin-datalabels";
@@ -713,6 +714,9 @@ const Global = (props) => {
   });
 
   const [isPrinting, setIsPrinting] = useState(false);
+  // Téléphone (≤ 600 px) : fenêtre Filtres en plein écran ; fait aussi recalculer la hauteur des graphiques
+  // (noms au-dessus des barres, voir graphiquesRapport.js) quand on change de largeur.
+  const telephone = useMediaQuery("(max-width:600px)");
   const [activeTab, setActiveTab] = useState(0);
 
   // console.log("taille ps:",rdsBarModaliteGlobal?.datasets[0]?.data?.length)
@@ -1613,9 +1617,9 @@ const Global = (props) => {
           <span style={{ fontSize: 28, fontWeight: 800, color: TEXTE.chiffre }}><ValeurKpi valeur={total} taille={26} /></span>
           <span style={{ fontSize: 13, color: "#6B7280", fontWeight: 500 }}>réclamation{total > 1 ? "s" : ""} au total</span>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <div className="telephone:grid telephone:grid-cols-2 telephone:gap-2" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           {statuses.map(({ label, value, color }) => (
-            <div key={label} style={{ flex: "1 1 130px", minWidth: 110, background: "#FFFFFF", border: `1px solid ${TEXTE.bordure}`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
+            <div key={label} className="telephone:min-w-0 telephone:px-3 telephone:py-2.5" style={{ flex: "1 1 130px", minWidth: 110, background: "#FFFFFF", border: `1px solid ${TEXTE.bordure}`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
               <span style={{ fontSize: 22, fontWeight: 800, color: TEXTE.chiffre }}><ValeurKpi valeur={value ?? 0} couleur={color} /></span>
               <span style={{ fontSize: 11, fontWeight: 600, color: TEXTE.libelle, lineHeight: 1.3 }}>{label}</span>
             </div>
@@ -1638,9 +1642,9 @@ const Global = (props) => {
           <span style={{ fontSize: 28, fontWeight: 800, color: TEXTE.chiffre }}><ValeurKpi valeur={total} taille={26} /></span>
           <span style={{ fontSize: 13, color: "#6B7280", fontWeight: 500 }}>suggestion{total > 1 ? "s" : ""} au total</span>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <div className="telephone:grid telephone:grid-cols-2 telephone:gap-2" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           {statuses.map(({ label, value, color }) => (
-            <div key={label} style={{ flex: "1 1 150px", minWidth: 130, background: "#FFFFFF", border: `1px solid ${TEXTE.bordure}`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
+            <div key={label} className="telephone:min-w-0 telephone:px-3 telephone:py-2.5" style={{ flex: "1 1 150px", minWidth: 130, background: "#FFFFFF", border: `1px solid ${TEXTE.bordure}`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
               <span style={{ fontSize: 22, fontWeight: 800, color: TEXTE.chiffre }}><ValeurKpi valeur={value ?? 0} couleur={color} /></span>
               <span style={{ fontSize: 11, fontWeight: 600, color: TEXTE.libelle, lineHeight: 1.3 }}>{label}</span>
             </div>
@@ -1677,9 +1681,9 @@ const Global = (props) => {
           <span style={{ fontSize: 28, fontWeight: 800, color: TEXTE.chiffre }}><ValeurKpi valeur={total} taille={26} /></span>
           <span style={{ fontSize: 13, color: "#6B7280", fontWeight: 500 }}>dénonciation{total > 1 ? "s" : ""} au total</span>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <div className="telephone:grid telephone:grid-cols-2 telephone:gap-2" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           {statuses.map(({ label, value, color }) => (
-            <div key={label} style={{ flex: "1 1 150px", minWidth: 130, background: "#FFFFFF", border: `1px solid ${TEXTE.bordure}`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
+            <div key={label} className="telephone:min-w-0 telephone:px-3 telephone:py-2.5" style={{ flex: "1 1 150px", minWidth: 130, background: "#FFFFFF", border: `1px solid ${TEXTE.bordure}`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
               <span style={{ fontSize: 22, fontWeight: 800, color: TEXTE.chiffre }}><ValeurKpi valeur={value ?? 0} couleur={color} /></span>
               <span style={{ fontSize: 11, fontWeight: 600, color: TEXTE.libelle, lineHeight: 1.3 }}>{label}</span>
             </div>
@@ -1691,8 +1695,10 @@ const Global = (props) => {
   // Fin dashboard Affichage
 
   /* ── Power BI Chart Card ── */
+  // ≤ 900 px : les cadres « demi » prennent toute la largeur, marges intérieures réduites (classes Tailwind,
+  // prioritaires sur les styles en ligne).
   const PBICard = ({ title, children, accent = CR.principale, half = false, onClose, centre = false, loading = isReportLoading }) => (
-    <div style={{
+    <div className={half ? "tablette:w-full tablette:min-w-0" : undefined} style={{
       background: "#fff",
       borderRadius: 8,
       border: "1px solid #E9ECF1",
@@ -1703,8 +1709,8 @@ const Global = (props) => {
       marginBottom: 16,
       ...(half ? { width: "calc(50% - 8px)", minWidth: 280 } : { width: "100%" }),
     }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 18px", borderBottom: `3px solid ${accent}`, background: "#FAFBFC" }}>
-        <span style={{ fontSize: 12.5, fontWeight: 700, color: "#374151", letterSpacing: "0.2px", textTransform: "uppercase" }}>{title}</span>
+      <div className="tablette:px-3.5 tablette:py-2.5 telephone:px-3" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 18px", borderBottom: `3px solid ${accent}`, background: "#FAFBFC" }}>
+        <span className="telephone:text-[11.5px]" style={{ fontSize: 12.5, fontWeight: 700, color: "#374151", letterSpacing: "0.2px", textTransform: "uppercase" }}>{title}</span>
         {onClose && <span onClick={onClose} style={{ cursor: "pointer", fontSize: 14, color: "#9CA3AF", lineHeight: 1 }}>✕</span>}
       </div>
       {loading ? (
@@ -1720,7 +1726,7 @@ const Global = (props) => {
       ) : (
         <div style={{ height: 3 }} />
       )}
-      <div style={{ padding: "16px 18px 12px", flex: 1, ...(centre ? { display: "flex", flexDirection: "column", justifyContent: "center" } : {}) }}>{children}</div>
+      <div className="tablette:p-3.5 telephone:p-3" style={{ padding: "16px 18px 12px", flex: 1, ...(centre ? { display: "flex", flexDirection: "column", justifyContent: "center" } : {}) }}>{children}</div>
     </div>
   );
 
@@ -2569,7 +2575,7 @@ const Global = (props) => {
       <table
         width="960"
         border="1"
-        className="striped responsive-table bordered table-xlsx mt-2"
+        className="striped bordered table-xlsx mt-2 telephone:text-[12.5px]"
         style={{ minWidth: "100% !important" }}
         id="stats_claim"
       >
@@ -2626,7 +2632,7 @@ const Global = (props) => {
       <table
         width="960"
         border="1"
-        className="striped responsive-table bordered table-xlsx mt-2"
+        className="striped bordered table-xlsx mt-2 telephone:text-[12.5px]"
         style={{ minWidth: "100% !important" }}
         id="stats_denunciation"
       >
@@ -2697,7 +2703,7 @@ const Global = (props) => {
       <table
         width="960"
         border="1"
-        className="striped responsive-table bordered table-xlsx mt-2"
+        className="striped bordered table-xlsx mt-2 telephone:text-[12.5px]"
         style={{ minWidth: "100% !important" }}
         id="stats_suggestion"
       >
@@ -3476,7 +3482,7 @@ const Global = (props) => {
   ];
 
   const SectionSubtitle = ({ children, id, accent = CR.principale }) => (
-    <div id={id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, fontWeight: 700, color: "#374151", padding: "20px 0 8px", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+    <div id={id} className="telephone:text-xs telephone:pt-4" style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, fontWeight: 700, color: "#374151", padding: "20px 0 8px", textTransform: "uppercase", letterSpacing: "0.4px" }}>
       <div style={{ width: 4, height: 18, background: accent, borderRadius: 2, flexShrink: 0 }} />
       {children}
       <div style={{ flex: 1, height: 1, background: "#F1F5F9", marginLeft: 4 }} />
@@ -3495,22 +3501,23 @@ const Global = (props) => {
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       <div ref={pageTopRef} />
       <div id="trSimple" style={{}}></div>
-      <div id="main" style={{ marginBottom: "80px" }}>
+      <div id="main" className="tablette:mb-4 telephone:mb-3" style={{ marginBottom: "80px" }}>
         {/* ── PAGE HEADER ── */}
-        <div style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: "20px 24px", marginBottom: 16 }}>
-          {/* KPI badges */}
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
+        <div className="tablette:p-4 telephone:p-3" style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: "20px 24px", marginBottom: 16 }}>
+          {/* KPI badges — téléphone : 2 par ligne */}
+          <div className="telephone:grid telephone:grid-cols-2 telephone:gap-2 telephone:mb-3" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
             {kpiData.map(({ label, value, color }) => (
-              <div key={label} style={{ flex: "1 1 0", background: "#FFFFFF", border: `1px solid ${TEXTE.bordure}`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: "10px 18px", display: "flex", flexDirection: "column", gap: 2, minWidth: 120 }}>
+              <div key={label} className="telephone:min-w-0 telephone:px-3" style={{ flex: "1 1 0", background: "#FFFFFF", border: `1px solid ${TEXTE.bordure}`, borderLeft: `3px solid ${color}`, borderRadius: 10, padding: "10px 18px", display: "flex", flexDirection: "column", gap: 2, minWidth: 120 }}>
                 <span style={{ fontSize: 22, fontWeight: 800, color: TEXTE.chiffre }}><ValeurKpi valeur={value} couleur={color} /></span>
                 <span style={{ fontSize: 11, fontWeight: 600, color: TEXTE.libelle }}>{label}</span>
               </div>
             ))}
           </div>
 
-          {/* Action bar */}
+          {/* Action bar — téléphone (option E1) : Filtres sur toute la largeur, les 4 exports en 4 colonnes égales */}
           <div
             id="export-bar"
+            className="telephone:grid telephone:grid-cols-4 telephone:gap-1.5"
             style={{
               display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
               borderRadius: 12, padding: "6px 8px", margin: "-6px -8px",
@@ -3523,6 +3530,7 @@ const Global = (props) => {
           >
             <button
               onClick={() => { setshowSearch(true); setOpen(true); }}
+              className="telephone:col-span-4 telephone:justify-center"
               style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 10, border: "1.5px solid #E2E8F0", background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
             >
               <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
@@ -3552,6 +3560,7 @@ const Global = (props) => {
                   key={label}
                   onClick={action}
                   disabled={exportLoading !== null}
+                  className="telephone:flex-col telephone:justify-center telephone:gap-[3px] telephone:px-0.5 telephone:py-2 telephone:text-[11px] telephone:whitespace-nowrap"
                   style={{
                     display: "flex", alignItems: "center", gap: 6,
                     padding: "8px 16px", borderRadius: 10,
@@ -3583,7 +3592,8 @@ const Global = (props) => {
           onClose={handleClose}
           fullWidth
           maxWidth="sm"
-          PaperProps={{ style: { borderRadius: 16, overflow: "visible" } }}
+          fullScreen={telephone}
+          PaperProps={{ style: { borderRadius: telephone ? 0 : 16, overflow: "visible" } }}
         >
           <DialogTitle style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 24px 12px", borderBottom: "1px solid #F1F5F9" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -3756,7 +3766,7 @@ const Global = (props) => {
                   {/* Période */}
                   <div>
                     <label style={filterLabelStyle}>Reçu entre</label>
-                    <div style={{ display: "flex", gap: 10 }}>
+                    <div className="telephone:flex-col" style={{ display: "flex", gap: 10 }}>
                       <div style={{ flex: 1 }}>
                         <DatePicker
                           id="idStartDate"
@@ -3816,11 +3826,12 @@ const Global = (props) => {
         <ReportTemplate />
 
         {/* ── TABS ── */}
-        <div style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: 6, marginBottom: 16, display: "flex", gap: 4, flexWrap: "wrap" }}>
+        <div className="telephone:grid telephone:grid-cols-2" style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: 6, marginBottom: 16, display: "flex", gap: 4, flexWrap: "wrap" }}>
           {TABS.map(({ label, color, enabled }, i) => (
             <button
               key={i}
               onClick={() => enabled && setActiveTab(i)}
+              className="telephone:px-2 telephone:py-[9px] telephone:text-[13px]"
               style={{
                 flex: "1 1 140px",
                 padding: "10px 16px",
@@ -3842,15 +3853,16 @@ const Global = (props) => {
         </div>
 
         {/* ── REPORT CONTENT ── */}
-        <div style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: "24px" }} id="rapportAvance">
+        <div className="tablette:p-4 telephone:p-3" style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: "24px" }} id="rapportAvance">
           {/* Institution header – preserved for print/PDF/Word */}
           <div id="enteteRapport" style={{ marginBottom: 24 }}>
             {/* Logo + infos institution */}
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", paddingBottom: 16, borderBottom: "2px solid #0F4C81", marginBottom: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                {logoInstitution && <img src={logoInstitution} alt="logo" style={{ height: 64, objectFit: "contain" }} className="report-logo" />}
-                <div>
-                  <div style={{ fontSize: 17, fontWeight: 800, color: "#0F172A", marginBottom: 4 }}>{institution}</div>
+            {/* ≤ 900 px : institution puis date l'une sous l'autre */}
+            <div className="tablette:flex-col tablette:gap-2.5" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", paddingBottom: 16, borderBottom: "2px solid #0F4C81", marginBottom: 16 }}>
+              <div className="telephone:gap-3 telephone:items-start" style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                {logoInstitution && <img src={logoInstitution} alt="logo" style={{ height: 64, objectFit: "contain" }} className="report-logo telephone:h-12" />}
+                <div style={{ minWidth: 0 }}>
+                  <div className="telephone:text-[15px]" style={{ fontSize: 17, fontWeight: 800, color: "#0F172A", marginBottom: 4 }}>{institution}</div>
                   {agrement && <div style={{ fontSize: 12, color: "#64748b" }}><span style={{ fontWeight: 600, color: "#374151" }}>Agrément :</span> {agrement}</div>}
                   {adresse && <div style={{ fontSize: 12, color: "#64748b" }}><span style={{ fontWeight: 600, color: "#374151" }}>Adresse :</span> {adresse}</div>}
                   {tel && <div style={{ fontSize: 12, color: "#64748b" }}><span style={{ fontWeight: 600, color: "#374151" }}>Téléphone :</span> {tel}</div>}
@@ -3858,7 +3870,7 @@ const Global = (props) => {
                 </div>
               </div>
               {/* Métadonnées à droite */}
-              <div style={{ textAlign: "right", display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
+              <div className="tablette:flex-row tablette:items-baseline tablette:gap-1.5 tablette:text-left" style={{ textAlign: "right", display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
                 <div style={{ fontSize: 11, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px", fontWeight: 600 }}>Rapport généré le</div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#0F172A" }}>{new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>
               </div>
@@ -3866,11 +3878,12 @@ const Global = (props) => {
 
             {/* Titre du rapport */}
             <div id="titleRapport" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 12 }}>
-              <div style={{ height: 3, flex: 1, background: "linear-gradient(to right, #0F4C81, transparent)" }} />
-              <span style={{ fontSize: 16, fontWeight: 800, color: "#0F4C81", textTransform: "uppercase", letterSpacing: "0.8px", whiteSpace: "nowrap" }}>
+              {/* ≤ 900 px : le titre passe à la ligne, sans les traits */}
+              <div className="tablette:hidden" style={{ height: 3, flex: 1, background: "linear-gradient(to right, #0F4C81, transparent)" }} />
+              <span className="tablette:whitespace-normal tablette:text-center telephone:text-sm" style={{ fontSize: 16, fontWeight: 800, color: "#0F4C81", textTransform: "uppercase", letterSpacing: "0.8px", whiteSpace: "nowrap" }}>
                 Rapport de Gestion des Plaintes ou Réclamations
               </span>
-              <div style={{ height: 3, flex: 1, background: "linear-gradient(to left, #0F4C81, transparent)" }} />
+              <div className="tablette:hidden" style={{ height: 3, flex: 1, background: "linear-gradient(to left, #0F4C81, transparent)" }} />
             </div>
 
             {/* Ligne de critères */}
@@ -4040,7 +4053,7 @@ const Global = (props) => {
               )}
               <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 0 16px", borderBottom: "1.5px solid #F1F5F9", marginBottom: 20 }} id="titleClaim">
                 <div style={{ width: 5, height: 28, background: CR.reclamations, borderRadius: 3 }} />
-                <span style={{ color: "#0F172A", fontSize: 22, fontWeight: 800 }}>Réclamations</span>
+                <span className="tablette:text-[19px] telephone:text-lg" style={{ color: "#0F172A", fontSize: 22, fontWeight: 800 }}>Réclamations</span>
               </div>
               <div style={{ marginBottom: 24 }} id="dashClaimRapport">
                 {claimShow ? claimDashboard() : ""}
@@ -4082,7 +4095,7 @@ const Global = (props) => {
               )}
               <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 0 16px", borderBottom: "1.5px solid #F1F5F9", marginBottom: 20 }}>
                 <div style={{ width: 5, height: 28, background: CR.denonciations, borderRadius: 3 }} />
-                <span style={{ color: "#0F172A", fontSize: 22, fontWeight: 800 }}>Dénonciations</span>
+                <span className="tablette:text-[19px] telephone:text-lg" style={{ color: "#0F172A", fontSize: 22, fontWeight: 800 }}>Dénonciations</span>
               </div>
               <div id="dashDenunRapport" style={{ marginBottom: 20 }}>
                 {denunciationDashboard()}
@@ -4119,7 +4132,7 @@ const Global = (props) => {
               )}
               <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 0 16px", borderBottom: "1.5px solid #F1F5F9", marginBottom: 20 }}>
                 <div style={{ width: 5, height: 28, background: CR.suggestions, borderRadius: 3 }} />
-                <span style={{ color: "#0F172A", fontSize: 22, fontWeight: 800 }}>Suggestions</span>
+                <span className="tablette:text-[19px] telephone:text-lg" style={{ color: "#0F172A", fontSize: 22, fontWeight: 800 }}>Suggestions</span>
               </div>
               <div id="dashSuggestRapport" style={{ marginBottom: 20 }}>
                 {suggestionDashboard()}
@@ -4147,8 +4160,9 @@ const Global = (props) => {
         </div>
       </div>
 
-      {/* FAB Exporter */}
+      {/* FAB Exporter — téléphone : rond, dans le coin */}
       <button
+        className="telephone:bottom-4 telephone:right-3.5 telephone:p-[13px]"
         onClick={() => {
           if (pageTopRef.current) {
             pageTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });

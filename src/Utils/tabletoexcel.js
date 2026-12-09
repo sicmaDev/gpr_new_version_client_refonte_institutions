@@ -1,5 +1,6 @@
 import { TableExport } from "tableexport";
 import { getExportHtml2, getExportHtml3 } from "./tables";
+import { notify } from "./alert";
 
 export const table2XLSX = (filename, style = "", avance = 0) => {
   let options = {
@@ -132,6 +133,11 @@ export const table2XLSX = (filename, style = "", avance = 0) => {
     sheetname = options.sheetname;
   }
 
+  // Aucun tableau trouvé dans la page (ex. liste affichée en cartes) : message au lieu d'un plantage
+  if (!extension) {
+    notify("Rien à exporter : affichez la liste en tableau puis réessayez.", "warning");
+    return;
+  }
   //tableToExport.export2file(xlsxData, mimeType, filename, extension)
   tableToExport.export2file(
     xlsxData,

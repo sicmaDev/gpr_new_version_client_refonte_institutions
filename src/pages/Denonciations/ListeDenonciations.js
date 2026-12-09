@@ -6,13 +6,11 @@ import HistoriqueTimeline from "../../components/treatment/HistoriqueTimeline";
 import FichiersTab from "../../components/treatment/FichiersTab";
 import axios from "axios";
 import ReactDatatable from "@ashvin27/react-datatable";
-import Select from "react-select";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import WarningIcon from "@mui/icons-material/Warning";
-import DatePicker from "react-datepicker";
 import TextField from "@mui/material/TextField";
 import {
   addressChanged,
@@ -85,13 +83,8 @@ import {
   table2XLS2XF,
 } from "../../Utils/tabletoexcel";
 
-import Dialog from "@mui/material/Dialog";
-import AppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
-import Slide from "@mui/material/Slide";
 import PersonIcon from "@mui/icons-material/Person";
 import CallIcon from "@mui/icons-material/Call";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
@@ -99,22 +92,6 @@ import WcIcon from "@mui/icons-material/Wc";
 import LanguageIcon from "@mui/icons-material/Language";
 import FolderSharedIcon from "@mui/icons-material/FolderShared";
 import Diversity3Icon from "@mui/icons-material/Diversity3";
-import RecyclingIcon from "@mui/icons-material/Recycling";
-import CategoryIcon from "@mui/icons-material/Category";
-import AddBusinessIcon from "@mui/icons-material/AddBusiness";
-import DataObjectIcon from "@mui/icons-material/DataObject";
-import PinIcon from "@mui/icons-material/Pin";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import SupportAgentIcon from "@mui/icons-material/SupportAgent";
-import RecordVoiceOverIcon from "@mui/icons-material/RecordVoiceOver";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import Timeline from "@mui/lab/Timeline";
-import TimelineItem from "@mui/lab/TimelineItem";
-import TimelineSeparator from "@mui/lab/TimelineSeparator";
-import TimelineConnector from "@mui/lab/TimelineConnector";
-import TimelineContent from "@mui/lab/TimelineContent";
-import TimelineOppositeContent from "@mui/lab/TimelineOppositeContent";
-import TimelineDot from "@mui/lab/TimelineDot";
 import excel from "../../assets/images/excel.svg";
 import pdf from "../../assets/images/pdf.svg";
 import timelineOppositeContentClasses from "@mui/lab/TimelineOppositeContent";
@@ -127,22 +104,7 @@ import {
   loadItemFromSessionStorage,
   today,
 } from "../../Utils/utils";
-import {
-  Avatar,
-  DialogContent,
-  DialogContentText,
-  Text,
-  Box,
-  CardContent,
-  Grid,
-  Tooltip,
-  List,
-  ListItemButton,
-  ListItemText,
-  Card,
-  DialogActions,
-  DialogTitle,
-} from "@mui/material";
+import { Text, Box, CardContent, Grid, Tooltip, Card, DialogActions, DialogTitle } from "@mui/material";
 import {
   FileDownload,
   History,
@@ -196,6 +158,8 @@ import DossierCardView from "../../components/shared/DossierCardView";
 import DossierTable from "../../components/shared/DossierTable";
 import DossierKPIBar from "../../components/shared/DossierKPIBar";
 import DossierFilterChips from "../../components/shared/DossierFilterChips";
+import ErreurChargementListe from "../../components/shared/ErreurChargementListe";
+import FenetreExport from "../../components/shared/FenetreExport";
 import ClaimStatusBadge from "../Reclamations/components/ClaimStatusBadge";
 import ClaimGravityBadge from "../Reclamations/components/ClaimGravityBadge";
 import ViewListIcon from "@mui/icons-material/ViewList";
@@ -231,9 +195,10 @@ const styles = {
   menu: (provided) => ({ ...provided, zIndex: 9999 }),
 };
 
-const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+
+// Un seul formateur pour toute la liste : en créer un par dossier prenait environ 1 s pour 4 000 dossiers,
+// à chaque affichage (clic sur PDF / Excel, choix d'une date ou d'un champ dans la fenêtre d'export).
+const FORMAT_DATE_HEURE = new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", day: "2-digit", hour: "numeric", minute: "numeric" });
 
 const ListeDenonciations = (props) => {
   let dimf, crew;
@@ -255,52 +220,9 @@ const ListeDenonciations = (props) => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [viewMode, setViewMode] = useState("list");
+  const [erreurListe, setErreurListe] = useState(false);
   const [activeFilter, setActiveFilter] = useState("ALL");
 
-  const getStatusLabel = (status) => {
-    var statusElt = status;
-    switch (status) {
-      case "SAVED":
-        statusElt = "À traiter";
-        break;
-      case "TEMP_SAVED":
-        statusElt = "Sauvegardée";
-        break;
-      case "AFFECTED":
-        statusElt = "Affectée";
-        break;
-      case "TO_APPROUVED":
-        statusElt = "A approuver";
-        break;
-      case "DESAPPROUVED":
-        statusElt = "Désapprouvée";
-        break;
-      case "TREAT":
-        statusElt = "Traitée";
-        break;
-      case "SATISFIED":
-        statusElt = "Satisfait";
-        break;
-      case "UNSATISFIED":
-        statusElt = "Non satisfait";
-        break;
-      case "PARTIAL_SATISFIED":
-        statusElt = "Partiellement satisfait";
-        break;
-      case "LITIGATION":
-        statusElt = "Contentieux";
-        break;
-      case "CLASSED":
-        statusElt = "Classée";
-        break;
-
-      default:
-        statusElt = "";
-        break;
-    }
-
-    return statusElt;
-  };
 
   let mode =
     loadItemFromLocalStorage("app-mode") !== undefined
@@ -315,7 +237,6 @@ const ListeDenonciations = (props) => {
   const [audioListForm, setAudioListForm] = useState([]);
   const [audioListUrlForm, setAudioListUrlForm] = useState([]);
 
-  const handleClickOpen = () => { setOpen(true); };
   const history = useHistory();
 
   // Chargement depuis l'URL ou sessionStorage - un seul useEffect pour éviter la race condition
@@ -410,11 +331,6 @@ const ListeDenonciations = (props) => {
       </span>
     );
 
-  const handleClose = () => {
-    setOpen(false);
-    setInterne(false);
-    clearComponentState();
-  };
 
   const handleInterne = () => {
     setInterne(true);
@@ -452,7 +368,7 @@ const ListeDenonciations = (props) => {
     if (mode === 1) {
       props.itemsChanged([]);
       listeTousStatuts(props)
-        .then((r) => { })
+        .then((items) => setErreurListe(items === null))
         .finally(() => {
           setIsLoading(false);
           if (!hasDetailCode) KTApp.unblockPage();
@@ -1064,423 +980,6 @@ const ListeDenonciations = (props) => {
     "Enregistrer par",
   ]);
 
-  let details;
-  if (hbt.includes("H14") || addR === "PILOTE" || addR === "DE") {
-    if (props.solution.length !== 0) {
-      let type;
-      let index = 0;
-      let solutions =
-        interne === false
-          ? Array.from(
-            props.solution.filter((e) => {
-              return (
-                e.status === "APPROVED" && e.satisfactionMeasureDto !== null
-              );
-            })
-          )
-          : Array.from(props.solution);
-      if (props.solution.length !== 0) {
-        type =
-          interne === false
-            ? " Détails du traitement - Interactions avec le client"
-            : " Détails du traitement - En interne";
-      }
-      let couleurs = [
-        "#333300",
-        "#00cc00",
-        "#99003d",
-        "#3333ff",
-        "#666666",
-        "#253858",
-        "#00875A",
-        "#36B37E",
-        "#FFC400",
-        "#FF8B00",
-        "#FF5630",
-        "#5243AA",
-        "#0052CC",
-        "#00B8D9",
-      ];
-
-      if (solutions.length !== 0) {
-        details = (
-          <>
-            <div className="row">
-              <div className="col s12 df pb-2">
-                <span
-                  className="chip indigo lighten-5"
-                  style={{ cursor: "pointer" }}
-                  onClick={handleInterne}
-                >
-                  <span className="indigo-text">Traitement en interne</span>
-                </span>
-
-                <span
-                  className="chip indigo lighten-5"
-                  style={{ cursor: "pointer" }}
-                  onClick={handleExterne}
-                >
-                  <span className="indigo-text">
-                    Interactions avec le client
-                  </span>
-                </span>
-              </div>
-            </div>
-            <div className="col s12">
-              <h6 className="card-title">{type}</h6>
-
-              {/* let solutions =  */}
-              {Array.from(solutions).map((solution) => {
-                // let fond = couleurs[getRandomInt(couleurs.length)];
-                let fond = couleurs[index % couleurs.length];
-
-                let mesure = "";
-                if (
-                  solution.status === "APPROVED" &&
-                  solution.satisfactionMeasureDto !== null
-                ) {
-                  let degre =
-                    solution.satisfactionMeasureDto.status === "SATISFIED"
-                      ? "Satisfait"
-                      : solution.satisfactionMeasureDto.status === "UNSATISFIED"
-                        ? "Non satisfait"
-                        : solution.satisfactionMeasureDto.status === "PARTIAL"
-                          ? "Partiellement satisfait"
-                          : "";
-                  mesure = (
-                    <>
-                      <Typography component="div">
-                        <div>
-                          <span
-                            className="chip2"
-                            style={{ backgroundColor: fond }}
-                          >
-                            <span className="hero">
-                              Client {degre} : mesurée
-                              {solution.satisfactionMeasureDto.commentaire?.startsWith("[WhatsApp]") ||
-                              solution.satisfactionMeasureDto.commentaire?.startsWith("[WhatsApp-Audio]")
-                                ? (solution.satisfactionMeasureDto.commentaire?.startsWith("[WhatsApp-Audio]")
-                                    ? " via audio WhatsApp 🎙 "
-                                    : " depuis WhatsApp ")
-                                : solution.satisfactionMeasureDto.measurer
-                                ? ` par ${solution.satisfactionMeasureDto.measurer.firstAndLastName}`
-                                : " depuis le site web "}
-                              le{" "}
-                              {formatDate(
-                                solution.satisfactionMeasureDto.measureDateTime
-                              )}
-                            </span>
-                          </span>
-                        </div>
-                      </Typography>
-                    </>
-                  );
-                } else if (
-                  solution.status === "APPROVED" &&
-                  solution.satisfactionMeasureDto === null
-                ) {
-                  mesure = (
-                    <>
-                      <span className="chip2" style={{ backgroundColor: fond }}>
-                        <span className="hero">Traitée</span>
-                        {/* <span className="hero">
-                          En attente de mesure de satisfaction
-                        </span> */}
-                      </span>
-                    </>
-                  );
-                }
-
-                let approbation = "";
-                if (
-                  solution.status === "UNAPPROVED" &&
-                  solution.motifDesaprobation !== null
-                ) {
-                  approbation = (
-                    <>
-                      <Typography component="div">
-                        <div className="row">
-                          <div className="col l12 s12 pb-2" id="content">
-                            <div className="df pb-2">
-                              <RecordVoiceOverIcon sx={{ mr: 2 }} /> Motif de
-                              désapprobation
-                            </div>
-                            <div>
-                              {solution.motifDesaprobation !== null
-                                ? solution.motifDesaprobation
-                                : ""}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div>
-                          <span
-                            className="chip2"
-                            style={{ backgroundColor: fond }}
-                          >
-                            <span className="hero">
-                              Désapprouvée par{" "}
-                              {solution.unApprouver !== null
-                                ? solution.unApprouver.firstAndLastName
-                                : ""}{" "}
-                              le {formatDate(solution.unApprouvedAt)}
-                            </span>
-                          </span>
-                        </div>
-                      </Typography>
-                    </>
-                  );
-                } else if (
-                  solution.status === "UNAPPROVED" &&
-                  solution.motifDesaprobation === null
-                ) {
-                  approbation = (
-                    <>
-                      <span className="chip2" style={{ backgroundColor: fond }}>
-                        <span className="hero">En attente d'approbation</span>
-                      </span>
-                    </>
-                  );
-                }
-
-                let enregistrement = (
-                  <>
-                    <Timeline>
-                      <TimelineItem>
-                        <TimelineOppositeContent
-                          sx={{ m: "auto 0", flex: "0" }}
-                          variant="body2"
-                          color="text.secondary"
-                        ></TimelineOppositeContent>
-                        <TimelineSeparator>
-                          <TimelineConnector />
-                          <TimelineDot style={{ fontSize: "25px" }}>
-                            <Avatar
-                              sx={{
-                                width: 32,
-                                height: 32,
-                                backgroundColor: fond,
-                              }}
-                            >
-                              {(index = index + 1)}
-                            </Avatar>
-                          </TimelineDot>
-                          <TimelineConnector />
-                        </TimelineSeparator>
-                        <TimelineContent sx={{ py: "12px", px: 2 }}>
-                          <Typography variant="h6" component="span">
-                            {solution.author.firstAndLastName} -{" "}
-                            <span style={{ fontSize: "12px" }}>
-                              {formatDate(solution.createdAt)}
-                            </span>
-                          </Typography>
-
-                          <Typography className="pb-2" component="div">
-                            <div className="row">
-                              <div className="col l12 s12 pb-2" id="content">
-                                <div className="df pb-2">
-                                  <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-                                  Solution
-                                </div>
-                                <div>{solution.content}</div>
-                              </div>
-
-                              <div className="col l12 s12 pb-2" id="content">
-                                <div className="df pb-2">
-                                  <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-                                  Commentaire
-                                </div>
-                                <div>{solution.commentaire}</div>
-                              </div>
-                            </div>
-                          </Typography>
-                          {approbation}
-                          {mesure}
-                        </TimelineContent>
-                      </TimelineItem>
-                    </Timeline>
-                  </>
-                );
-
-                return <>{enregistrement}</>;
-              })}
-            </div>
-          </>
-        );
-      } else {
-        details = (
-          <>
-            <div className="row">
-              <div className="col s12 df pb-2">
-                <span
-                  className="chip indigo lighten-5"
-                  style={{ cursor: "pointer" }}
-                  onClick={handleInterne}
-                >
-                  <span className="indigo-text">Traitement en interne</span>
-                </span>
-
-                <span
-                  className="chip indigo lighten-5"
-                  style={{ cursor: "pointer" }}
-                  onClick={handleExterne}
-                >
-                  <span className="indigo-text">
-                    Interactions avec le client
-                  </span>
-                </span>
-              </div>
-            </div>
-            <div className="mt-2">
-              <div className="row pb-4 ml-2">
-                <div
-                  className="col s12 mb-2"
-                  style={{
-                    background: "#f5f9ff",
-                    borderLeft: "4px solid #1976d2",
-                    padding: "10px 5px",
-                    borderRadius: "6px",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  Aucune donnée
-                </div>
-              </div>
-            </div>
-          </>
-        );
-      }
-    } else if (props.solution.length === 0) {
-      let affectation = "";
-      if (props.status === "AFFECTED") {
-        affectation = (
-          <>
-            <div className="row pb-4 ml-2">
-              <div
-                className="col s12 mb-2"
-                style={{
-                  background: "#EFF6FF",
-                  borderLeft: "4px solid #1976d2",
-                  padding: "10px 5px",
-                  borderRadius: "4px",
-                }}
-              >
-                Dénonciation affectée à{" "}
-                <strong style={{ color: "#1976d2" }}>{props.handled_by}</strong>{" "}
-                par <em>{props.assigned_by}</em> le{" "}
-                <span style={{ color: "#555" }}>
-                  {formatDate(props.assigned_at)}
-                </span>
-              </div>
-            </div>
-          </>
-        );
-        details = <>{affectation}</>;
-      } else {
-        details = (
-          <>
-            <div className="row pb-4 ml-2">
-              <div
-                className="col s12 mb-2"
-                style={{
-                  background: "#f5f9ff",
-                  borderLeft: "4px solid #1976d2",
-                  padding: "10px 5px",
-                  borderRadius: "6px",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                Cette dénonciation est en attente de traitement
-              </div>
-            </div>
-          </>
-        );
-      }
-    }
-  } else {
-    // console.log(props.solution.length)
-    //il n'a pas H14
-    if (props.solution.length !== 0) {
-      //LA RECLAMATION A AU MOINS UNE SOLUTION
-      details = (
-        <>
-          <div className="row pb-5 mt-4">
-            <div className="col l12 s12 pb-3" id="content">
-              <div className="df pb-2">
-                <RecordVoiceOverIcon sx={{ mr: 2 }} /> Solution
-              </div>
-              <div>
-                {props.solution[0] !== undefined
-                  ? props.solution[0].content
-                  : ""}
-              </div>
-            </div>
-
-            <div className="col l12 s12 pb-2" id="content">
-              <div className="df pb-2">
-                <RecordVoiceOverIcon sx={{ mr: 2 }} /> Commentaire
-              </div>
-              <div>
-                {props.solution[0] !== undefined
-                  ? props.solution[0].commentaire
-                  : ""}
-              </div>
-            </div>
-          </div>
-        </>
-      );
-    } else if (props.solution.length === 0) {
-      //LA RECLAMATION N'A PAS DE SOLUTION
-      let affectation = "";
-      if (props.status === "AFFECTED") {
-        //MAIS EST AFFECTEE
-        affectation = (
-          <>
-            <div className="row pb-4 ml-2">
-              <div
-                className="col s12 mb-2"
-                style={{
-                  background: "#EFF6FF",
-                  borderLeft: "4px solid #1976d2",
-                  padding: "10px 5px",
-                  borderRadius: "4px",
-                }}
-              >
-                Dénonciation affectée le{" "}
-                <span style={{ color: "#555" }}>
-                  {formatDate(props.assigned_at)}
-                </span>
-              </div>
-            </div>
-          </>
-        );
-        details = <>{affectation}</>;
-      } else {
-        //AUCUN TRAITEMENT SUR CETTE REC
-        details = (
-          <>
-            <div className="row pb-4 ml-2">
-              <div
-                className="col s12 mb-2"
-                style={{
-                  background: "#f5f9ff",
-                  borderLeft: "4px solid #1976d2",
-                  padding: "10px 5px",
-                  borderRadius: "6px",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                Cette dénonciation est en attente de traitement
-              </div>
-            </div>
-          </>
-        );
-      }
-    }
-  }
 
   const handleDeleteFile = (id) => {
     modalify(
@@ -1942,6 +1441,20 @@ const ListeDenonciations = (props) => {
     } catch (_) { return null; }
   };
 
+  // Délai : colonne propre sur grand écran, sous la date à 900 px et moins
+  const rendreDelai = (item) => {
+    if (item.status === "TREAT") return <span style={{ color: "#CBD5E1", fontSize: "0.78rem" }}>-</span>;
+    if (item.retardDay !== undefined && item.retardDay <= 0) return (
+      <Box sx={{ display: "flex", alignItems: "center", gap: 0.4 }}>
+        <WarningAmberIcon sx={{ fontSize: 14, color: "#EF4444" }} />
+        <span style={{ fontSize: "0.75rem", color: "#EF4444", fontWeight: 700 }}>Retard</span>
+      </Box>
+    );
+    return <span style={{ fontSize: "0.78rem", color: "#475569" }}>{item.declenchedDate || "-"}</span>;
+  };
+
+  // Comme la liste des réclamations : à 900 px et moins, gravité sous le statut et délai sous la date ;
+  // à 600 px et moins, client et objet sous le code (3 colonnes : dossier, statut, date).
   const tableColumns = [
     {
       id: "codeClient", label: "Code client", sortable: true, minWidth: 100,
@@ -1949,16 +1462,24 @@ const ListeDenonciations = (props) => {
         // Affectation/session ne concernent que le traitement actif (voir TraiterDenonciation.js) :
         // cette liste générale ne doit pas les afficher.
         return (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-            <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--gpr-primary, #005081)", fontFamily: "monospace" }}>
-              {item.codeClient || "-"}
-            </span>
+          <Box>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--gpr-primary, #005081)", fontFamily: "monospace" }}>
+                {item.codeClient || "-"}
+              </span>
+            </Box>
+            <Box className="hidden telephone:block" sx={{ mt: 0.5 }}>
+              <span style={{ display: "block", fontWeight: 600, fontSize: "0.8rem", color: "#0F172A" }}>
+                {item.clientFirstAndLastName || <em>Anonyme</em>}
+              </span>
+              <span style={{ display: "block", fontSize: "0.75rem", color: "#64748B" }}>{item.objet?.libelle || "-"}</span>
+            </Box>
           </Box>
         );
       },
     },
     {
-      id: "objet", label: "Objet / Catégorie", sortable: false, minWidth: 160,
+      id: "objet", label: "Objet / Catégorie", sortable: false, minWidth: 160, masquerSous: 600,
       render: (item) => (
         <Box>
           <span style={{ display: "block", fontWeight: 600, fontSize: "0.82rem", color: "#0F172A", maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -1971,7 +1492,7 @@ const ListeDenonciations = (props) => {
       ),
     },
     {
-      id: "client", label: "Client", sortable: true, minWidth: 140,
+      id: "client", label: "Client", sortable: true, minWidth: 140, masquerSous: 600,
       render: (item) => (
         <span style={{ fontWeight: 600, fontSize: "0.82rem" }}>
           {item.clientFirstAndLastName || <em>Anonyme</em>}
@@ -1981,35 +1502,36 @@ const ListeDenonciations = (props) => {
     },
     {
       id: "status", label: "Statut", sortable: true, minWidth: 120,
-      render: (item) => <ClaimStatusBadge status={item.status} />,
+      render: (item) => (
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.6 }}>
+          <ClaimStatusBadge status={item.status} />
+          <Box className="hidden tablette:block">
+            <ClaimGravityBadge gravity={getGravityDen(item)} transmitted={false} />
+          </Box>
+        </Box>
+      ),
       sortValue: (item) => item.status || "",
     },
     {
-      id: "gravity", label: "Gravité", sortable: true, minWidth: 100,
+      id: "gravity", label: "Gravité", sortable: true, minWidth: 100, masquerSous: 900,
       render: (item) => <ClaimGravityBadge gravity={getGravityDen(item)} transmitted={false} />,
       sortValue: (item) => getGravityDen(item) || "",
     },
     {
       id: "date", label: "Enregistrée le", sortable: true, minWidth: 130,
       render: (item) => (
-        <span style={{ fontSize: "0.80rem", color: "#475569", whiteSpace: "nowrap" }}>
-          {item.createdAt ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.createdAt)) : "-"}
-        </span>
+        <Box>
+          <span style={{ fontSize: "0.80rem", color: "#475569", whiteSpace: "nowrap" }}>
+            {item.createdAt ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.createdAt)) : "-"}
+          </span>
+          <Box className="hidden tablette:block" sx={{ mt: 0.5 }}>{rendreDelai(item)}</Box>
+        </Box>
       ),
       sortValue: (item) => item.createdAt || "",
     },
     {
-      id: "alert", label: "Délai", sortable: false, minWidth: 90,
-      render: (item) => {
-        if (item.status === "TREAT") return <span style={{ color: "#CBD5E1", fontSize: "0.78rem" }}>-</span>;
-        if (item.retardDay !== undefined && item.retardDay <= 0) return (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.4 }}>
-            <WarningAmberIcon sx={{ fontSize: 14, color: "#EF4444" }} />
-            <span style={{ fontSize: "0.75rem", color: "#EF4444", fontWeight: 700 }}>Retard</span>
-          </Box>
-        );
-        return <span style={{ fontSize: "0.78rem", color: "#475569" }}>{item.declenchedDate || "-"}</span>;
-      },
+      id: "alert", label: "Délai", sortable: false, minWidth: 90, masquerSous: 900,
+      render: rendreDelai,
     },
   ];
 
@@ -2096,13 +1618,7 @@ const ListeDenonciations = (props) => {
     element.risqueLevel = graviteElt;
 
     //date createdAt
-    let createdAt = new Intl.DateTimeFormat("fr-FR", {
-      year: "numeric",
-      month: "long",
-      day: "2-digit",
-      hour: "numeric",
-      minute: "numeric",
-    }).format(new Date(element.createdAt));
+    let createdAt = FORMAT_DATE_HEURE.format(new Date(element.createdAt));
     element.createdAtFormated = createdAt;
   });
 
@@ -2840,205 +2356,42 @@ const ListeDenonciations = (props) => {
       {handleImpression && (
         <>
           <div>
-            <Dialog open={impression} onClose={handleImpression}>
-              <DialogContent>
-                <DialogContentText>
-                  <div className="col l12 s12 pb-2" id="content">
-                    <div className="df sb pb-2">
-                      <b>Ajouter d'autres champs à imprimer</b>
-                      <CloseIcon
-                        style={{ cursor: "pointer" }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleImpression();
-                        }}
-                      />
-                    </div>
-                  </div>
-                </DialogContentText>
-                <div className="row">
-                  <div className="col l12 s12 m12 text-center">Reçu entre:</div>
-                  {/*Date start*/}
-                  <div className="col s12 m12 l6 input-field">
-                    <DatePicker
-                      id="idStartDate"
-                      name="startDate"
-                      className="mt-4"
-                      selected={startDate}
-                      onChange={(date) => {
-                        setStartDate(date);
-                      }}
-                      dateFormat="dd/MM/yyyy"
-                      locale="fr"
-                    />
-                    <label htmlFor="idStartDate" className={"active"}>
-                      Date de debut
-                    </label>
-                  </div>
-                  {/*Date end*/}
-
-                  <div className="col s12 m12 l6 input-field">
-                    <DatePicker
-                      id="idEndDate"
-                      name="endDate"
-                      className="mt-4"
-                      selected={endDate}
-                      onChange={(date) => {
-                        setEndDate(date);
-                      }}
-                      dateFormat="dd/MM/yyyy"
-                      locale="fr"
-                    />
-                    <label htmlFor="idEndDate" className={"active"}>
-                      Date de fin
-                    </label>
-                  </div>
-                </div>
-
-                <div className="row mt-5">
-                  <div className="row">
-                    <div className="col l12 s12 pb-5">
-                      <Select
-                        defaultValue={[
-                          colourOptions[0],
-                          colourOptions[1],
-                          colourOptions[2],
-                          colourOptions[3],
-                        ]}
-                        isMulti
-                        name="colors"
-                        options={colourOptions}
-                        className="basic-multi-select"
-                        classNamePrefix="select"
-                        onChange={(e) => {
-                          let arrau = [];
-                          for (let i = 0; i < e.length; i++) {
-                            arrau.push(e[i].value);
-                          }
-                          setSelectOption(arrau);
-                        }}
-                      />
-                    </div>
-                    <div className="row">
-                      <div className="col l12 s12 pb-5">
-                        <table className="pt-5 pb-5">
-                          <tbody>
-                            <tr
-                              style={{
-                                border: "solid 1px #ddd",
-                                borderCollapse: "collapse",
-                                padding: "2px 3px",
-                              }}
-                              id="122keysaa"
-                            >
-                              {selectOption.map((select) => {
-                                return (
-                                  <th
-                                    style={{
-                                      padding: "10px",
-                                      border: "solid 1px black",
-                                    }}
-                                    id={select}
-                                  >
-                                    {select}
-                                  </th>
-                                );
-                              })}
-                            </tr>
-
-                            <tr
-                              style={{
-                                border: "solid 1px #ddd",
-                                borderCollapse: "collapse",
-                                padding: "2px 3px",
-                              }}
-                              id="122key"
-                            >
-                              <td
-                                style={{
-                                  padding: "10px",
-                                  border: "solid 1px black",
-                                  textAlign: "center",
-                                }}
-                                colSpan={selectOption.length}
-                                id="122keyss"
-                              >
-                                <i>Vos données</i>{" "}
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="row">
-                    <div className="col l12 s12"></div>
-                    {changeButtonPrint ? (
-                      <a
-                        onClick={(e) => {
-                          if (startDate && endDate) {
-                            handlePrint22(
-                              config,
-                              selectOption,
-                              props.items,
-                              formatDate2(startDate),
-                              formatDate2(endDate)
-                            );
-                          } else {
-                            // Sinon, utiliser handlePrint2 sans filtre
-                            handlePrint2(config, selectOption, props.items);
-                          }
-                        }}
-                        className="btn indigo lighten-5 indigo-text waves-effect waves-effect-b waves-light"
-                      >
-                        <span className="text-nowrap">Imprimer</span>
-                      </a>
-                    ) : (
-                      <a
-                        onClick={(e) => {
-                          if (startDate && endDate) {
-                            table2XLS2XF(
-                              "Liste_des_dénonciations" +
-                              today().replaceAll("/", ""),
-                              "brke",
-                              selectOption,
-                              props.items,
-                              formatDate2(startDate),
-                              formatDate2(endDate)
-                            );
-                          } else {
-                            // Sinon, utiliser handlePrint2 sans filtre
-                            table2XLS2X(
-                              "Liste_des_dénonciations" +
-                              today().replaceAll("/", ""),
-                              "brke",
-                              selectOption,
-                              props.items
-                            );
-                          }
-                        }}
-                        className="btn green lighten-5 green-text waves-effect waves-effect-b waves-light"
-                      >
-                        {" "}
-                        Exporter
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
+            <FenetreExport
+              ouvert={impression}
+              onFermer={handleImpression}
+              dateDebut={startDate}
+              onDateDebut={setStartDate}
+              dateFin={endDate}
+              onDateFin={setEndDate}
+              options={colourOptions}
+              champs={selectOption}
+              onChamps={setSelectOption}
+              imprimer={changeButtonPrint}
+              onValider={() => {
+                const fichier = "Liste_des_dénonciations" + today().replaceAll("/", "");
+                // Avec une période : version filtrée ; sinon toute la liste (comme avant)
+                if (changeButtonPrint) {
+                  if (startDate && endDate) handlePrint22(config, selectOption, props.items, formatDate2(startDate), formatDate2(endDate));
+                  else handlePrint2(config, selectOption, props.items);
+                } else if (startDate && endDate) {
+                  table2XLS2XF(fichier, "brke", selectOption, props.items, formatDate2(startDate), formatDate2(endDate));
+                } else {
+                  table2XLS2X(fichier, "brke", selectOption, props.items);
+                }
+              }}
+            />
           </div>
         </>
       )}
 
-      <div className="row">
+      <div className="row liste-a-traiter">
         <div className="col s12">
           <div className="container">
             <section className="tabs-vertical mt-1 section">
               <div className="row">
                 <div className="col l12 s12 pb-5">
                   <div className="card-panel pb-5">
+                    {erreurListe && <ErreurChargementListe onReessayer={() => window.location.reload()} />}
                     <DossierKPIBar items={props.items} kpiCards={DEN_KPI_CARDS} />
                     <DossierFilterChips
                       items={props.items}
@@ -3046,9 +2399,9 @@ const ListeDenonciations = (props) => {
                       onFilterChange={(val) => setActiveFilter(val)}
                       filterButtons={DEN_FILTER_BUTTONS}
                     />
-                    <div className="row">
-                      <div className="row">
-                        <div className="col l6 m6 s12">
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
+                        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, minWidth: 0 }}>
                           <h5 className="card-title" style={{ fontWeight: 700, color: "#0F172A", fontSize: "1.1rem", display: "flex", alignItems: "center", gap: 8 }}>
                             Liste des dénonciations
                             <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "#64748B", background: "#F1F5F9", borderRadius: 8, padding: "2px 10px" }}>
@@ -3056,18 +2409,17 @@ const ListeDenonciations = (props) => {
                             </span>
                           </h5>
                         </div>
-                        <div
-                          className="col l6 m6 s12"
-                          style={{ textAlign: "end", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10 }}
-                        >
-                          <Box sx={{ display: "inline-flex", borderRadius: "10px", border: "1px solid #E2E8F0", overflow: "hidden" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, marginLeft: "auto", flexShrink: 0 }}>
+                          <Box sx={{ display: "inline-flex", flexShrink: 0, borderRadius: "10px", border: "1px solid #E2E8F0", overflow: "hidden" }}>
                             <Tooltip title="Vue liste"><Box onClick={() => setViewMode("list")} sx={{ px: 1.4, py: 0.8, cursor: "pointer", backgroundColor: viewMode === "list" ? "var(--gpr-primary, #005081)" : "#F8FAFC", color: viewMode === "list" ? "#fff" : "#94A3B8", display: "flex", alignItems: "center", transition: "all 0.18s" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></Box></Tooltip>
                             <Tooltip title="Vue cartes"><Box onClick={() => setViewMode("card")} sx={{ px: 1.4, py: 0.8, cursor: "pointer", backgroundColor: viewMode === "card" ? "var(--gpr-primary, #005081)" : "#F8FAFC", color: viewMode === "card" ? "#fff" : "#94A3B8", display: "flex", alignItems: "center", transition: "all 0.18s" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></Box></Tooltip>
                           </Box>
                           {hbt.includes("H7") ? (
                             <img
                               src={pdf}
-                              alt=""
+                              alt="PDF"
+                              title="Imprimer (PDF)"
+                              className="tablette:h-8 tablette:w-auto tablette:mr-1"
                               style={{ marginRight: "15px", cursor: "pointer" }}
                               onClick={(e) => {
                                 // Vérifie si hbt inclut "H8" avant d'exécuter handleImpression
@@ -3090,7 +2442,9 @@ const ListeDenonciations = (props) => {
                           {hbt.includes("H9") ? (
                             <img
                               src={excel}
-                              alt=""
+                              alt="Excel"
+                              title="Exporter (Excel)"
+                              className="tablette:h-8 tablette:w-auto"
                               style={{ cursor: "pointer" }}
                               onClick={(e) => {
                                 if (hbt.includes("H10")) {
@@ -3112,7 +2466,7 @@ const ListeDenonciations = (props) => {
                           )}
                         </div>
                       </div>
-                      <div className="col s12">
+                      <div>
                         {viewMode === "card" ? (
                           <DossierCardView
                             items={content}
@@ -3143,366 +2497,6 @@ const ListeDenonciations = (props) => {
                 </div>
               </div>
 
-              <div>
-                <div>
-                  <Dialog
-                    fullScreen
-                    open={open}
-                    onClose={handleClose}
-                    TransitionComponent={Transition}
-                  >
-                    <AppBar
-                      sx={{ position: "relative", backgroundColor: "var(--gpr-primary, #005081)" }}
-                    >
-                      <Toolbar>
-                        <IconButton
-                          edge="start"
-                          color="inherit"
-                          onClick={handleClose}
-                          aria-label="close"
-                        >
-                          <CloseIcon />
-                        </IconButton>
-                        <Typography
-                          sx={{ ml: 2, flex: 1 }}
-                          variant="h6"
-                          component="div"
-                        >
-                          Détails de la dénonciation
-                        </Typography>
-                      </Toolbar>
-                    </AppBar>
-
-                    <div className="row">
-                      {/* first part */}
-                      <div className="col l6 s12 pb-5" id="ficheReclamation">
-                        <div className="card-panel pb-5">
-                          <div className="row" id="ententeFiche">
-                            <div
-                              className="col l6 s12"
-                              style={{ display: "flex", alignItems: "center" }}
-                            >
-                              <h5 className="card-title">
-                                Fiche de la dénonciation
-                              </h5>
-                            </div>
-                            <div className="col l6 s12" style={{}}>
-                              {statusElt}
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col s12 m12">
-                              <div className="row">
-                                <div className="col s12 pb-2">
-                                  <h6 className="card-title">
-                                    Détails de la dénonciation
-                                  </h6>
-                                </div>
-
-                                <div className="row">
-                                  <div
-                                    className="col l12 s12 df pb-2"
-                                    id="code"
-                                  >
-                                    {warningConvert}
-                                  </div>
-
-                                  <div className="col l6 s12 df pb-2" id="code">
-                                    <PinIcon sx={{ mr: 2 }} />{" "}
-                                    {props.codeClient}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="recorded_at"
-                                  >
-                                    <CalendarMonthIcon sx={{ mr: 2 }} />
-                                    {formatDate3(props.recorded_at)}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="collect"
-                                  >
-                                    <RecyclingIcon sx={{ mr: 2 }} />{" "}
-                                    {props.collect}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="underSubject"
-                                  >
-                                    <DataObjectIcon sx={{ mr: 2 }} />{" "}
-                                    {props.underSubject}
-                                  </div>
-
-                                  <div
-                                    className="col l12 s12 df pb-2"
-                                    id="subject"
-                                  >
-                                    <DataObjectIcon sx={{ mr: 2 }} />{" "}
-                                    {props.subject}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="product"
-                                  >
-                                    <CategoryIcon sx={{ mr: 2 }} />{" "}
-                                    {props.product}
-                                  </div>
-
-                                  <div className="col l6 s12 df pb-2" id="unit">
-                                    <AddBusinessIcon sx={{ mr: 2 }} />{" "}
-                                    {props.unit}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="content"
-                                  >
-                                    <SupportAgentIcon sx={{ mr: 2 }} />{" "}
-                                    {props.created_by}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="content"
-                                  >
-                                    <CalendarTodayIcon sx={{ mr: 2 }} />{" "}
-                                    {creationDate}
-                                  </div>
-
-                                  <div
-                                    className="col l12 s12 pb-2"
-                                    id="content"
-                                  >
-                                    <Box
-                                      sx={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                      }}
-                                    >
-                                      <div className="df pb-2">
-                                        <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-                                        {"Contenu"}
-                                      </div>
-                                      <span
-                                        onClick={(e) => {
-                                          e.preventDefault();
-                                          setShowExtraContent(true);
-                                          setExtraContent("");
-                                        }}
-                                        className="pb-2 ml-3 "
-                                        style={{
-                                          cursor: "pointer",
-                                          color: "var(--gpr-primary, #005081)",
-                                        }}
-                                      >
-                                        + Ajouter du contenu
-                                      </span>
-                                    </Box>
-
-                                    <List component="div" role="group">
-                                      <ListItemButton divider>
-                                        <ListItemText
-                                          primary={props.content}
-                                          secondary={
-                                            props.created_by +
-                                            " le " +
-                                            creationDate
-                                          }
-                                        />
-                                      </ListItemButton>
-
-                                      {props.extras?.map((extra) => {
-                                        return extra.contenu ? (
-                                          <ListItemButton
-                                            key={extra.id}
-                                            divider
-                                          >
-                                            <ListItemText
-                                              primary={extra.contenu}
-                                              secondary={
-                                                extra.user?.firstAndLastName +
-                                                " le " +
-                                                formatDate(extra.createdAt)
-                                              }
-                                            />
-
-                                            <Tooltip
-                                              title={
-                                                "Ce contenu a été ajouté ultérieurement par " +
-                                                extra.user?.firstAndLastName +
-                                                " le " +
-                                                formatDate(extra.createdAt) +
-                                                ". la plainte etait en etat: " +
-                                                getStatusLabel(extra.status)
-                                              }
-                                            >
-                                              <Info />
-                                            </Tooltip>
-                                          </ListItemButton>
-                                        ) : (
-                                          <></>
-                                        );
-                                      })}
-                                    </List>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* file part */}
-                        <div className="">
-                          <div className="card-panel pb-5">
-                            <div className="row" id="">
-                              <div className="col s12 pb-2">
-                                <Box
-                                  sx={{
-                                    display: "flex",
-                                    flexDirection: "row",
-                                    justifyContent: "space-between",
-                                    alignItems: "center",
-                                  }}
-                                >
-                                  <Typography
-                                    gutterBottom
-                                    variant="body1"
-                                    component="div"
-                                    sx={{
-                                      fontWeight: "bold",
-                                      mb: 1,
-                                      mr: 1,
-                                    }}
-                                  >
-                                    {" "}
-                                    Contenu & Médias
-                                  </Typography>
-                                  <label
-                                    htmlFor="ile"
-                                    className="btn btn-primary"
-                                  >
-                                    Ajouter un fichier
-                                    <input
-                                      type="file"
-                                      id="ile"
-                                      ref={inputRef}
-                                      multiple
-                                      sx={{ display: "none" }}
-                                      onChange={(e) => {
-                                        setFiles([...e.target.files]);
-                                      }}
-                                      style={{ display: "none" }}
-                                      accept="application/pdf, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/msword, image/jpeg, image/png, audio/*, video/*"
-                                    />
-                                  </label>
-                                </Box>
-                              </div>
-                              <div className="col s12">{attachmentList}</div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Audio part */}
-                        <div className="">
-                          <div className="card-panel pb-5">
-                            <div className="row" id="">
-                              <div className="col s12 pb-3">
-                                <Box
-                                  sx={{
-                                    display: "flex",
-                                    flexDirection: "row",
-                                    justifyContent: "space-between",
-                                    alignItems: "center",
-                                  }}
-                                >
-                                  <Typography
-                                    gutterBottom
-                                    variant="body1"
-                                    component="div"
-                                    sx={{
-                                      fontWeight: "bold",
-                                      mb: 1,
-                                      mr: 1,
-                                    }}
-                                  >
-                                    {" "}
-                                    Audios
-                                  </Typography>
-                                  <label
-                                    htmlFor="audio"
-                                    onClick={() => {
-                                      setAudioBox(true);
-                                      setOpen2(true);
-                                    }}
-                                    className="btn btn-primary"
-                                  >
-                                    Ajouter un audio
-                                  </label>
-                                </Box>
-                              </div>
-                              <div className="col s12">{audioList}</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* second part */}
-                      <div className="col l6 s12 pb-5" id="ficheReclamation">
-                        <div className="card-panel pb-5">
-                          <div className="row" id="">
-                            <div className="col s12">
-                              <h5
-                                className="card-title df "
-                                style={{ justifyContent: "space-between" }}
-                              >
-                                Détails du traitement
-                                {props.session !== "" &&
-                                  (addR === "PILOTE" || addR === "DE" || hbt.includes("H6")) ? (
-                                  <LoadingButton
-                                    onClick={(e) => {
-                                      if (mode === 1) {
-                                        printToWord();
-                                      } else {
-                                        notify(
-                                          "Passez en mode Online pour télécharger le PV de la session ",
-                                          "info"
-                                        );
-                                      }
-                                    }}
-                                    className="waves-effect waves-effect-b waves-light btn-small"
-                                    loading={props.etat3}
-                                    loadingPosition="end"
-                                    endIcon={<SaveIcon />}
-                                    variant="contained"
-                                    sx={{
-                                      backgroundColor: "var(--gpr-primary, #005081)",
-                                      textTransform: "initial",
-                                    }}
-                                  >
-                                    <span>Générer le PV de la session</span>
-                                  </LoadingButton>
-                                ) : (
-                                  ""
-                                )}
-                              </h5>
-                            </div>
-                          </div>
-
-                          <div className="row">
-                            <div className="col s12 m12">
-                              <div className="row">{details}</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </Dialog>
-                </div>
-              </div>
             </section>
           </div>
           <div className="content-overlay"></div>

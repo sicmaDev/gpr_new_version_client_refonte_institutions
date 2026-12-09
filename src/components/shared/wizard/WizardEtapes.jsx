@@ -16,7 +16,7 @@ const Etape = ({ s, i, currentStep }) => {
   const locked = i > currentStep;
   return (
     <div
-      className="flex items-center gap-2.5 max-[900px]:flex-1 max-[900px]:flex-col max-[900px]:gap-1.5 max-[900px]:text-center max-[900px]:px-1 max-[900px]:py-2 max-[600px]:py-1.5 max-[600px]:px-0.5"
+      className="flex items-center gap-2.5 tablette:flex-1 tablette:flex-col tablette:gap-1.5 tablette:text-center tablette:px-1 tablette:py-2 telephone:py-1.5 telephone:px-0.5"
       style={{
         padding: "10px 12px", borderRadius: 12,
         background: active ? "#e8f4fc" : "transparent",
@@ -36,9 +36,9 @@ const Etape = ({ s, i, currentStep }) => {
             : React.cloneElement(s.icon ?? <RadioButtonUncheckedIcon />, { style: { fontSize: 17, color: "#cbd5e1" } })
         }
       </div>
-      <div className="min-w-0 flex-1 max-[900px]:w-full">
+      <div className="min-w-0 flex-1 tablette:w-full">
         <div
-          className={`max-[900px]:text-[12px] max-[600px]:text-[10.5px] ${active ? "" : "max-[600px]:hidden"}`}
+          className={`tablette:text-[12px] telephone:text-[10.5px] ${active ? "" : "telephone:hidden"}`}
           style={{
             fontSize: 13, fontWeight: active ? 700 : done ? 600 : 500,
             color: active ? "#004068" : done ? "#166534" : locked ? "#94a3b8" : "#374151",
@@ -48,11 +48,11 @@ const Etape = ({ s, i, currentStep }) => {
           {s.label}
         </div>
         {s.sublabel && (
-          <div className="max-[900px]:hidden" style={{ fontSize: 11, color: "#94a3b8", marginTop: 1 }}>{s.sublabel}</div>
+          <div className="tablette:hidden" style={{ fontSize: 11, color: "#94a3b8", marginTop: 1 }}>{s.sublabel}</div>
         )}
       </div>
       {active && (
-        <ChevronRightIcon className="max-[900px]:hidden" style={{ fontSize: 16, color: "var(--gpr-primary, #005081)", flexShrink: 0 }} />
+        <ChevronRightIcon className="tablette:hidden" style={{ fontSize: 16, color: "var(--gpr-primary, #005081)", flexShrink: 0 }} />
       )}
     </div>
   );
@@ -66,12 +66,12 @@ const Apercu = ({ apercu }) => {
 
   return (
     <div>
-      <div className="max-[900px]:hidden" style={{ ...libelle, marginBottom: 10 }}>Aperçu</div>
+      <div className="tablette:hidden" style={{ ...libelle, marginBottom: 10 }}>Aperçu</div>
       {remplis.length > 0 && (
         <button
           type="button"
           onClick={() => setOuvert((o) => !o)}
-          className="hidden max-[900px]:flex w-full items-center justify-between gap-2"
+          className="hidden tablette:flex w-full items-center justify-between gap-2"
           style={{ padding: "8px 12px", border: "1px solid #e5e7eb", borderRadius: 10, background: "#f8fafc", fontSize: 12, color: "#374151", cursor: "pointer", textAlign: "left" }}
         >
           <span style={{ fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{resume}</span>
@@ -79,7 +79,7 @@ const Apercu = ({ apercu }) => {
         </button>
       )}
       <div
-        className={`flex flex-col gap-2 max-[900px]:mt-2.5 max-[900px]:px-1 ${ouvert ? "" : "max-[900px]:hidden"}`}
+        className={`flex flex-col gap-2 tablette:mt-2.5 tablette:px-1 ${ouvert ? "" : "tablette:hidden"}`}
       >
         {remplis.map(([label, value]) => (
           <div key={label} style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
@@ -96,7 +96,7 @@ const Apercu = ({ apercu }) => {
 
 const WizardEtapes = ({ steps, currentStep, pct, apercu }) => (
   <div
-    className="flex flex-col gap-5 max-[900px]:gap-2.5 max-[900px]:px-5 max-[900px]:py-3.5 max-[600px]:p-3 max-[900px]:border-0 max-[900px]:border-b max-[900px]:border-solid max-[900px]:border-gray-200"
+    className="flex flex-col gap-5 tablette:gap-2.5 tablette:px-5 tablette:py-3.5 telephone:p-3 tablette:border-0 tablette:border-b tablette:border-solid tablette:border-gray-200"
     style={{ background: "white", borderRight: "1px solid #e5e7eb", padding: "24px 16px", overflowY: "auto" }}
   >
     <div>
@@ -119,7 +119,7 @@ const WizardEtapes = ({ steps, currentStep, pct, apercu }) => (
           },
         }}
       />
-      <div className="flex flex-col gap-1 max-[900px]:flex-row max-[900px]:gap-1.5">
+      <div className="flex flex-col gap-1 tablette:flex-row tablette:gap-1.5">
         {steps.map((s, i) => <Etape key={s.key} s={s} i={i} currentStep={currentStep} />)}
       </div>
     </div>

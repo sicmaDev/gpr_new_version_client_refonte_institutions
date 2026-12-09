@@ -13,6 +13,7 @@ import { authenticate, isAuth } from "../redux/actions/LayoutActions";
 import { etatChanged } from "../redux/actions/LoginActions";
 import { useThemeColors, darkenColor, getPagePrimary, getContrastText } from "../context/ThemeColorsContext";
 import { rechargerSur } from "../Utils/deconnexion";
+import { KTApp } from "../Utils/blockui";
 
 // ── SVG Icons ────────────────────────────────────────────────────────────
 const SvgLock = ({ size = 20, color = "#64748b" }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>;
@@ -61,6 +62,13 @@ const Lockscreen = (props) => {
     const [userInfo, setUserInfo] = useState(null);
     const [password, setPassword] = useState(null);
     const [showGroupB, setShowGroupB] = useState(false);
+
+    // Un chargement de la page quittée (« En cours de chargement… ») pouvait rester affiché par-dessus l'écran
+    // verrouillé : il bloque clics et saisie, « Déverrouiller » ne partait plus. On le retire en verrouillant ;
+    // la page se recharge après le déverrouillage.
+    useEffect(() => {
+        try { KTApp.unblockPage(); } catch (e) { /* indicateur absent : rien à retirer */ }
+    }, []);
 
     useEffect(() => {
         const interval = setInterval(() => setShowGroupB(g => !g), 5000);

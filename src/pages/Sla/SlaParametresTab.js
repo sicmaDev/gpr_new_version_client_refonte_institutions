@@ -18,7 +18,7 @@ const PL = "var(--gpr-primary-light, #e6f0f6)";
 
 // Une carte = une rubrique de réglages (présentation « sections en cartes »)
 const Carte = ({ titre, icone: Icone, note, children }) => (
-  <section style={{ border: "1px solid #e2e8f0", borderRadius: 14, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 12, background: "#fff" }}>
+  <section className="telephone:p-3.5" style={{ border: "1px solid #e2e8f0", borderRadius: 14, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 12, background: "#fff" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <div style={{ width: 34, height: 34, borderRadius: 10, background: PL, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <Icone style={{ fontSize: 19, color: P }} />
@@ -30,10 +30,11 @@ const Carte = ({ titre, icone: Icone, note, children }) => (
   </section>
 );
 
-// Une ligne de réglage : libellé (et explication courte) à gauche, champ à droite
-const Ligne = ({ label, help, children, colonne }) => (
-  <div style={{ display: "flex", flexDirection: colonne ? "column" : "row", alignItems: colonne ? "stretch" : "center", justifyContent: "space-between", gap: colonne ? 6 : 12 }}>
-    <div style={{ minWidth: 0 }}>
+// Une ligne de réglage : libellé (et explication courte) à gauche, champ à droite.
+// Téléphone : le champ passe sous le libellé ; un interrupteur (enLigne) reste à droite.
+const Ligne = ({ label, help, children, colonne, enLigne }) => (
+  <div className={colonne || enLigne ? undefined : "telephone:flex-wrap"} style={{ display: "flex", flexDirection: colonne ? "column" : "row", alignItems: colonne ? "stretch" : "center", justifyContent: "space-between", gap: colonne ? 6 : 12 }}>
+    <div className={colonne || enLigne ? undefined : "telephone:basis-full"} style={{ minWidth: 0 }}>
       <div style={{ fontSize: 13, color: "#334155", fontWeight: 600 }}>{label}</div>
       {help && <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2, lineHeight: 1.45 }}>{help}</div>}
     </div>
@@ -88,7 +89,7 @@ const SlaParametresTab = () => {
 
   return (
     <Panel
-      title="Paramètres du suivi des délais"
+      adapteTel title="Paramètres du suivi des délais"
       right={
         <LoadingButton variant="contained" sx={primarySx} loading={saving} loadingPosition="start" startIcon={<SaveIcon />} onClick={save}>
           Enregistrer
@@ -98,7 +99,7 @@ const SlaParametresTab = () => {
       {error && <ErrorNote>{error}</ErrorNote>}
 
       {/* Activation : seule en haut, bien visible */}
-      <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 18px", borderRadius: 12, background: actif ? PL : "#f8fafc", border: actif ? "none" : "1px solid #e2e8f0", marginBottom: 16 }}>
+      <div className="telephone:p-3 telephone:gap-3 telephone:items-start" style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 18px", borderRadius: 12, background: actif ? PL : "#f8fafc", border: actif ? "none" : "1px solid #e2e8f0", marginBottom: 16 }}>
         {toggle("sla.enabled")}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14.5, fontWeight: 700, color: "#0f172a" }}>
@@ -110,7 +111,7 @@ const SlaParametresTab = () => {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+      <div className="telephone:grid-cols-1" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
         <Carte titre="Délais par défaut" icone={AccessTimeIcon}>
           <Ligne label="Prise en charge" help="Quand l'objet n'a pas son propre délai.">{number("sla.takeover_hours", "heures ouvrées", 1)}</Ligne>
           <Ligne label="Clôture" help="De la solution approuvée à la mesure de satisfaction (réclamations).">{number("sla.closure_days", "jours ouvrés", 1)}</Ligne>
@@ -123,7 +124,7 @@ const SlaParametresTab = () => {
           <Ligne label="Premier rappel">{number("sla.reminder1_pct", "% du délai", 1)}</Ligne>
           <Ligne label="Second rappel">{number("sla.reminder2_pct", "% du délai", 1)}</Ligne>
           <Ligne label="Délai avant remontée" help="Temps laissé après le dépassement.">{number("sla.grace_hours", "heures ouvrées", 1)}</Ligne>
-          <Ligne label="Remontée automatique">{toggle("sla.auto_escalation")}</Ligne>
+          <Ligne enLigne label="Remontée automatique">{toggle("sla.auto_escalation")}</Ligne>
         </Carte>
 
         <Carte titre="Échéance réglementaire" icone={GavelIcon}
@@ -140,7 +141,7 @@ const SlaParametresTab = () => {
 
         <Carte titre="Messages" icone={ChatBubbleOutlineIcon}
           note="Les rappels (50 % et 75 %) sont regroupés dans un seul message par personne. Les retards, remontées et alertes réglementaires partent immédiatement.">
-          <Ligne label="Récapitulatif quotidien des rappels">{toggle("sla.daily_digest")}</Ligne>
+          <Ligne enLigne label="Récapitulatif quotidien des rappels">{toggle("sla.daily_digest")}</Ligne>
           <Ligne label="Heure du récapitulatif">
             <TextField {...fieldProps} fullWidth={false} type="time" value={values["sla.digest_time"]} onChange={(e) => set("sla.digest_time", e.target.value)} sx={{ ...fieldProps.sx, width: 130 }} />
           </Ligne>

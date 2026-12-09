@@ -4,7 +4,7 @@ import AgenceChips from './AgenceChips';
 
 // Bannière direction : RA dont le point de service est une DIRECTION
 export const BandeauDirection = ({ scopeLabel, agencesStats }) => (
-  <div className="flex flex-wrap items-center gap-3 mb-5 max-[600px]:mb-4" style={{
+  <div className="flex flex-wrap items-center gap-3 mb-5 telephone:mb-4" style={{
     padding: '12px 18px',
     background: '#ffffff',
     border: '1px solid #bfdbfe', borderRadius: 12,
@@ -27,7 +27,7 @@ export const BandeauDirection = ({ scopeLabel, agencesStats }) => (
 
 // Agent simple : ses dossiers par agence (il peut en avoir enregistré pour une autre agence que la sienne)
 export const BandeauDossiersAgent = ({ repartition }) => (
-  <div className="mb-5 max-[600px]:mb-4" style={{
+  <div className="mb-5 telephone:mb-4" style={{
     padding: '12px 18px', background: '#ffffff',
     border: '1px solid #e2e8f0', borderRadius: 12, borderLeft: '4px solid var(--gpr-primary, #005081)',
   }}>

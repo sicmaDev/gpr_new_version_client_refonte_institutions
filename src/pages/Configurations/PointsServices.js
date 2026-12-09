@@ -37,6 +37,8 @@ import { Chip } from "@mui/material";
 import { KTApp } from "../../Utils/blockui";
 import ConfigKPIBar from "../../components/shared/ConfigKPIBar";
 import ConfigTable from "../../components/shared/ConfigTable";
+import TableauExportExcel from "../../components/shared/TableauExportExcel";
+import FiltreTelephone from "../../components/shared/FiltreTelephone";
 import ConfigCardView from "../../components/shared/ConfigCardView";
 import AddDuplicateFormModal from "../../components/shared/AddDuplicateFormModal";
 import LocalisationPointService, { localisationDepuis, localisationPourServeur, localisationVide, verifierLocalisation } from "./LocalisationPointService";
@@ -136,6 +138,15 @@ const PointsServices = (props) => {
                 )}
             </div>
         );
+    };
+
+    // Même information que afficherLocalisation, en texte (fichier Excel)
+    const localisationTexte = (sp) => {
+        const l = localisations[sp.id];
+        const lieu = [l?.ville, l?.quartier].filter(Boolean).join(" · ");
+        const gps = l?.latitude != null && l?.longitude != null && l?.latitude !== "" && l?.longitude !== "";
+        if (!lieu && !gps) return "Non renseignée";
+        return [lieu, gps ? `${l.latitude}, ${l.longitude}` : ""].filter(Boolean).join(" — ");
     };
 
     const filteredItems = useMemo(() => {
@@ -579,7 +590,7 @@ const PointsServices = (props) => {
 
     return (
         <>
-            <div className="card-panel" ref={topRef}>
+            <div className="card-panel tablette:m-0 tablette:p-4 telephone:p-3" ref={topRef}>
 
                 {/* ── Modal modification ── */}
                 <Dialog
@@ -587,10 +598,10 @@ const PointsServices = (props) => {
                     onClose={() => { if (!editLoading) { setEditModalOpen(false); clearComponentState(); } }}
                     fullWidth
                     maxWidth="md"
-                    PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}
+                    PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}
                 >
                     {/* Header */}
-                    <div style={{
+                    <div className="telephone:px-4 telephone:py-3.5" style={{
                         background: "var(--gpr-primary, #005081)",
                         padding: "18px 24px",
                         display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -620,8 +631,8 @@ const PointsServices = (props) => {
                     </div>
 
                     {/* Contenu */}
-                    <DialogContent sx={{ p: 3 }}>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 }}>
+                    <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
+                        <div className="telephone:grid-cols-1 telephone:gap-3.5" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 }}>
 
                             {/* Intitulé */}
                             <div>
@@ -632,6 +643,7 @@ const PointsServices = (props) => {
                                     value={editForm.libelle}
                                     onChange={(e) => { setEditForm(p => ({ ...p, libelle: e.target.value })); setEditErrors(p => ({ ...p, libelle: "" })); }}
                                     placeholder="Ex: Agence de Tokoin"
+                                    className="telephone:text-base"
                                     style={{
                                         width: "100%", boxSizing: "border-box",
                                         border: editErrors.libelle ? "1.5px solid #ef4444" : "1.5px solid #e2e8f0",
@@ -654,6 +666,7 @@ const PointsServices = (props) => {
                                     onChange={(e) => setEditForm(p => ({ ...p, description: e.target.value }))}
                                     placeholder="Description du point de service"
                                     rows={3}
+                                    className="telephone:text-base"
                                     style={{
                                         width: "100%", boxSizing: "border-box", resize: "vertical",
                                         border: "1.5px solid #e2e8f0",
@@ -722,7 +735,7 @@ const PointsServices = (props) => {
                     </DialogContent>
 
                     {/* Footer */}
-                    <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                    <DialogActions className="telephone:px-4 telephone:[&>span]:flex-1 telephone:[&_button]:w-full telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                         <BlockButton disabled={editLoading}><Button
                             onClick={() => { setEditModalOpen(false); clearComponentState(); }}
                             disabled={editLoading}
@@ -900,8 +913,8 @@ const PointsServices = (props) => {
                 <ConfigKPIBar items={props.items} kpis={KPI_CONFIG} />
 
                 {/* ── Chips + Switch vue ── */}
-                <Box sx={{ display: "flex", gap: 1, mb: 2.5, alignItems: "center", flexWrap: "wrap" }}>
-                    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", flex: 1 }}>
+                <Box sx={{ display: "flex", gap: 1, mb: 2.5, alignItems: "center", flexWrap: "wrap", "@media (max-width: 600px)": { flexWrap: "nowrap", mb: 1.75 } }}>
+                    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", flex: 1, "@media (max-width: 600px)": { display: "none" } }}>
                         {CHIPS_CONFIG.map(chip => (
                             <Chip
                                 key={chip.value}
@@ -914,15 +927,17 @@ const PointsServices = (props) => {
                             />
                         ))}
                     </Box>
+                    <FiltreTelephone titre="Afficher" value={activeChip} onChange={setActiveChip}
+                        options={CHIPS_CONFIG.map((chip) => ({ value: chip.value, label: chip.label, nombre: (props.items || []).filter(chip.filter).length }))} />
                     <ViewModeToggle value={viewMode} onChange={setViewMode} avecArbre />
                 </Box>
 
                 {/* ── En-tête ── */}
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "nowrap", gap: 1 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", flexShrink: 0 }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "nowrap", gap: 1, "@media (max-width: 600px)": { flexWrap: "wrap" } }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", flexShrink: 0, "@media (max-width: 600px)": { flexBasis: "100%" } }}>
                         Liste des points de services
                     </Typography>
-                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0 }}>
+                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0, "@media (max-width: 600px)": { flex: 1 } }}>
                         <Tooltip title="Exporter en PDF">
                             <IconButton
                                 onClick={(e) => {
@@ -953,6 +968,7 @@ const PointsServices = (props) => {
                                 background: "var(--gpr-primary, #005081)",
                                 "&:hover": { background: "var(--gpr-primary-dark, #003d63)" },
                                 fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap",
+                                "@media (max-width: 600px)": { flex: 1, height: 38 },
                             }}
                         >
                             Ajouter
@@ -970,14 +986,14 @@ const PointsServices = (props) => {
                 ) : viewMode === "list" ? (
                     <ConfigTable
                         items={filteredItems}
-                        exportClassName="app-ps"
+                        tenirDansLargeur
                         columns={[
                             { id: "libelle",      label: "Intitulé",    sortable: true,  minWidth: 150, render: (sp) => sp.deleted ? <i style={{ color: "lightgray" }}>{sp.libelle}</i> : sp.libelle },
-                            { id: "description",  label: "Description", sortable: true,  minWidth: 180, render: (sp) => sp.deleted ? <i style={{ color: "lightgray" }}>{sp.description}</i> : sp.description },
-                            { id: "type",         label: "Type",        sortable: true,  minWidth: 110, render: (sp) => sp.deleted ? <i style={{ color: "lightgray" }}>{sp.type}</i> : sp.type },
-                            { id: "direction_id", label: "Lié à",       sortable: false, minWidth: 140, render: (sp) => { const lib = directionsMap[sp.direction_id] ?? "-"; return sp.deleted ? <i style={{ color: "lightgray" }}>{lib}</i> : lib; } },
-                            { id: "localisation", label: "Localisation", sortable: false, minWidth: 160, render: (sp) => afficherLocalisation(sp) },
-                            { id: "actions",      label: "Actions",     sortable: false, minWidth: 130, render: (sp) => sp.deleted ? (
+                            { id: "description",  label: "Description", sortable: true,  minWidth: 180, replierTelephone: true, render: (sp) => sp.deleted ? <i style={{ color: "lightgray" }}>{sp.description}</i> : sp.description },
+                            { id: "type",         label: "Type",        sortable: true,  minWidth: 110, largeurTelephone: 90, render: (sp) => sp.deleted ? <i style={{ color: "lightgray" }}>{sp.type}</i> : sp.type },
+                            { id: "direction_id", label: "Lié à",       sortable: false, minWidth: 140, replierTelephone: true, render: (sp) => { const lib = directionsMap[sp.direction_id] ?? "-"; return sp.deleted ? <i style={{ color: "lightgray" }}>{lib}</i> : lib; } },
+                            { id: "localisation", label: "Localisation", sortable: false, minWidth: 160, replierTelephone: true, render: (sp) => afficherLocalisation(sp) },
+                            { id: "actions",      label: "Actions",     sortable: false, minWidth: 130, largeurTelephone: 124, render: (sp) => sp.deleted ? (
                                 <div style={{ display: "flex", gap: "5px" }}>
                                     <Tooltip title="Activer"><IconButton onClick={(e) => { e.stopPropagation(); handleDisabledModal(e, sp.id, false); }} color="default"><TaskAlt sx={{ color: 'black' }} /></IconButton></Tooltip>
                                     <Tooltip title="Modifier"><IconButton onClick={handleEditClick(sp)} color="primary"><EditIcon /></IconButton></Tooltip>
@@ -1009,6 +1025,15 @@ const PointsServices = (props) => {
                         extraFields={[{ label: "Lié à", render: (sp) => directionsMap[sp.direction_id] ?? "-" }, { label: "Localisation", render: (sp) => afficherLocalisation(sp) }]}
                     />
                 )}
+
+                {/* Export Excel : toute la liste, quelle que soit la vue (voir TableauExportExcel) */}
+                <TableauExportExcel className="app-ps" lignes={filteredItems} colonnes={[
+                    { label: "Intitulé", texte: (sp) => sp.libelle },
+                    { label: "Description", texte: (sp) => sp.description },
+                    { label: "Type", texte: (sp) => sp.type },
+                    { label: "Lié à", texte: (sp) => directionsMap[sp.direction_id] },
+                    { label: "Localisation", texte: (sp) => localisationTexte(sp) },
+                ]} />
 
             </div>
         </>

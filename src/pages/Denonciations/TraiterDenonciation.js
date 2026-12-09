@@ -206,10 +206,11 @@ import { WarningAmber } from "@mui/icons-material";
 import { usePermissions } from "../Reclamations/widgets/usePermissions";
 import { raSansMain } from "../../Utils/perimetreRa";
 //import { KTApp } from "../../Utils/blockui";
-import { ButtonBase } from "@mui/material";
 import ClaimsKPIBar from "../Reclamations/components/ClaimsKPIBar";
 import ClaimsTable from "../Reclamations/components/ClaimsTable";
 import ClaimsCardView from "../Reclamations/components/ClaimsCardView";
+import PastillesFiltre from "../../components/shared/PastillesFiltre";
+import ErreurChargementListe from "../../components/shared/ErreurChargementListe";
 
 const styles = {
   control: (base) => ({
@@ -427,7 +428,6 @@ const TraiterDenonciation = (props) => {
   const licenseControl = async () => {
     try {
       let resultat = await licenseInfo();
-      // console.log("resultat", resultat);
       setActif(resultat.actif);
     } catch (error) {
       // console.error("Une erreur s'est produite :", error);
@@ -447,6 +447,7 @@ const TraiterDenonciation = (props) => {
   const [audioListUrlForm, setAudioListUrlForm] = useState([]);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [erreurListe, setErreurListe] = useState(false); // la liste « à traiter » n'a pas pu être chargée
 
   const [currentAudioId, setCurrentAudioId] = useState("");
   const audioRef = useRef(null);
@@ -549,12 +550,10 @@ const TraiterDenonciation = (props) => {
   };
 
   const handleFerme = () => {
-    // console.log("je suis dans ferme")
     return <Redirect to="/alertes/denonciations" />;
   };
 
   const { id } = useParams();
-  //console.log("params",props.match)
 
   useEffect(() => {
     const urlCode = props.match?.params?.code;
@@ -576,6 +575,7 @@ const TraiterDenonciation = (props) => {
       props.itemsChanged([]);
       listeTreat(props)
         .then((items) => {
+          setErreurListe(items === null);
           if (location.state?.justConverted && Array.isArray(items) && items.length > 0) {
             history.replace(location.pathname, {});
             const newest = [...items].sort((a, b) =>
@@ -607,7 +607,6 @@ const TraiterDenonciation = (props) => {
         }).then(function (response) {
           listeTreat(props).then((r) => { });
           let data = response.data.content;
-          // console.log("tmp",data)
           clearComponentState();
           setDataRow(data);
           KTApp.unblockPage();
@@ -3259,29 +3258,18 @@ const TraiterDenonciation = (props) => {
       <audio ref={audioRef} src={currentAudio} hidden />
 
       {props.match.params.code === "all" ? (
-        <div className="row">
+        <div className="row liste-a-traiter">
           <div className="col s12">
             <div className="container">
               <section className="tabs-vertical mt-1 section">
                 <div className="row">
                   <div className="col l12 s12 pb-5">
                     <div className="card-panel pb-5">
+                      {erreurListe && <ErreurChargementListe onReessayer={() => window.location.reload()} />}
                       <ClaimsKPIBar items={content} />
-                      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2, pb: 2, borderBottom: "1px solid #F1F5F9" }}>
-                        {DEN_TREAT_CHIPS.map((chip) => {
-                          const count = content.filter(chip.filter).length;
-                          const isActive = activeFilter === chip.value;
-                          if (chip.value !== "ALL" && count === 0) return null;
-                          return (
-                            <ButtonBase key={chip.value} onClick={() => setActiveFilter(chip.value)} sx={{ borderRadius: "20px", px: 1.5, py: 0.5, border: isActive ? "1.5px solid #93C5FD" : "1.5px solid #E2E8F0", backgroundColor: isActive ? "#EFF6FF" : "#FAFAFA", color: isActive ? "#1D4ED8" : "#64748B", fontWeight: isActive ? 700 : 500, fontSize: "0.78rem", transition: "all 0.18s", display: "flex", alignItems: "center", gap: 0.8, "&:hover": { backgroundColor: "#EFF6FF", color: "#1D4ED8", borderColor: "#93C5FD" } }}>
-                              <Typography component="span" sx={{ fontSize: "inherit", fontWeight: "inherit", lineHeight: 1.4 }}>{chip.label}</Typography>
-                              <Box sx={{ minWidth: 20, height: 20, borderRadius: "10px", backgroundColor: isActive ? "#1D4ED8" : "#E2E8F0", color: isActive ? "#fff" : "#64748B", fontSize: "0.65rem", fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", px: 0.6 }}>{count}</Box>
-                            </ButtonBase>
-                          );
-                        })}
-                      </Box>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-                        <h5 className="card-title" style={{ fontWeight: 700, color: "#0F172A", fontSize: "1.1rem", display: "flex", alignItems: "center", gap: 8, margin: 0 }}>
+                      <PastillesFiltre pastilles={DEN_TREAT_CHIPS} items={content} actif={activeFilter} onChange={setActiveFilter} />
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
+                        <h5 className="card-title" style={{ fontWeight: 700, color: "#0F172A", fontSize: "1.1rem", display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, margin: 0 }}>
                           Dénonciations à traiter
                           <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "#64748B", background: "#F1F5F9", borderRadius: 8, padding: "2px 10px" }}>
                             {filteredContent.length} résultat{filteredContent.length !== 1 ? "s" : ""}

@@ -4,7 +4,7 @@ import { Card, CardHeader } from './elementsVisuels';
 
 // Répartition par agence (RA de direction) : tableau sur grand écran, une carte par agence sous 900 px
 
-const COLONNES = 'grid grid-cols-[160px_1fr_1fr_1fr_70px] max-[1200px]:grid-cols-[130px_1fr_1fr_1fr_60px]';
+const COLONNES = 'grid grid-cols-[160px_1fr_1fr_1fr_70px] sous-1200:grid-cols-[130px_1fr_1fr_1fr_60px]';
 const libelleColonne = { fontSize: 9.5, color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.3px' };
 const titreGroupe = (couleur) => ({ fontSize: 10, fontWeight: 700, color: couleur, textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 6 });
 const chiffrePrincipal = (couleur) => ({ fontSize: 16, fontWeight: 700, color: couleur, fontVariantNumeric: 'tabular-nums' });
@@ -26,7 +26,7 @@ const BadgeRetard = ({ retard }) => ((retard || 0) > 0 ? (
 ));
 
 const TableauAgences = ({ agencesStats }) => (
-  <div className="max-[900px]:hidden">
+  <div className="tablette:hidden">
     <div className={COLONNES} style={{ alignItems: 'end', padding: '0 4px 10px', borderBottom: '1px solid #e2e8f0' }}>
       <div style={{ fontSize: 10, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.6px' }}>Agence</div>
       {GROUPES.map((g) => (
@@ -59,16 +59,16 @@ const TableauAgences = ({ agencesStats }) => (
 );
 
 const CartesAgences = ({ agencesStats }) => (
-  <div className="hidden max-[900px]:flex flex-col gap-3">
+  <div className="hidden tablette:flex flex-col gap-3">
     {agencesStats.map((stat, i) => (
       <div key={i} style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: '12px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
           <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{stat.agenceLabel}</div>
           <BadgeRetard retard={stat.retard} />
         </div>
-        <div className="grid grid-cols-3 max-[600px]:grid-cols-1 gap-3 max-[600px]:gap-2">
+        <div className="grid grid-cols-3 telephone:grid-cols-1 gap-3 telephone:gap-2">
           {GROUPES.map((g) => (
-            <div key={g.titre} className="max-[600px]:flex max-[600px]:items-center max-[600px]:justify-between">
+            <div key={g.titre} className="telephone:flex telephone:items-center telephone:justify-between">
               <div style={{ ...titreGroupe(g.couleur), marginBottom: 4 }}>{g.titre}</div>
               <div style={{ display: 'flex', gap: 12 }}>
                 {g.valeurs(stat).map((v, j) => (

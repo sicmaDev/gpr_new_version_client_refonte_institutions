@@ -51,11 +51,11 @@ export default function LocalisationPointService({ valeur, onChange, erreur }) {
     <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #f1f5f9" }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: "#1e293b", marginBottom: 4 }}>Localisation (carte du rapport Global)</div>
       <div style={{ fontSize: 12, color: "#64748b", marginBottom: 12 }}>Facultatif. Sans coordonnées, le point de service apparaît dans la liste « non localisée » de la carte.</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 }}>
-        <div><label style={libelle}>Ville</label><input value={valeur.ville} onChange={maj("ville")} placeholder="Ex : Cotonou" maxLength={120} style={champ(false)} /></div>
-        <div><label style={libelle}>Quartier</label><input value={valeur.quartier} onChange={maj("quartier")} placeholder="Ex : Akpakpa" maxLength={120} style={champ(false)} /></div>
-        <div><label style={libelle}>Latitude</label><input value={valeur.latitude} onChange={maj("latitude")} onPaste={coller} placeholder="Ex : 6.3703" inputMode="decimal" style={champ(!!erreur)} /></div>
-        <div><label style={libelle}>Longitude</label><input value={valeur.longitude} onChange={maj("longitude")} onPaste={coller} placeholder="Ex : 2.4612" inputMode="decimal" style={champ(!!erreur)} /></div>
+      <div className="telephone:grid-cols-1 telephone:gap-3.5" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 }}>
+        <div><label style={libelle}>Ville</label><input value={valeur.ville} onChange={maj("ville")} placeholder="Ex : Cotonou" maxLength={120} className="telephone:text-base" style={champ(false)} /></div>
+        <div><label style={libelle}>Quartier</label><input value={valeur.quartier} onChange={maj("quartier")} placeholder="Ex : Akpakpa" maxLength={120} className="telephone:text-base" style={champ(false)} /></div>
+        <div><label style={libelle}>Latitude</label><input value={valeur.latitude} onChange={maj("latitude")} onPaste={coller} placeholder="Ex : 6.3703" inputMode="decimal" className="telephone:text-base" style={champ(!!erreur)} /></div>
+        <div><label style={libelle}>Longitude</label><input value={valeur.longitude} onChange={maj("longitude")} onPaste={coller} placeholder="Ex : 2.4612" inputMode="decimal" className="telephone:text-base" style={champ(!!erreur)} /></div>
       </div>
       {erreur && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 6 }}>{erreur}</div>}
       <div style={{ marginTop: 10, fontSize: 12, color: "#475569" }}>

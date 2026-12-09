@@ -86,8 +86,15 @@ const ClaimsKPIBar = ({ items = [], chargement }) => {
         "@media (max-width: 700px)": {
           gridTemplateColumns: "repeat(2, 1fr)",
         },
-        "@media (max-width: 480px)": {
-          gridTemplateColumns: "1fr",
+        // Téléphone : 2 chiffres par ligne en plus compact (le total sur toute la largeur)
+        // au lieu de 5 cartes empilées qui occupaient tout l'écran avant la liste
+        "@media (max-width: 600px)": {
+          gap: 1,
+          mb: 2,
+          "& > .kpi-carte:first-of-type": { gridColumn: "1 / -1" },
+          "& .kpi-carte": { px: 1.5, py: 1.25, gap: 1.25 },
+          "& .kpi-icone": { width: 34, height: 34 },
+          "& .kpi-valeur": { fontSize: "1.3rem" },
         },
       }}
     >
@@ -98,6 +105,7 @@ const ClaimsKPIBar = ({ items = [], chargement }) => {
         return (
           <Tooltip key={card.key} title={card.label} arrow placement="top">
             <Box
+              className="kpi-carte"
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -118,6 +126,7 @@ const ClaimsKPIBar = ({ items = [], chargement }) => {
               }}
             >
               <Box
+                className="kpi-icone"
                 sx={{
                   width: 44,
                   height: 44,
@@ -133,6 +142,7 @@ const ClaimsKPIBar = ({ items = [], chargement }) => {
               </Box>
               <Box>
                 <Typography
+                  className="kpi-valeur"
                   sx={{
                     fontSize: "1.7rem",
                     fontWeight: 800,

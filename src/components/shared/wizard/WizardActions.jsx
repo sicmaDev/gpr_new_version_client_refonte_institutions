@@ -12,7 +12,7 @@ const fondPrincipal = "linear-gradient(135deg, var(--gpr-primary, #005081), var(
 
 const WizardActions = ({ currentStep, isLastStep, onSaveDraft, onPrev, onNext, onSubmit, loadingSave, loadingSubmit }) => (
   <div
-    className="flex items-center gap-3 max-[1200px]:px-5 max-[1200px]:py-3.5 max-[600px]:px-3 max-[600px]:py-2.5 max-[600px]:gap-2 max-[600px]:flex-wrap"
+    className="flex items-center gap-3 sous-1200:px-5 sous-1200:py-3.5 telephone:px-3 telephone:py-2.5 telephone:gap-2 telephone:flex-wrap"
     style={{ background: "white", borderTop: "1px solid #e5e7eb", padding: "20px 32px", flexShrink: 0 }}
   >
     <LoadingButton
@@ -21,7 +21,7 @@ const WizardActions = ({ currentStep, isLastStep, onSaveDraft, onPrev, onNext, o
       loadingPosition="start"
       startIcon={<SaveOutlinedIcon />}
       variant="outlined"
-      className="max-[600px]:order-3 max-[600px]:basis-full"
+      className="telephone:order-3 telephone:basis-full"
       sx={{
         textTransform: "initial", borderRadius: 2.5, fontSize: 13,
         borderColor: "#e5e7eb", color: "#374151",
@@ -31,12 +31,12 @@ const WizardActions = ({ currentStep, isLastStep, onSaveDraft, onPrev, onNext, o
       Sauvegarder brouillon
     </LoadingButton>
 
-    <div className="max-[600px]:hidden" style={{ flex: 1 }} />
+    <div className="telephone:hidden" style={{ flex: 1 }} />
 
     {currentStep > 0 && (
       <button
         onClick={onPrev}
-        className="max-[600px]:flex-1 max-[600px]:justify-center max-[600px]:h-[42px]"
+        className="telephone:flex-1 telephone:justify-center telephone:h-[42px]"
         style={{
           display: "flex", alignItems: "center", gap: 6,
           padding: "9px 18px", borderRadius: 10,
@@ -56,7 +56,7 @@ const WizardActions = ({ currentStep, isLastStep, onSaveDraft, onPrev, onNext, o
         loadingPosition="end"
         endIcon={<SendIcon />}
         variant="contained"
-        className="max-[600px]:flex-1 max-[600px]:h-[42px]"
+        className="telephone:flex-1 telephone:h-[42px]"
         sx={{
           textTransform: "initial", borderRadius: 2.5, fontSize: 13, fontWeight: 700,
           background: fondPrincipal,
@@ -72,7 +72,7 @@ const WizardActions = ({ currentStep, isLastStep, onSaveDraft, onPrev, onNext, o
     ) : (
       <button
         onClick={onNext}
-        className="max-[600px]:flex-1 max-[600px]:justify-center max-[600px]:h-[42px]"
+        className="telephone:flex-1 telephone:justify-center telephone:h-[42px]"
         style={{
           display: "flex", alignItems: "center", gap: 6,
           padding: "9px 22px", borderRadius: 10, border: "none",

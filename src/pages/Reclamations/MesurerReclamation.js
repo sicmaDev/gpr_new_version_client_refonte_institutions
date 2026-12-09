@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useRef, useState, useMemo } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   addressChanged,
   agentsChanged,
@@ -43,14 +43,14 @@ import {
   codeClientChanged,
 } from "../../redux/actions/Reclamations/MesureReclamationActions";
 import ReactDatatable from "@ashvin27/react-datatable";
-import { ButtonBase } from "@mui/material";
 import DossierKPIBar from "../../components/shared/DossierKPIBar";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import ClaimsTable from "./components/ClaimsTable";
+import PastillesFiltre from "../../components/shared/PastillesFiltre";
+import ErreurChargementListe from "../../components/shared/ErreurChargementListe";
 import ClaimsCardView from "./components/ClaimsCardView";
 import Select from "react-select";
-import EmailIcon from '@mui/icons-material/Email';
 // import partiel_icon from "../../assets/images/mesure/partial.svg"
 // import satisfaire_icon from "../../assets/images/mesure/satisfied3.svg"
 // import unsatisfaire_icon from "../../assets/images/mesure/unsatisfied2.svg"
@@ -63,7 +63,6 @@ import TraitementShell from "../../components/treatment/TraitementShell";
 import HistoriqueTimeline from "../../components/treatment/HistoriqueTimeline";
 import {
   formatDate,
-  formatDate3,
   formatDate4,
   guessExtension,
   loadItemFromSessionStorage,
@@ -129,28 +128,9 @@ import {
 import RecorderControls from "../../components/recorder-controls";
 import useRecorder from "../../hooks/useRecorder";
 import Dialog from "@mui/material/Dialog";
-import AppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
-import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
-import Slide from "@mui/material/Slide";
-import PersonIcon from "@mui/icons-material/Person";
-import CallIcon from "@mui/icons-material/Call";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import WcIcon from "@mui/icons-material/Wc";
-import LanguageIcon from "@mui/icons-material/Language";
-import FolderSharedIcon from "@mui/icons-material/FolderShared";
 import Diversity3Icon from "@mui/icons-material/Diversity3";
-import RecyclingIcon from "@mui/icons-material/Recycling";
-import CategoryIcon from "@mui/icons-material/Category";
-import AddBusinessIcon from "@mui/icons-material/AddBusiness";
-import DataObjectIcon from "@mui/icons-material/DataObject";
-import PinIcon from "@mui/icons-material/Pin";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import SupportAgentIcon from "@mui/icons-material/SupportAgent";
-import RecordVoiceOverIcon from "@mui/icons-material/RecordVoiceOver";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { TransitionProps } from "@mui/material/transitions";
 import { LoadingButton } from "@mui/lab";
 import { KTApp } from "../../Utils/blockui";
@@ -172,9 +152,6 @@ const styles = {
   }),
   menu: (provided) => ({ ...provided, zIndex: 9999 }),
 };
-const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
 
 const MES_KPI_CARDS = [
   {
@@ -300,7 +277,7 @@ const MesurerReclamation = (props) => {
   useSSE({
     survey_response: (d) => {
       if (props.match.params.code === "all") {
-        listeByStatut(props, "TREAT").then(() => {}).catch(() => {});
+        listeByStatut(props, "TREAT").then((items) => setErreurListe(items === null));
         loadNeedingComment();
       } else if (d?.claimId != null && String(d.claimId) === String(props.id)) {
         // Le pilote est sur la page détail de CETTE réclamation : dès que le client
@@ -344,10 +321,6 @@ const MesurerReclamation = (props) => {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleClickOpen = () => {
-    setOpen(true);
-    KTApp.unblockPage();
-  };
   const [currentAudioId, setCurrentAudioId] = useState("");
   const audioRef = useRef(null);
   const [filesForm, setFiles] = useState([]);
@@ -387,53 +360,10 @@ const MesurerReclamation = (props) => {
 
   const [open2, setOpen2] = useState(false);
   const [showAudioBox, setAudioBox] = useState(false);
+  const [erreurListe, setErreurListe] = useState(false);
   const [viewMode, setViewMode] = useState("list");
   const [activeFilter, setActiveFilter] = useState("ALL");
 
-  const getStatusLabel = (status) => {
-    var statusElt = status;
-    switch (status) {
-      case "SAVED":
-        statusElt = "Enregistrée";
-        break;
-      case "TEMP_SAVED":
-        statusElt = "Sauvegardée";
-        break;
-      case "AFFECTED":
-        statusElt = "Affectée";
-        break;
-      case "TO_APPROUVED":
-        statusElt = "A approuver";
-        break;
-      case "DESAPPROUVED":
-        statusElt = "Désapprouvée";
-        break;
-      case "TREAT":
-        statusElt = "Traitée";
-        break;
-      case "SATISFIED":
-        statusElt = "Satisfait";
-        break;
-      case "UNSATISFIED":
-        statusElt = "Non satisfait";
-        break;
-      case "PARTIAL_SATISFIED":
-        statusElt = "Partiellement satisfait";
-        break;
-      case "LITIGATION":
-        statusElt = "Contentieux";
-        break;
-      case "CLASSED":
-        statusElt = "Classée";
-        break;
-
-      default:
-        statusElt = "";
-        break;
-    }
-
-    return statusElt;
-  };
 
   useEffect(() => {
     if (audio) {
@@ -461,12 +391,15 @@ const MesurerReclamation = (props) => {
     if (props.match.params.code === "all") {
       props.itemsChanged([]);
       listeByStatut(props, "TREAT")
-        .then((r) => { })
+        .then((items) => setErreurListe(items === null))
         .finally(() => {
           setIsLoading(false);
           KTApp.unblockPage();
         });
     } else {
+      // Ouverture directe d'une réclamation : sans cela, « En cours de chargement… » restait affiché sans fin
+      setIsLoading(false);
+      KTApp.unblockPage();
     }
 
     window
@@ -2568,29 +2501,18 @@ const MesurerReclamation = (props) => {
       )}
       <audio ref={audioRef} src={currentAudio} hidden />
 
-      <div className="row">
+      <div className="row liste-a-traiter">
         <div className="col s12">
           <div className="container">
             <section className="tabs-vertical mt-1 section">
               <div className="row">
                 <div className="col l12 s12 pb-5">
                   <div className="card-panel pb-5">
+                    {erreurListe && <ErreurChargementListe onReessayer={() => window.location.reload()} />}
                     <DossierKPIBar items={content} kpiCards={MES_KPI_CARDS} />
-                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2, pb: 2, borderBottom: "1px solid #F1F5F9" }}>
-                      {MES_CHIPS.map((chip) => {
-                        const count = content.filter(chip.filter).length;
-                        const isActive = activeFilter === chip.value;
-                        if (chip.value !== "ALL" && count === 0) return null;
-                        return (
-                          <ButtonBase key={chip.value} onClick={() => setActiveFilter(chip.value)} sx={{ borderRadius: "20px", px: 1.5, py: 0.5, border: isActive ? "1.5px solid #93C5FD" : "1.5px solid #E2E8F0", backgroundColor: isActive ? "#EFF6FF" : "#FAFAFA", color: isActive ? "#1D4ED8" : "#64748B", fontWeight: isActive ? 700 : 500, fontSize: "0.78rem", transition: "all 0.18s", display: "flex", alignItems: "center", gap: 0.8, "&:hover": { backgroundColor: "#EFF6FF", color: "#1D4ED8", borderColor: "#93C5FD" } }}>
-                            <span style={{ fontSize: "inherit", fontWeight: "inherit", lineHeight: 1.4 }}>{chip.label}</span>
-                            <Box sx={{ minWidth: 20, height: 20, borderRadius: "10px", backgroundColor: isActive ? "#1D4ED8" : "#E2E8F0", color: isActive ? "#fff" : "#64748B", fontSize: "0.65rem", fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", px: 0.6 }}>{count}</Box>
-                          </ButtonBase>
-                        );
-                      })}
-                    </Box>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-                      <h5 className="card-title" style={{ fontWeight: 700, color: "#0F172A", fontSize: "1.1rem", display: "flex", alignItems: "center", gap: 8, margin: 0 }}>
+                    <PastillesFiltre pastilles={MES_CHIPS} items={content} actif={activeFilter} onChange={setActiveFilter} />
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
+                      <h5 className="card-title" style={{ fontWeight: 700, color: "#0F172A", fontSize: "1.1rem", display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, margin: 0 }}>
                         Réclamations en attente de mesure de satisfaction
                         <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "#64748B", background: "#F1F5F9", borderRadius: 8, padding: "2px 10px" }}>
                           {filteredContent.length} résultat{filteredContent.length !== 1 ? "s" : ""}
@@ -2631,651 +2553,6 @@ const MesurerReclamation = (props) => {
                         />
                       )}
                     </div>
-                  </div>
-                </div>
-                <div>
-                  <div>
-                    <Dialog
-                      fullScreen
-                      open={open}
-                      onClose={handleClose}
-                      TransitionComponent={Transition}
-                    >
-                      <AppBar
-                        sx={{
-                          position: "relative",
-                          backgroundColor: "var(--gpr-primary, #005081)",
-                        }}
-                      >
-                        <Toolbar>
-                          {props?.match?.params?.code === "all" ? (
-                            <IconButton
-                              edge="start"
-                              color="inherit"
-                              onClick={handleClose}
-                              aria-label="close"
-                            >
-                              <CloseIcon />
-                            </IconButton>
-                          ) : (
-                            <IconButton
-                              edge="start"
-                              color="inherit"
-                              // onClick={handleClose}
-                              aria-label="close"
-                            >
-                              <NavLink to="/alertes/reclamations">
-                                <div className="card-content text-white">
-                                  <CloseIcon />
-                                </div>
-                              </NavLink>
-                            </IconButton>
-                          )}
-                          <Typography
-                            sx={{ ml: 2, flex: 1 }}
-                            variant="h6"
-                            component="div"
-                          >
-                            Détails de la réclamation
-                          </Typography>
-                        </Toolbar>
-                      </AppBar>
-
-                      <div className="row">
-                        {/* first part */}
-
-                        <div className="col l6 s12 pb-5" id="ficheReclamation">
-                          <div className="card-panel pb-5">
-                            <div className="row" id="ententeFiche">
-                              <div className="col s12">
-                                <h5 className="card-title">
-                                  Fiche de la réclamation
-                                </h5>
-                              </div>
-                            </div>
-                            <div className="row">
-                              <div className="col s12 m12">
-                                <div className="row" id="informationReclamant">
-                                  <div className="col s12 pb-2">
-                                    <h6 className="card-title">
-                                      Informations du réclamant
-                                    </h6>
-                                  </div>
-                                  <div className="row">
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="firstname"
-                                    >
-                                      <PersonIcon sx={{ mr: 2 }} />{" "}
-                                      {props.lastname}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="address"
-                                    >
-                                      <LocationOnIcon sx={{ mr: 2 }} />{" "}
-                                      {props.address}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="phone"
-                                    >
-                                      <CallIcon sx={{ mr: 2 }} /> {props.phone}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="gender"
-                                    >
-                                      <WcIcon sx={{ mr: 2 }} /> {props.gender}
-                                    </div>
-                                    {
-                                      (emailDisplay =
-                                        props.email !== "" ? (
-                                          <>
-                                            <div className="col l6 s12 df pb-2" id="email">
-                                              <EmailIcon sx={{ mr: 2 }} /> {props.email}
-                                            </div>
-                                          </>
-                                        ) : (
-                                          ""
-                                        ))
-                                    }
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="language"
-                                    >
-                                      <LanguageIcon sx={{ mr: 2 }} />{" "}
-                                      {props.language}
-                                    </div>
-                                    {
-                                      (dimf =
-                                        props.dossierimf !== "" ? (
-                                          <>
-                                            <div
-                                              className="col l6 s12 df pb-2"
-                                              id="dossierimf"
-                                            >
-                                              {" "}
-                                              <FolderSharedIcon
-                                                sx={{ mr: 2 }}
-                                              />{" "}
-                                              {props.dossierimf}
-                                            </div>
-                                          </>
-                                        ) : (
-                                          ""
-                                        ))
-                                    }
-                                  </div>
-                                </div>
-                              </div>
-                              <br />
-                              <div className="col s12 m12">
-                                <div className="row">
-                                  <div className="col s12 pb-2">
-                                    <h6 className="card-title">
-                                      Détails de la réclamation
-                                    </h6>
-                                  </div>
-
-                                  <div className="row">
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="code"
-                                    >
-                                      <PinIcon sx={{ mr: 2 }} />{" "}
-                                      {props.codeClient}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="recorded_at"
-                                    >
-                                      <CalendarMonthIcon sx={{ mr: 2 }} />
-                                      {formatDate3(props.recorded_at)}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="collect"
-                                    >
-                                      <RecyclingIcon sx={{ mr: 2 }} />{" "}
-                                      {props.collect}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="underSubject"
-                                    >
-                                      <DataObjectIcon sx={{ mr: 2 }} />{" "}
-                                      {props.underSubject}
-                                    </div>
-                                    <div
-                                      className="col l12 s12 df pb-2"
-                                      id="subject"
-                                    >
-                                      <DataObjectIcon sx={{ mr: 2 }} />{" "}
-                                      {props.subject}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="product"
-                                    >
-                                      <CategoryIcon sx={{ mr: 2 }} />{" "}
-                                      {props.product}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="unit"
-                                    >
-                                      <AddBusinessIcon sx={{ mr: 2 }} />{" "}
-                                      {props.unit}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="content"
-                                    >
-                                      <SupportAgentIcon sx={{ mr: 2 }} />{" "}
-                                      {props.created_by}
-                                    </div>
-
-                                    <div
-                                      className="col l6 s12 df pb-2"
-                                      id="content"
-                                    >
-                                      <CalendarTodayIcon sx={{ mr: 2 }} />{" "}
-                                      {creationDate}
-                                    </div>
-
-                                    <div
-                                      className="col l12 s12 pb-2"
-                                      id="content"
-                                    >
-                                      <Box
-                                        sx={{
-                                          display: "flex",
-                                          alignItems: "center",
-                                        }}
-                                      >
-                                        <div className="df pb-2">
-                                          <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-                                          {"Contenu"}
-                                        </div>
-                                        <span
-                                          onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            setShowExtraContent(true);
-                                            setExtraContent("");
-                                          }}
-                                          className="pb-2 ml-3 "
-                                          style={{
-                                            cursor: "pointer",
-                                            color: "var(--gpr-primary, #005081)",
-                                          }}
-                                        >
-                                          + Ajouter du contenu
-                                        </span>
-                                      </Box>
-
-                                      <List component="div" role="group">
-                                        <ListItemButton divider>
-                                          <ListItemText
-                                            primary={props.content}
-                                            secondary={
-                                              props.created_by +
-                                              " le " +
-                                              creationDate
-                                            }
-                                          />
-                                        </ListItemButton>
-
-                                        {props.extras?.map((extra) => {
-                                          return extra.contenu ? (
-                                            <ListItemButton
-                                              key={extra.id}
-                                              divider
-                                            >
-                                              <ListItemText
-                                                primary={extra.contenu}
-                                                secondary={
-                                                  extra.user?.firstAndLastName +
-                                                  " le " +
-                                                  formatDate(extra.createdAt)
-                                                }
-                                              />
-
-                                              <Tooltip
-                                                title={
-                                                  "Ce contenu a été ajouté ultérieurement par " +
-                                                  extra.user?.firstAndLastName +
-                                                  " le " +
-                                                  formatDate(extra.createdAt) +
-                                                  ". la plainte etait en etat: " +
-                                                  getStatusLabel(extra.status)
-                                                }
-                                              >
-                                                <Info />
-                                              </Tooltip>
-                                              {extra.user?.firstAndLastName ===
-                                                user.firstAndLastName && (
-                                                <DeleteOutlineIcon
-                                                  sx={{
-                                                    color: "error.main",
-                                                    ml: 1,
-                                                    cursor: "pointer",
-                                                  }}
-                                                  onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleDeleteExtraContent(
-                                                      extra.id
-                                                    );
-                                                  }}
-                                                />
-                                              )}
-                                            </ListItemButton>
-                                          ) : (
-                                            <></>
-                                          );
-                                        })}
-                                      </List>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* file part */}
-                          <div className="">
-                            <div className="card-panel pb-5">
-                              <div className="row" id="">
-                                <div className="col s12 pb-2">
-                                  <Box
-                                    sx={{
-                                      display: "flex",
-                                      flexDirection: "row",
-                                      justifyContent: "space-between",
-                                      alignItems: "center",
-                                    }}
-                                  >
-                                    <Typography
-                                      gutterBottom
-                                      variant="body1"
-                                      component="div"
-                                      sx={{
-                                        fontWeight: "bold",
-                                        mb: 1,
-                                        mr: 1,
-                                      }}
-                                    >
-                                      {" "}
-                                      Fichiers
-                                    </Typography>
-                                    <label
-                                      htmlFor="ile"
-                                      className="btn btn-primary"
-                                    >
-                                      Ajouter un fichier
-                                      <input
-                                        type="file"
-                                        id="ile"
-                                        ref={inputRef}
-                                        multiple
-                                        sx={{ display: "none" }}
-                                        onChange={(e) => {
-                                          setFiles([...e.target.files]);
-                                        }}
-                                        style={{ display: "none" }}
-                                        accept="application/pdf, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/msword, image/jpeg, image/png, audio/*, video/*"
-                                      />
-                                    </label>
-                                  </Box>
-                                </div>
-                                <div className="col s12">{attachmentList}</div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Audio part */}
-                          <div className="">
-                            <div className="card-panel pb-5">
-                              <div className="row" id="">
-                                <div className="col s12 pb-3">
-                                  <Box
-                                    sx={{
-                                      display: "flex",
-                                      flexDirection: "row",
-                                      justifyContent: "space-between",
-                                      alignItems: "center",
-                                    }}
-                                  >
-                                    <Typography
-                                      gutterBottom
-                                      variant="body1"
-                                      component="div"
-                                      sx={{
-                                        fontWeight: "bold",
-                                        mb: 1,
-                                        mr: 1,
-                                      }}
-                                    >
-                                      {" "}
-                                      Audios
-                                    </Typography>
-                                    <label
-                                      htmlFor="audio"
-                                      onClick={() => {
-                                        setAudioBox(true);
-                                        setOpen2(true);
-                                      }}
-                                      className="btn btn-primary"
-                                    >
-                                      Ajouter un audio
-                                    </label>
-                                  </Box>
-                                </div>
-                                <div className="col s12">{audioList}</div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* second part */}
-                        <div className="col l6 s12 pb-5" id="ficheReclamation">
-                          <div className="card-panel pb-5">
-                            <div
-                              className="row df align-items-center"
-                              id="ententeFiche"
-                            >
-                              <div className="col l6 s12">
-                                <h5 className="card-title">
-                                  Mesurer la satisfaction
-                                </h5>
-                              </div>
-                              <div className="col l6 m6 s12 df justify-content-end" style={{ gap: "8px" }}>
-                                <LoadingButton
-                                  className="btn waves-light btn-small flex-shrink-0"
-                                  onClick={handleShowModalSms}
-                                  loading={loading}
-                                  loadingPosition="end"
-                                  variant="outlined"
-                                >
-                                  <span>Envoyer SMS</span>
-                                </LoadingButton>
-
-                                <LoadingButton
-                                  className="btn waves-light btn-small flex-shrink-0"
-                                  onClick={handleShowModalMail}
-                                  loading={loadingMail}
-                                  loadingPosition="end"
-                                  variant="outlined"
-                                  color="secondary"
-                                >
-                                  <span>Envoyer Mail</span>
-                                </LoadingButton>
-
-                                {props.phone && props.solutionId && (
-                                  <Button
-                                    className="btn-small flex-shrink-0"
-                                    onClick={() => setShowSolutionWaModal(true)}
-                                    variant="outlined"
-                                    startIcon={<WhatsAppIcon />}
-                                    style={{ color: "#25d366", borderColor: "#25d366" }}
-                                  >
-                                    <span>WhatsApp</span>
-                                  </Button>
-                                )}
-                              </div>
-                            </div>
-
-                            {(() => {
-                              const survey = needingCommentData.find(
-                                (r) => String(r.claim_id) === String(props.id)
-                              );
-                              if (!survey) return null;
-                              const satisfLabel =
-                                survey.satisfaction === "UNSATISFIED"
-                                  ? { text: "😕 Non Satisfait", color: "#C62828", bg: "#FFEBEE" }
-                                  : survey.satisfaction === "PARTIAL"
-                                  ? { text: "😐 Partiellement Satisfait", color: "#E65100", bg: "#FFF3E0" }
-                                  : { text: "😊 Satisfait", color: "#2E7D32", bg: "#E8F5E9" };
-                              return (
-                                <div
-                                  style={{
-                                    marginBottom: 14,
-                                    padding: "12px 16px",
-                                    background: "#FFF8E1",
-                                    border: "1.5px solid #FFB300",
-                                    borderRadius: 8,
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: 8,
-                                  }}
-                                >
-                                  <div style={{ fontWeight: 700, color: "#E65100", fontSize: 13 }}>
-                                    ⚠️ Le client a mesuré la satisfaction via WhatsApp mais n'a pas laissé de
-                                    commentaire.
-                                  </div>
-                                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                    <span style={{ fontSize: 12, color: "#555" }}>Niveau de satisfaction :</span>
-                                    <span
-                                      style={{
-                                        fontSize: 12,
-                                        fontWeight: 700,
-                                        color: satisfLabel.color,
-                                        background: satisfLabel.bg,
-                                        borderRadius: 6,
-                                        padding: "2px 10px",
-                                      }}
-                                    >
-                                      {satisfLabel.text}
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            })()}
-
-                            <SendSolutionWhatsappDialog
-                              open={showSolutionWaModal}
-                              onClose={() => setShowSolutionWaModal(false)}
-                              phone={props.phone}
-                              claimId={props.id}
-                              solutionId={props.solutionId}
-                              solutionText={props.solution?.[0]?.content}
-                            />
-                            <Dialog open={showUploadModal} onClose={() => setShowUploadModal(false)}
-                              fullWidth maxWidth="sm" id="dialog-sms"
-                              PaperProps={{ style: { borderRadius: 16, padding: 8 } }}>
-                              <DialogContent>
-                                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20, paddingTop: 8 }}>
-                                  <div style={{ width: 44, height: 44, borderRadius: "50%", background: "#ecfdf5", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13 19.79 19.79 0 0 1 1.62 4.38 2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.96a16 16 0 0 0 6.07 6.07l1.06-1.06a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                                  </div>
-                                  <div>
-                                    <div style={{ fontSize: 16, fontWeight: 700, color: "#1e293b" }}>Envoyer par SMS</div>
-                                    <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
-                                      {smsSegments.length > 1 ? `${smsSegments.length} SMS seront envoyés` : "1 SMS sera envoyé"}
-                                    </div>
-                                  </div>
-                                </div>
-                                <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0", marginBottom: 16 }}>
-                                  <div style={{ width: 34, height: 34, borderRadius: "50%", background: "#ecfdf5", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                  </div>
-                                  <div>
-                                    <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1e293b" }}>{props.lastname || "-"}</div>
-                                    <div style={{ fontSize: 12, color: "#64748b", marginTop: 1 }}>{props.phone || "-"}</div>
-                                  </div>
-                                </div>
-                                <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>Prévisualisation</div>
-                                <div style={{ maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
-                                  {smsSegments.map((seg, index) => (
-                                    <div key={index} style={{ padding: "10px 14px", borderRadius: 10, background: "#f0fdf4", border: "1px solid #bbf7d0", fontSize: 13, color: "#166534", lineHeight: 1.6 }}>
-                                      <div style={{ fontSize: 10, fontWeight: 700, color: "#16a34a", marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.05em" }}>SMS {index + 1} / {smsSegments.length}</div>
-                                      {seg}
-                                    </div>
-                                  ))}
-                                </div>
-                                {props.solution[0]?.commentaire && (
-                                  <div style={{ marginTop: 12, padding: "10px 14px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0", fontSize: 13, color: "#475569" }}>
-                                    <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Commentaire</div>
-                                    {props.solution[0].commentaire}
-                                  </div>
-                                )}
-                              </DialogContent>
-                              <DialogActions style={{ padding: "8px 20px 20px", gap: 8 }}>
-                                <LoadingButton fullWidth onClick={() => setShowUploadModal(false)} variant="outlined"
-                                  sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b" }}>
-                                  Annuler
-                                </LoadingButton>
-                                <LoadingButton fullWidth onClick={handleSms} loading={loading} loadingPosition="end" endIcon={<span />}
-                                  variant="contained" sx={{ textTransform: "none", borderRadius: 2, background: "#16a34a", "&:hover": { background: "#15803d" } }}>
-                                  <span>Envoyer par SMS</span>
-                                </LoadingButton>
-                              </DialogActions>
-                            </Dialog>
-
-                            <div className="row pb-5">
-                              <div className="col l12 s12 pb-3" id="content">
-                                <div className="df pb-2">
-                                  <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-                                  Solution
-                                </div>
-                                <div>
-                                  {props.solution[0] !== undefined
-                                    ? props.solution[0].content
-                                    : ""}
-                                </div>
-                              </div>
-
-                              <div className="col l12 s12 pb-2" id="content">
-                                <div className="df pb-2">
-                                  <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-                                  Commentaire
-                                </div>
-                                <div>
-                                  {props.solution[0] !== undefined
-                                    ? props.solution[0].commentaire
-                                    : ""}
-                                </div>
-                              </div>
-                            </div>
-
-                            <Dialog open={showMailModal} onClose={() => setShowMailModal(false)}
-                              fullWidth maxWidth="sm" id="dialog-mail"
-                              PaperProps={{ style: { borderRadius: 16, padding: 8 } }}>
-                              <DialogContent>
-                                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20, paddingTop: 8 }}>
-                                  <div style={{ width: 44, height: 44, borderRadius: "50%", background: "#eff6ff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                                  </div>
-                                  <div>
-                                    <div style={{ fontSize: 16, fontWeight: 700, color: "#1e293b" }}>Envoyer par Mail</div>
-                                    <div style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>La solution sera envoyée en un seul mail</div>
-                                  </div>
-                                </div>
-                                <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0", marginBottom: 16 }}>
-                                  <div style={{ width: 34, height: 34, borderRadius: "50%", background: "#eff6ff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                  </div>
-                                  <div>
-                                    <div style={{ fontSize: 13.5, fontWeight: 700, color: "#1e293b" }}>{props.lastname || "-"}</div>
-                                    <div style={{ fontSize: 12, color: "#64748b", marginTop: 1 }}>{props.email || "-"}</div>
-                                  </div>
-                                </div>
-                                <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>Aperçu du contenu</div>
-                                <div style={{ maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
-                                  <div style={{ padding: "10px 14px", borderRadius: 10, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 13, color: "#1e40af", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
-                                    <strong>Objet :</strong> Solution à votre réclamation{"\n\n"}{props.solution[0]?.content}
-                                  </div>
-                                </div>
-                              </DialogContent>
-                              <DialogActions style={{ padding: "8px 20px 20px", gap: 8 }}>
-                                <LoadingButton fullWidth onClick={() => setShowMailModal(false)} variant="outlined"
-                                  sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b" }}>
-                                  Annuler
-                                </LoadingButton>
-                                <LoadingButton fullWidth onClick={handleMail} loading={loadingMail} loadingPosition="end" endIcon={<span />}
-                                  variant="contained" sx={{ textTransform: "none", borderRadius: 2, background: "#1d4ed8", "&:hover": { background: "#1e40af" } }}>
-                                  <span>Envoyer par Mail</span>
-                                </LoadingButton>
-                              </DialogActions>
-                            </Dialog>
-
-                            {mesureForm}
-                            {deForm}
-                          </div>
-                        </div>
-                      </div>
-                    </Dialog>
                   </div>
                 </div>
               </div>

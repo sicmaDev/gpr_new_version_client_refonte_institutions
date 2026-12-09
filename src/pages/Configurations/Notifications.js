@@ -22,10 +22,13 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import { emailsChanged, emailsLibelleChanged, etat2Changed, etat3Changed, etatChanged, idChanged, items2Changed, itemsChanged, notificationErrors, roleChanged, roleLibelleChanged } from "../../redux/actions/Configurations/NotificationsActions";
 import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
 import { KTApp } from "../../Utils/blockui";
-import { Tooltip, IconButton, Box, Typography, Chip, Dialog, DialogContent, DialogActions, Button } from "@mui/material";
+import { Tooltip, IconButton, Box, Typography, Chip, Dialog, DialogContent, DialogActions, Button, Menu, MenuItem, ListItemIcon } from "@mui/material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import FiltreTelephone from "../../components/shared/FiltreTelephone";
 import CloseIcon from '@mui/icons-material/Close';
 import ConfigKPIBar from "../../components/shared/ConfigKPIBar";
 import ConfigTable from "../../components/shared/ConfigTable";
+import TableauExportExcel from "../../components/shared/TableauExportExcel";
 import ConfigCardView from "../../components/shared/ConfigCardView";
 import AddDuplicateFormModal from "../../components/shared/AddDuplicateFormModal";
 import AssignmentIcon from "@mui/icons-material/Assignment";
@@ -46,10 +49,11 @@ const styles = {
         "&:hover": { borderColor: state.isFocused ? "var(--gpr-primary, #005081)" : "#e2e8f0" },
     }),
     valueContainer: base => ({ ...base, padding: "2px 14px" }),
-    placeholder: base => ({ ...base, fontSize: 14, color: "#94a3b8" }),
+    // Téléphone : 16 px, sinon l'iPhone grossit la page quand on touche la liste
+    placeholder: base => ({ ...base, fontSize: 14, color: "#94a3b8", "@media (max-width: 600px)": { fontSize: 16 } }),
     // Choix long (nom + email) : il passe à la ligne au lieu d'être coupé
-    singleValue: base => ({ ...base, fontSize: 14, color: "#1e293b", whiteSpace: "normal", overflow: "visible", textOverflow: "clip", position: "static", transform: "none", maxWidth: "100%", padding: "6px 0" }),
-    input: base => ({ ...base, margin: 0, padding: 0 }),
+    singleValue: base => ({ ...base, fontSize: 14, color: "#1e293b", whiteSpace: "normal", overflow: "visible", textOverflow: "clip", position: "static", transform: "none", maxWidth: "100%", padding: "6px 0", "@media (max-width: 600px)": { fontSize: 16 } }),
+    input: base => ({ ...base, margin: 0, padding: 0, "@media (max-width: 600px)": { fontSize: 16 } }),
     indicatorSeparator: () => ({ display: "none" }),
     menu: provided => ({ ...provided, zIndex: 9999 }),
     // La liste s'ouvre au-dessus de la fenêtre : elle n'est plus coupée par le bas de la fenêtre d'ajout
@@ -98,6 +102,9 @@ const Notifications = (props) => {
     const [addModalOpen, setAddModalOpen] = useState(false);
     const [addLoading, setAddLoading] = useState(false);
     const [viewMode, setViewMode] = useState("list");
+    // Téléphone : les actions d'un destinataire, ouvertes par le bouton ⋮ (comme Utilisateurs et API)
+    const [menuActions, setMenuActions] = useState({ anchor: null, user: null });
+    const fermerMenu = () => setMenuActions({ anchor: null, user: null });
     const pdfColumns = [
         { key: "firstAndLastName", text: "Nom et Prénoms", align: "left", sortable: true },
         { key: "email",            text: "Email",          align: "left", sortable: true },
@@ -307,7 +314,7 @@ const Notifications = (props) => {
 
     return (
         <>
-            <div className="card-panel">
+            <div className="card-panel tablette:m-0 tablette:p-4 telephone:p-3">
                 <AddDuplicateFormModal
                     open={addModalOpen}
                     onClose={() => setAddModalOpen(false)}
@@ -320,30 +327,45 @@ const Notifications = (props) => {
                 />
 
                 <ConfigKPIBar items={props.items} kpis={KPI_CONFIG} />
-                <Box sx={{ display: "flex", gap: 1, mb: 2.5, alignItems: "center", flexWrap: "wrap" }}>
-                    <Box sx={{ display: "flex", gap: 1, flex: 1, flexWrap: "wrap" }}>
+                <Box sx={{ display: "flex", gap: 1, mb: 2.5, alignItems: "center", flexWrap: "wrap", "@media (max-width: 600px)": { flexWrap: "nowrap", mb: 1.75 } }}>
+                    <Box sx={{ display: "flex", gap: 1, flex: 1, flexWrap: "wrap", "@media (max-width: 600px)": { display: "none" } }}>
                         {ROLES_CONFIG.map(r => (<Chip key={r.value} label={r.label} onClick={() => setActiveRole(r.value)} color={activeRole === r.value ? "primary" : "default"} variant={activeRole === r.value ? "filled" : "outlined"} size="small" sx={{ borderRadius: "8px", fontWeight: activeRole === r.value ? 700 : 400 }} />))}
                     </Box>
+                    <FiltreTelephone titre="Rôle" value={activeRole} onChange={setActiveRole}
+                        options={ROLES_CONFIG.map((r) => ({ value: r.value, label: r.label, nombre: (props.items || []).filter(r.filter).length }))} />
                     <Box sx={{ display: "flex", gap: 0.5 }}>
                         <ViewModeToggle value={viewMode} onChange={setViewMode} />
                     </Box>
                 </Box>
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, gap: 1, flexWrap: "wrap" }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A" }}>Liste des utilisateurs qui peuvent recevoir des mails</Typography>
-                    <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", "@media (max-width: 600px)": { flexBasis: "100%" } }}>Liste des utilisateurs qui peuvent recevoir des mails</Typography>
+                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", "@media (max-width: 600px)": { flex: 1 } }}>
                         <Tooltip title="Exporter en PDF"><IconButton onClick={() => handlePrint(pdfConfig, pdfColumns, filteredItems, 0)} sx={{ border: "1px solid #e2e8f0", borderRadius: 2, color: "#ef4444", "&:hover": { background: "#fee2e2" } }} size="small"><PictureAsPdf fontSize="small" /></IconButton></Tooltip>
                         <Tooltip title="Exporter en Excel"><IconButton onClick={() => table2XLSX("Notifications_" + today().replaceAll("/", ""), "app-notification")} sx={{ border: "1px solid #e2e8f0", borderRadius: 2, color: "#16a34a", "&:hover": { background: "#dcfce7" } }} size="small"><GridOn fontSize="small" /></IconButton></Tooltip>
-                        <LoadingButton onClick={() => setAddModalOpen(true)} variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap" }}>Ajouter</LoadingButton>
+                        <LoadingButton onClick={() => setAddModalOpen(true)} variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap", "@media (max-width: 600px)": { flex: 1, height: 38 } }}>Ajouter</LoadingButton>
                     </Box>
                 </Box>
+                {/* Export Excel : toute la liste, quelle que soit la vue (voir TableauExportExcel) */}
+                <TableauExportExcel className="app-notification" lignes={filteredItems} colonnes={[
+                    { label: "Nom et Prénoms", texte: (x) => x.firstAndLastName },
+                    { label: "Email", texte: (x) => x.email },
+                    { label: "Titre", texte: (x) => x.titre },
+                ]} />
                 {viewMode === "list" ? (
-                    <ConfigTable items={filteredItems}
-                        exportClassName="app-notification"
+                    <ConfigTable items={filteredItems} tenirDansLargeur
                         columns={[
-                            { id: "firstAndLastName", label: "Nom et Prénoms", sortable: true,  minWidth: 180 },
-                            { id: "email",            label: "Email",          sortable: true,  minWidth: 180 },
-                            { id: "titre",            label: "Titre",          sortable: true,  minWidth: 130 },
-                            { id: "actions",          label: "Action",         sortable: false, minWidth: 80,  render: (user) => (<Tooltip title="Retirer"><IconButton onClick={(e) => handleModal(e, user.id)} color="error"><PersonRemoveIcon /></IconButton></Tooltip>) },
+                            // Téléphone : l'email sous le nom (la colonne Email est masquée)
+                            { id: "firstAndLastName", label: "Nom et Prénoms", sortable: true,  minWidth: 180, render: (user) => (<>
+                                <div>{user.firstAndLastName}</div>
+                                <div className="hidden telephone:block telephone:break-all" style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{user.email}</div>
+                            </>) },
+                            { id: "email",            label: "Email",          sortable: true,  minWidth: 180, masquerTelephone: true },
+                            { id: "titre",            label: "Titre",          sortable: true,  minWidth: 130, largeurTelephone: "30%" },
+                            { id: "actions",          label: "Action",         sortable: false, minWidth: 80, largeurTelephone: 72, render: (user) => (<>
+                                {/* Téléphone : un bouton ⋮ qui ouvre les actions du destinataire ; l'icône reste au-dessus de 600 px */}
+                                <IconButton className="hidden telephone:inline-flex" aria-label="Actions" onClick={(e) => { e.stopPropagation(); setMenuActions({ anchor: e.currentTarget, user }); }}><MoreVertIcon /></IconButton>
+                                <Tooltip title="Retirer"><IconButton className="telephone:hidden" onClick={(e) => handleModal(e, user.id)} color="error"><PersonRemoveIcon /></IconButton></Tooltip>
+                            </>) },
                         ]}
                         searchFields={["firstAndLastName", "email", "titre"]} defaultSort={null} />
                 ) : (
@@ -352,20 +374,25 @@ const Notifications = (props) => {
                         onDelete={(user) => setRemoveConfirm({ open: true, id: user.id, loading: false })} />
                 )}
 
+                <Menu anchorEl={menuActions.anchor} open={!!menuActions.anchor} onClose={fermerMenu}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }}
+                    PaperProps={{ sx: { borderRadius: "10px", minWidth: 190 } }}>
+                    <MenuItem onClick={(e) => { const u = menuActions.user; fermerMenu(); handleModal(e, u.id); }}><ListItemIcon><PersonRemoveIcon fontSize="small" color="error" /></ListItemIcon>Retirer</MenuItem>
+                </Menu>
             </div>
 
-            <Dialog open={removeConfirm.open} onClose={() => { if (!removeConfirm.loading) setRemoveConfirm({ open: false, id: null, loading: false }); }} fullWidth maxWidth="xs" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-                <div style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark, #003d62) 0%, var(--gpr-primary, #005081) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <Dialog open={removeConfirm.open} onClose={() => { if (!removeConfirm.loading) setRemoveConfirm({ open: false, id: null, loading: false }); }} fullWidth maxWidth="xs" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
+                <div className="telephone:px-4 telephone:py-3.5" style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark, #003d62) 0%, var(--gpr-primary, #005081) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}><PersonRemoveIcon style={{ color: "#fff", fontSize: 20 }} /></div>
                         <div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>Retirer le destinataire</div>
                     </div>
                     <IconButton onClick={() => setRemoveConfirm({ open: false, id: null, loading: false })} disabled={removeConfirm.loading} size="small" style={{ background: "rgba(255,255,255,0.15)", color: "#fff", borderRadius: 8 }}><CloseIcon style={{ fontSize: 16 }} /></IconButton>
                 </div>
-                <DialogContent sx={{ p: 3 }}>
+                <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
                     <Typography sx={{ fontSize: 14, color: "#475569" }}>Confirmez-vous la suppression de cet élément ?</Typography>
                 </DialogContent>
-                <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                <DialogActions className="telephone:px-4 telephone:[&>*]:ml-0 telephone:[&>span]:flex-1 telephone:[&_button]:flex-1 telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                     <BlockButton disabled={removeConfirm.loading}>
                         <Button onClick={() => setRemoveConfirm({ open: false, id: null, loading: false })} disabled={removeConfirm.loading} variant="outlined" sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b", fontWeight: 600, px: 3 }}>Annuler</Button>
                     </BlockButton>

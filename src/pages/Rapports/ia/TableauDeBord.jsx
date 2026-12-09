@@ -23,19 +23,19 @@ export const QUESTIONS = [
 
 export const QuestionsTypes = ({ onChoisir, desactive }) => (
   <div>
-    <div style={{ display: "flex", alignItems: "center", gap: 14, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 14, padding: "16px 20px" }}>
+    <div className="telephone:gap-2.5 telephone:px-3.5 telephone:py-3" style={{ display: "flex", alignItems: "center", gap: 14, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 14, padding: "16px 20px" }}>
       <span style={{ width: 36, height: 36, borderRadius: 10, background: "#eff6ff", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
         <LightbulbOutlinedIcon style={{ color: P, fontSize: 20 }} />
       </span>
-      <span style={{ fontSize: 14, color: "#0F172A", fontWeight: 600 }}>Explorez vos données bancaires. Cliquez sur une question suggérée pour l'analyser dans le Copilote :</span>
+      <span className="telephone:text-[13px]" style={{ fontSize: 14, color: "#0F172A", fontWeight: 600 }}>Explorez vos données bancaires. Cliquez sur une question suggérée pour l'analyser dans le Copilote :</span>
     </div>
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 18, marginTop: 20 }}>
+    <div className="telephone:grid-cols-1 telephone:gap-2.5 telephone:mt-3" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 18, marginTop: 20 }}>
       {QUESTIONS.map((q) => (
-        <button type="button" key={q.theme} onClick={() => onChoisir(q.texte)} disabled={desactive}
+        <button type="button" key={q.theme} onClick={() => onChoisir(q.texte)} disabled={desactive} className="telephone:min-h-0 telephone:px-4 telephone:py-3.5"
           style={{ textAlign: "left", background: "#fff", border: "1px solid #e5e7eb", borderLeft: `4px solid ${q.bord}`, borderRadius: 14, padding: "18px 20px",
             cursor: desactive ? "default" : "pointer", minHeight: 130, boxShadow: "0 1px 2px rgba(15,23,42,.04)" }}>
-          <span style={{ display: "inline-block", background: q.fond, color: q.couleur, fontWeight: 700, fontSize: 11, borderRadius: 20, padding: "3px 10px", marginBottom: 10, letterSpacing: 0.3 }}>{q.theme}</span>
-          <div style={{ fontSize: 14, color: "#0F172A", lineHeight: 1.55 }}>{q.texte}</div>
+          <span className="telephone:mb-1.5" style={{ display: "inline-block", background: q.fond, color: q.couleur, fontWeight: 700, fontSize: 11, borderRadius: 20, padding: "3px 10px", marginBottom: 10, letterSpacing: 0.3 }}>{q.theme}</span>
+          <div className="telephone:text-[13.5px]" style={{ fontSize: 14, color: "#0F172A", lineHeight: 1.55 }}>{q.texte}</div>
         </button>
       ))}
     </div>
@@ -69,7 +69,7 @@ const CarteEpinglee = ({ w, onRetirer, onActualiser, onPleinEcran, onMettreAJour
   const largeur = d.colSpan || 1;
   const actualiser = async () => { setChargement(true); await onActualiser(w); setChargement(false); };
   return (
-    <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 14, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10, height: "100%", boxSizing: "border-box",
+    <div className="telephone:p-3" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 14, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10, height: "100%", boxSizing: "border-box",
       boxShadow: "0 1px 2px rgba(15,23,42,.04)" }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 4 }}>
         <Tooltip title="Glisser pour réorganiser" arrow>
@@ -125,7 +125,8 @@ const TableauDeBord = ({ epingles, onRetirer, onActualiser, onPleinEcran, onReor
 
   return (
     <div>
-      <div style={{ fontSize: 12.5, color: "#94a3b8", marginBottom: 10 }}>
+      {/* glisser à la souris : sans objet sur téléphone */}
+      <div className="telephone:hidden" style={{ fontSize: 12.5, color: "#94a3b8", marginBottom: 10 }}>
         Faites glisser une carte par sa poignée pour changer l'ordre ; le bouton colonnes change sa largeur.
       </div>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${colonnes}, minmax(0, 1fr))`, gap: 16, gridAutoRows: "minmax(0, auto)" }}>

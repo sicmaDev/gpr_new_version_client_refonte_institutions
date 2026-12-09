@@ -105,7 +105,9 @@ export default function Contenu() {
         >
             <Toolbar />
 
-            <Container maxWidth="100%" sx={{ mt: 4, mb: 4 }} >
+            {/* Marges haut / bas de toutes les pages : 32 px sur ordinateur, 12 px tablette, 8 px téléphone
+                (32 px laissaient un grand vide en haut et en bas sur petit écran) */}
+            <Container maxWidth="100%" sx={{ mt: 4, mb: 4, '@media (max-width: 900px)': { mt: 1.5, mb: 1.5 }, '@media (max-width: 600px)': { mt: 1, mb: 1 } }} >
                 <Switch>
                     <Route path="/dashboard" component={Dashboard} />
 

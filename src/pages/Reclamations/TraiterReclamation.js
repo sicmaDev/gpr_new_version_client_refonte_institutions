@@ -3,9 +3,10 @@ import { affectationMaxDays } from "../../apis/Sla/SlaApi";
 import ReactDatatable from "@ashvin27/react-datatable";
 import DossierDataTable from "../../components/shared/DossierDataTable";
 import ClaimsKPIBar from "./components/ClaimsKPIBar";
-import { ButtonBase } from "@mui/material";
 import ClaimsTable from "./components/ClaimsTable";
 import ClaimsCardView from "./components/ClaimsCardView";
+import PastillesFiltre from "../../components/shared/PastillesFiltre";
+import ErreurChargementListe from "../../components/shared/ErreurChargementListe";
 import excel from "../../assets/images/excel.svg";
 import pdf from "../../assets/images/pdf.svg";
 import Select from "react-select";
@@ -850,6 +851,7 @@ const TraiterReclamation = (props) => {
   const [confirmChoosedSolution, setConfirmChoosedSolution] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [erreurListe, setErreurListe] = useState(false); // la liste « à traiter » n'a pas pu être chargée
 
   useEffect(() => {
     // console.log(userData);
@@ -1124,11 +1126,10 @@ const TraiterReclamation = (props) => {
     });
     setIsLoading(true);
 
-    // console.log("params",props.match.params); 
     if (props.match.params.code === "all") {
       props.itemsChanged([]);
       listeTreat(props)
-        .then((r) => { })
+        .then((items) => setErreurListe(items === null))
         .finally(() => {
           setIsLoading(false);
           KTApp.unblockPage();
@@ -1562,8 +1563,6 @@ const TraiterReclamation = (props) => {
     sessionStorage.setItem('gpr_treat_code', data.code);
     history.push('/reclamations/traitement/' + data.code, { from: 'traitement' });
     clearComponentState();
-    // console.log("donnees",data)
-    //console.log("level",data.objet.risqueLevel)
     let agentMailOptions = [];
 
     let userConnected = user;
@@ -4690,30 +4689,19 @@ const TraiterReclamation = (props) => {
         </Dialog>
 
         {props.match.params.code === "all" ? (
-          <div className="row">
+          <div className="row liste-a-traiter">
             <div className="col s12">
               <div className="container">
                 <section className="tabs-vertical mt-1 section">
                   <div className="row">
                     <div className="col l12 s12 pb-5">
                       <div className="card-panel pb-5">
+                        {erreurListe && <ErreurChargementListe onReessayer={() => window.location.reload()} />}
                         <ClaimsKPIBar items={content} />
                         {/* ── Chips de filtre ── */}
-                        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2, pb: 2, borderBottom: "1px solid #F1F5F9" }}>
-                          {TREAT_CHIPS.map((chip) => {
-                            const count = content.filter(chip.filter).length;
-                            const isActive = activeFilter === chip.value;
-                            if (chip.value !== "ALL" && count === 0) return null;
-                            return (
-                              <ButtonBase key={chip.value} onClick={() => setActiveFilter(chip.value)} sx={{ borderRadius: "20px", px: 1.5, py: 0.5, border: isActive ? "1.5px solid #93C5FD" : "1.5px solid #E2E8F0", backgroundColor: isActive ? "#EFF6FF" : "#FAFAFA", color: isActive ? "#1D4ED8" : "#64748B", fontWeight: isActive ? 700 : 500, fontSize: "0.78rem", transition: "all 0.18s", display: "flex", alignItems: "center", gap: 0.8, "&:hover": { backgroundColor: "#EFF6FF", color: "#1D4ED8", borderColor: "#93C5FD" } }}>
-                                <Typography component="span" sx={{ fontSize: "inherit", fontWeight: "inherit", lineHeight: 1.4 }}>{chip.label}</Typography>
-                                <Box sx={{ minWidth: 20, height: 20, borderRadius: "10px", backgroundColor: isActive ? "#1D4ED8" : "#E2E8F0", color: isActive ? "#fff" : "#64748B", fontSize: "0.65rem", fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", px: 0.6 }}>{count}</Box>
-                              </ButtonBase>
-                            );
-                          })}
-                        </Box>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-                          <h5 className="card-title" style={{ fontWeight: 700, color: "#0F172A", fontSize: "1.1rem", display: "flex", alignItems: "center", gap: 8, margin: 0 }}>
+                        <PastillesFiltre pastilles={TREAT_CHIPS} items={content} actif={activeFilter} onChange={setActiveFilter} />
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
+                          <h5 className="card-title" style={{ fontWeight: 700, color: "#0F172A", fontSize: "1.1rem", display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, margin: 0 }}>
                             Réclamations à traiter
                             <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "#64748B", background: "#F1F5F9", borderRadius: 8, padding: "2px 10px" }}>
                               {filteredContent.length} résultat{filteredContent.length !== 1 ? "s" : ""}

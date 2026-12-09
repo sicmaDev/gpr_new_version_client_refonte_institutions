@@ -78,13 +78,24 @@ const SlaCalendrierTab = () => {
     finally { setSuppression(false); }
   };
 
+  const puceRecurrent = (h) => (
+    <Chip size="small" label={h.recurring ? "Chaque année" : "Une fois"}
+      sx={{ fontWeight: 600, fontSize: "0.72rem", background: h.recurring ? "var(--gpr-primary-light, #EFF6FF)" : "#F1F5F9", color: h.recurring ? "var(--gpr-primary, #1D4ED8)" : "#475569" }} />
+  );
+  const actionsFerie = (h) => (
+    <RowActions
+      onEdit={() => setDialog({ id: h.id, date: h.date, label: h.label || "", recurring: !!h.recurring })}
+      onDelete={() => setASupprimer(h)}
+    />
+  );
+
   if (error && !days) return <Empty>{error}</Empty>;
   if (!days) return <Empty><ChargementRond taille={28} /></Empty>;
 
   return (
     <div>
       <Panel
-        title="Jours et horaires de travail"
+        adapteTel title="Jours et horaires de travail"
         subtitle="Les délais « en temps ouvré » ne comptent que ces plages horaires, hors jours fériés. Par défaut : lundi à vendredi, de 8 h à 17 h."
         right={
           <LoadingButton
@@ -96,7 +107,7 @@ const SlaCalendrierTab = () => {
         }
       >
         {error && <ErrorNote>{error}</ErrorNote>}
-        <TableContainer sx={tableContainerSx}>
+        <TableContainer className="telephone:hidden" sx={tableContainerSx}>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -126,15 +137,41 @@ const SlaCalendrierTab = () => {
             </TableBody>
           </Table>
         </TableContainer>
+        {/* Téléphone : un bloc par jour (nom et interrupteur, puis « De » et « À » côte à côte) */}
+        <div className="hidden telephone:flex" style={{ flexDirection: "column", gap: 8 }}>
+          {days.map((d, i) => (
+            <div key={d.dayOfWeek} style={{ border: "1px solid #e2e8f0", borderRadius: 12, padding: "10px 12px", background: d.working ? "#fff" : "#f8fafc" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <div>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{DAYS[d.dayOfWeek]}</span>
+                  <span style={{ fontSize: 12, color: "#64748b", marginLeft: 6 }}>{d.working ? "travaillé" : "non travaillé"}</span>
+                </div>
+                <Toggle checked={!!d.working} onChange={(v) => change(i, "working", v)} />
+              </div>
+              {d.working && (
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 10, marginTop: 10 }}>
+                  <div>
+                    <FieldLabel>De</FieldLabel>
+                    <TextField {...fieldProps} type="time" value={d.startTime} onChange={(e) => change(i, "startTime", e.target.value)} />
+                  </div>
+                  <div>
+                    <FieldLabel>À</FieldLabel>
+                    <TextField {...fieldProps} type="time" value={d.endTime} onChange={(e) => change(i, "endTime", e.target.value)} />
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </Panel>
 
       <Panel
-        title="Jours fériés"
+        adapteTel title="Jours fériés"
         subtitle="Ces jours ne comptent pas dans les délais en temps ouvré."
         right={<PrimaryButton startIcon={<AddIcon />} onClick={() => setDialog({ ...EMPTY_HOLIDAY })}>Ajouter</PrimaryButton>}
       >
-        {holidays.length === 0 ? <Empty>Aucun jour férié enregistré</Empty> : (
-          <TableContainer sx={tableContainerSx}>
+        {holidays.length === 0 ? <Empty>Aucun jour férié enregistré</Empty> : (<>
+          <TableContainer className="telephone:hidden" sx={tableContainerSx}>
             <Table size="small">
               <TableHead>
                 <TableRow>
@@ -149,22 +186,27 @@ const SlaCalendrierTab = () => {
                   <TableRow key={h.id} sx={bodyRowSx}>
                     <TableCell>{h.date}</TableCell>
                     <TableCell>{h.label || "-"}</TableCell>
-                    <TableCell>
-                      <Chip size="small" label={h.recurring ? "Chaque année" : "Une fois"}
-                        sx={{ fontWeight: 600, fontSize: "0.72rem", background: h.recurring ? "var(--gpr-primary-light, #EFF6FF)" : "#F1F5F9", color: h.recurring ? "var(--gpr-primary, #1D4ED8)" : "#475569" }} />
-                    </TableCell>
-                    <TableCell>
-                      <RowActions
-                        onEdit={() => setDialog({ id: h.id, date: h.date, label: h.label || "", recurring: !!h.recurring })}
-                        onDelete={() => setASupprimer(h)}
-                      />
-                    </TableCell>
+                    <TableCell>{puceRecurrent(h)}</TableCell>
+                    <TableCell>{actionsFerie(h)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </TableContainer>
-        )}
+          {/* Téléphone : la date, le libellé dessous, puis « Chaque année / Une fois » ; actions à droite */}
+          <div className="hidden telephone:block">
+            {holidays.map((h, k) => (
+              <div key={h.id} style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 4px", borderBottom: k < holidays.length - 1 ? "1px solid #f1f5f9" : "none" }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>{h.date}</div>
+                  <div style={{ fontSize: 13, color: "#334155", margin: "2px 0 6px", overflowWrap: "anywhere" }}>{h.label || "-"}</div>
+                  {puceRecurrent(h)}
+                </div>
+                {actionsFerie(h)}
+              </div>
+            ))}
+          </div>
+        </>)}
       </Panel>
 
       <ConfirmSuppression

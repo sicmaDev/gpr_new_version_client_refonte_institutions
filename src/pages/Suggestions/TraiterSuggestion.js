@@ -58,44 +58,18 @@ import {
   handlePrintAvance,
 } from "../../Utils/tables";
 
-import {
-  Card,
-  Box,
-  CardContent,
-  Grid,
-  List,
-  ListItemButton,
-  ListItemText,
-} from "@mui/material";
+import { Card, Box, CardContent, Grid } from "@mui/material";
 import { FileDownload, History, Info, Pause, PlayArrow, Star, VolumeUp } from "@mui/icons-material";
 import PrintIcon from "@mui/icons-material/Print";
 import GavelIcon from "@mui/icons-material/Gavel";
-import Dialog from "@mui/material/Dialog";
-import AppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
-import Slide from "@mui/material/Slide";
 import Tooltip from "@mui/material/Tooltip";
 import PersonIcon from "@mui/icons-material/Person";
-import CallIcon from "@mui/icons-material/Call";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import WcIcon from "@mui/icons-material/Wc";
-import LanguageIcon from "@mui/icons-material/Language";
-import FolderSharedIcon from "@mui/icons-material/FolderShared";
 import Diversity3Icon from "@mui/icons-material/Diversity3";
-import RecyclingIcon from "@mui/icons-material/Recycling";
-import CategoryIcon from "@mui/icons-material/Category";
-import AddBusinessIcon from "@mui/icons-material/AddBusiness";
 import DataObjectIcon from "@mui/icons-material/DataObject";
-import PinIcon from "@mui/icons-material/Pin";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import SupportAgentIcon from "@mui/icons-material/SupportAgent";
-import RecordVoiceOverIcon from "@mui/icons-material/RecordVoiceOver";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { formatDate, formatDate2, formatDate3, formatDate4, guessExtension, loadItemFromSessionStorage, today } from "../../Utils/utils";
-import SaveIcon from '@mui/icons-material/Save';
 import { downloadFillesApi, getFillesApi, getSuggeAudioApi, listeByStatut, listeTousStatuts, treatSuggestionApi } from "../../apis/Suggestions/SuggestionsApi";
 import { LoadingButton } from "@mui/lab";
 import { suggestionListErrors } from "../../redux/actions/Suggestions/TraitementSuggestionActions";
@@ -103,7 +77,6 @@ import { licenseInfo } from "../../apis/LoginApi";
 import { downloadAudioApi } from "../../apis/Denonciations/DenonciationsApi";
 import { WarningAmber } from '@mui/icons-material';
 import WarningIcon from '@mui/icons-material/Warning';
-import EmailIcon from '@mui/icons-material/Email';
 import { ButtonBase } from "@mui/material";
 import DossierKPIBar from "../../components/shared/DossierKPIBar";
 import DossierTable from "../../components/shared/DossierTable";
@@ -122,9 +95,6 @@ const styles = {
   menu: (provided) => ({ ...provided, zIndex: 9999 }),
 };
 
-const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
 
 const SG_KPI_CARDS = [
   { key: "total",   label: "Total suggestions",  icon: AssignmentIcon,     iconBg: "#EFF6FF", iconColor: "#1D4ED8", borderColor: "#3B82F6", filter: () => true },
@@ -179,9 +149,6 @@ const TraiterSuggestion = (props) => {
   const [localConvertedBy, setLocalConvertedBy] = useState("");
   const [localConvertedAt, setLocalConvertedAt] = useState("");
 
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -204,50 +171,6 @@ const TraiterSuggestion = (props) => {
   const [showAudioPlayer, setAudioPlayer] = useState("");
   const [currentAudio, setCurrentAudio] = useState("");
 
-  const getStatusLabel = (status) => {
-    var statusElt = status
-    switch (status) {
-      case "SAVED":
-        statusElt = "Enregistrée";
-        break;
-      case "TEMP_SAVED":
-        statusElt = "Sauvegardée";
-        break;
-      case "AFFECTED":
-        statusElt = "Affectée";
-        break;
-      case "TO_APPROUVED":
-        statusElt = "A approuver";
-        break;
-      case "DESAPPROUVED":
-        statusElt = "Désapprouvée";
-        break;
-      case "TREAT":
-        statusElt = "Traitée";
-        break;
-      case "SATISFIED":
-        statusElt = "Satisfait";
-        break;
-      case "UNSATISFIED":
-        statusElt = "Non satisfait";
-        break;
-      case "PARTIAL_SATISFIED":
-        statusElt = "Partiellement satisfait";
-        break;
-      case "LITIGATION":
-        statusElt = "Contentieux";
-        break;
-      case "CLASSED":
-        statusElt = "Classée";
-        break;
-
-      default:
-        statusElt = "";
-        break;
-    }
-
-    return statusElt
-  }
 
   useEffect(() => {
     KTApp.blockPage({
@@ -632,90 +555,6 @@ const TraiterSuggestion = (props) => {
 
   let creationDate = props.created_at ? formatDate(props.created_at) : "";
 
-  let details;
-
-  if (props.status === "SAVED") {
-    details =
-      <>
-        <form id="claimApproveForm">
-          <div className="row">
-            <div className="col s12">
-              <details open>
-                <summary className="text-details pb-5">
-                  Pris en compte de la suggestion
-                </summary>
-
-                <div className="col s12 input-field">
-                  <textarea
-                    id="comment"
-                    name="comment"
-                    placeholder=""
-                    className="materialize-textarea textarea-size"
-                    value={props.comment}
-                    onChange={(e) => props.commentChanged(e.target.value)}
-                  ></textarea>
-                  <label htmlFor="content" className={"active"}>
-                    Commentaire(s)(<span className="red-text darken-2 ">*</span>)
-                  </label>
-                  <small className="errorTxt4">
-                    <div id="cpassword-error" className="error">
-                      {props.errors !== undefined ? props.errors.comment : ""}
-                    </div>
-                  </small>
-                </div>
-                <div className="col s12 display-flex justify-content-end mt-3">
-
-                  {
-                    // (actif !== undefined && actif)  ?
-                    <>
-                      <LoadingButton
-                        onClick={(e) => {
-                          handleTreatment(e, false)
-                        }}
-
-                        className="waves-effect waves-effect-b waves-light btn-small mr-1 red lighten-4"
-                        loading={props.etat}
-                        loadingPosition="end"
-                        endIcon={<SaveIcon />}
-                        variant="contained"
-                        sx={{ textTransform: "initial" }}
-                      >
-                        <span>Ne pas prendre en compte</span>
-                      </LoadingButton>
-
-                      <LoadingButton
-                        onClick={(e) => {
-                          handleTreatment(e, true)
-                        }}
-                        className="waves-effect waves-effect-b waves-light btn-small"
-                        loading={props.etat2}
-                        loadingPosition="end"
-                        endIcon={<SaveIcon />}
-                        variant="contained"
-                        sx={{ backgroundColor: "var(--gpr-primary, #005081)", textTransform: "initial" }}
-                      >
-                        <span>Prendre en compte</span>
-                      </LoadingButton>
-                    </>
-                    // :
-                    // <div className="card-alert card red lighten-5">
-                    //   <div className="card-content red-text">
-                    //       <ul>
-                    //           Veuillez activer une licence.
-                    //       </ul>
-                    //   </div>
-                    // </div>
-                  }
-                </div>
-              </details>
-            </div>
-          </div>
-        </form>
-      </>
-  } else {
-    details = ""
-
-  }
 
   let attachmentList;
   if (props.selectedItemFiles.length > 0) {
@@ -1256,314 +1095,6 @@ const TraiterSuggestion = (props) => {
                 </div>
               </div>
 
-              <div>
-                <div>
-                  <Dialog
-                    fullScreen
-                    open={open}
-                    onClose={handleClose}
-                    TransitionComponent={Transition}
-                  >
-                    <AppBar
-                      sx={{ position: "relative", backgroundColor: "var(--gpr-primary, #005081)" }}
-                    >
-                      <Toolbar>
-                        <IconButton
-                          edge="start"
-                          color="inherit"
-                          onClick={handleClose}
-                          aria-label="close"
-                        >
-                          <CloseIcon />
-                        </IconButton>
-                        <Typography
-                          sx={{ ml: 2, flex: 1 }}
-                          variant="h6"
-                          component="div"
-                        >
-                          Détails de la suggestion
-                        </Typography>
-                      </Toolbar>
-                    </AppBar>
-
-                    <div className="row">
-                      {/* first part */}
-                      <div className="col l6 s12 pb-5" id="ficheReclamation">
-                        <div className="card-panel pb-5">
-                          <div className="row" id="ententeFiche">
-                            <div className="col l6 s12" style={{ display: "flex", alignItems: "center" }}>
-                              <h5 className="card-title">
-                                Fiche de la suggestion
-                              </h5>
-                            </div>
-
-                          </div>
-                          <div className="row">
-                            <div className="col s12 m12">
-                              <div className="row" id="informationReclamant">
-                                <div className="col s12 pb-2">
-                                  <h6 className="card-title">
-                                    Informations du suggéreur
-                                  </h6>
-                                </div>
-                                <div className="row">
-                                  <div
-                                    className="col l12 s12 df pb-2"
-                                    id="code"
-                                  >
-                                    {warningConvert}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="firstname"
-                                  >
-                                    <PersonIcon sx={{ mr: 2 }} />{" "}
-                                    {props.lastname !== "" ? props.lastname : <i>Anonyme</i>}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="address"
-                                  >
-                                    <LocationOnIcon sx={{ mr: 2 }} />{" "}
-                                    {props.address !== "" ? props.address : <i>Non défini</i>}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="phone"
-                                  >
-                                    <CallIcon sx={{ mr: 2 }} /> {props.phone !== "" ? props.phone : <i>Non défini</i>}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="gender"
-                                  >
-                                    <WcIcon sx={{ mr: 2 }} /> {(props.gender !== "" && props.gender !== "NON_DEFINI") ? props.gender : <i>Non défini</i>}
-                                  </div>
-                                  {
-                                    (emailDisplay =
-                                      props.email !== "" ? (
-                                        <>
-                                          <div className="col l6 s12 df pb-2" id="email">
-                                            <EmailIcon sx={{ mr: 2 }} /> {props.email}
-                                          </div>
-                                        </>
-                                      ) : (
-                                        ""
-                                      ))
-                                  }
-
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="language"
-                                  >
-                                    <LanguageIcon sx={{ mr: 2 }} />{" "}
-                                    {props.language !== "" ? props.language : <i>Non défini</i>}
-                                  </div>
-                                  {
-                                    (dimf =
-                                      props.dossierimf !== "" ? (
-                                        <>
-                                          <div
-                                            className="col l6 s12 df pb-2"
-                                            id="dossierimf"
-                                          >
-                                            {" "}
-                                            <FolderSharedIcon
-                                              sx={{ mr: 2 }}
-                                            />{" "}
-                                            {props.dossierimf}
-                                          </div>
-                                        </>
-                                      ) : (
-                                        ""
-                                      ))
-                                  }
-
-                                </div>
-                              </div>
-                            </div>
-                            <br />
-                            <div className="col s12 m12">
-                              <div className="row">
-                                <div className="col s12 pb-2">
-                                  <h6 className="card-title">
-                                    Détails de la suggestion
-                                  </h6>
-                                </div>
-
-                                <div className="row">
-                                  <div className="col l6 s12 df pb-2" id="code">
-                                    <PinIcon sx={{ mr: 2 }} /> {props.codeClient}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="recorded_at"
-                                  >
-                                    <CalendarMonthIcon sx={{ mr: 2 }} />
-                                    {formatDate4(props.recorded_at)}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="collect"
-                                  >
-                                    <RecyclingIcon sx={{ mr: 2 }} />{" "}
-                                    {props.collect}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="product"
-                                  >
-                                    <CategoryIcon sx={{ mr: 2 }} />{" "}
-                                    {props.product !== "" ? props.product : <i>Non défini</i>}
-                                  </div>
-
-                                  <div className="col l6 s12 df pb-2" id="unit">
-                                    <AddBusinessIcon sx={{ mr: 2 }} />{" "}
-                                    {props.unit !== "" ? props.unit : <i>Non défini</i>}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="content"
-                                  >
-                                    <SupportAgentIcon sx={{ mr: 2 }} />{" "}
-                                    {props.created_by}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="content"
-                                  >
-                                    <CalendarTodayIcon sx={{ mr: 2 }} />{" "}
-                                    {creationDate}
-                                  </div>
-
-                                  <div
-                                    className="col l12 s12 pb-2"
-                                    id="content"
-                                  >
-                                    <Box
-                                      sx={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                      }}
-                                    >
-                                      <div className="df pb-2">
-                                        <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-                                        {"Contenu"}
-                                      </div>
-                                    </Box>
-                                    <List component="div" role="group">
-                                      <ListItemButton divider >
-                                        <ListItemText
-                                          primary={props.content}
-                                          secondary={props.created_by + ' le ' + creationDate}
-                                        />
-                                      </ListItemButton>
-
-
-                                      {props.extras?.map((extra) => {
-                                        return extra.contenu ?
-                                          <ListItemButton key={extra.id} divider >
-                                            <ListItemText primary={extra.contenu} secondary={extra.user?.firstAndLastName + ' le ' + formatDate(extra.createdAt)} />
-
-                                            <Tooltip title={'Ce contenu a été ajouté ultérieurement par ' + extra.user?.firstAndLastName + ' le ' + formatDate(extra.createdAt) + '. la plainte etait en etat: ' + getStatusLabel(extra.status)}>
-                                              <Info />
-                                            </Tooltip>
-                                          </ListItemButton>
-                                          : <></>
-                                      })}
-                                    </List>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* file part */}
-                        <div className="">
-                          <div className="card-panel pb-5">
-                            <div className="row" id="">
-                              <div className="col s12 pb-2">
-                                <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                                  <Typography
-                                    gutterBottom
-                                    variant="body1"
-                                    component="div"
-                                    sx={{
-                                      fontWeight: 'bold',
-                                      mb: 1,
-                                      mr: 1
-                                    }}
-                                  >  Fichiers
-
-                                  </Typography>
-                                </Box>
-                              </div>
-                              <div className="col s12">
-                                {attachmentList}
-                              </div>
-                            </div></div>
-                        </div>
-
-                        {/* Audio part */}
-                        <div className="">
-                          <div className="card-panel pb-5">
-                            <div className="row" id="">
-                              <div className="col s12 pb-3">
-                                <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                                  <Typography
-                                    gutterBottom
-                                    variant="body1"
-                                    component="div"
-                                    sx={{
-                                      fontWeight: 'bold',
-                                      mb: 1,
-                                      mr: 1
-                                    }}
-                                  >  Audios
-
-                                  </Typography>
-                                </Box>
-                              </div>
-                              <div className="col s12">
-                                {audioList}
-                              </div>
-                            </div></div>
-                        </div>
-                      </div>
-
-                      {/* second part */}
-                      <div className="col l6 s12 pb-5" id="ficheReclamation">
-                        <div className="card-panel pb-5">
-                          <div className="row" id="">
-                            <div className="col s12">
-                              <h5 className="card-title">
-                                Détails du traitement
-                              </h5>
-                            </div>
-                          </div>
-
-                          <div className="row">
-                            <div className="col s12 m12">
-                              <div className="row">{details}</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </Dialog>
-                </div>
-              </div>
             </section>
           </div>
           <div className="content-overlay"></div>

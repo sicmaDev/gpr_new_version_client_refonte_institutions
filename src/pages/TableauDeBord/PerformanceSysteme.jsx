@@ -59,7 +59,7 @@ const PerformanceSysteme = () => {
             <MonitorHeartIcon style={{ color: '#10b981', fontSize: 20 }} />
           </div>
           <div>
-            <div className="text-[18px] max-[600px]:text-[16px]" style={{ fontWeight: 800, color: '#0f172a' }}>Performance du système</div>
+            <div className="text-[18px] telephone:text-[16px]" style={{ fontWeight: 800, color: '#0f172a' }}>Performance du système</div>
             <div style={{ fontSize: 12.5, color: '#94a3b8', marginTop: 2 }}>Suivi des ressources serveur en temps réel</div>
           </div>
         </div>
@@ -80,7 +80,7 @@ const PerformanceSysteme = () => {
         <div style={{ ...libelleSection, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 32 }}>
           <DnsIcon style={{ fontSize: 16 }} /> Vue d'ensemble
         </div>
-        <div className="flex flex-wrap justify-center items-center gap-12 max-[600px]:gap-6">
+        <div className="flex flex-wrap justify-center items-center gap-12 telephone:gap-6">
           {metrics.map((m) => (
             <div key={m.key} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <RingGauge value={m.pct} color={m.color} size={160} thickness={6} />

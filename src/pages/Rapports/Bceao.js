@@ -137,7 +137,7 @@ const Bceao = (props) => {
       <table
         width="960"
         border="1"
-        className="striped responsive-table bordered table-xlsx no-hover"
+        className="striped bordered table-xlsx no-hover bceao-stats"
         style={{ minWidth: "100% !important" }}
         id="headClaimEx">
 
@@ -167,7 +167,7 @@ const Bceao = (props) => {
                     <td colSpan={2} id="periode">{props.global?.periode}  </td>
                 </tr>
                 <tr>
-                    <td rowSpan={10}>Statistiques de la période concernée  </td>
+                    <td rowSpan={10} className="bceao-groupe">Statistiques de la période concernée  </td>
                     <td>Nombre de réclamations </td>
                     <td>{props.global?.totalClaim}</td>
                 </tr>
@@ -219,7 +219,7 @@ const Bceao = (props) => {
       <table
         width="960"
         border="1"
-        className="striped responsive-table bordered table-xlsx no-hover"
+        className="striped bordered table-xlsx no-hover bceao-det"
         style={{ minWidth: "100% !important" }}
         id="bodyClaimEx">
         <thead>
@@ -230,7 +230,7 @@ const Bceao = (props) => {
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr className={"bceao-bande" + (props.global?.claimsReceivedInPeriod?.length ? "" : " bceao-vide")}>
             <td colSpan={3} className="center" style={{ backgroundColor: "#cac7c7", fontWeight: "bold", color: "black" }}>RECLAMATIONS RECUES AU COURS DE LA PERIODE</td>
           </tr>
 
@@ -253,7 +253,7 @@ const Bceao = (props) => {
             );
           })}
 
-          <tr>
+          <tr className={"bceao-bande" + (props.global?.claimsTreatInPeriod?.length ? "" : " bceao-vide")}>
             <td colSpan={3} className="center" style={{ backgroundColor: "#cac7c7", fontWeight: "bold", color: "black" }}>RECLAMATIONS TRAITEES AU COURS DE LA PERIODE</td>
           </tr>
 
@@ -276,7 +276,7 @@ const Bceao = (props) => {
             );
           })}
 
-          <tr>
+          <tr className={"bceao-bande" + (props.global?.claimsUnResolveInPeriod?.length ? "" : " bceao-vide")}>
             <td colSpan={3} className="center" style={{ backgroundColor: "#cac7c7", fontWeight: "bold", color: "black" }}>RECLAMATIONS NON RESOLUES AU COURS DE LA PERIODE</td>
           </tr>
           {((props.global?.claimsUnResolveInPeriod) ? props.global?.claimsUnResolveInPeriod : []).map((claim) => {
@@ -298,7 +298,7 @@ const Bceao = (props) => {
             );
           })}
 
-          <tr>
+          <tr className={"bceao-bande" + (props.global?.claimsLitigateInPeriod?.length ? "" : " bceao-vide")}>
             <td colSpan={3} className="center" style={{ backgroundColor: "#cac7c7", fontWeight: "bold", color: "black" }}>RECLAMATIONS DEVANT LES TRIBUNAUX AU COURS DE LA PERIODE</td>
           </tr>
           {((props.global?.claimsLitigateInPeriod) ? props.global?.claimsLitigateInPeriod : []).map((claim) => {
@@ -476,18 +476,36 @@ const Bceao = (props) => {
         .bceao-table-wrap table.table-xlsx td, .bceao-table-wrap table.table-xlsx th { border: 1px solid #E2E8F0; padding: 8px 12px; }
         .bceao-table-wrap table.table-xlsx thead td { background: var(--gpr-primary, #0F4C81); color: #fff; font-weight: 700; }
         .bceao-table-wrap table.table-xlsx tbody tr:nth-child(odd) { background: #F8FAFC; }
+        @media (max-width: 600px) {
+          /* Statistiques : libellé à gauche, chiffre à droite ; « Statistiques de la période concernée » en bandeau */
+          .bceao-table-wrap table.bceao-stats, .bceao-table-wrap table.bceao-stats tbody { display: block; font-size: 12.5px; }
+          .bceao-table-wrap table.bceao-stats tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+          .bceao-table-wrap table.bceao-stats td { display: block; padding: 8px 10px; }
+          .bceao-table-wrap table.bceao-stats td:last-child { text-align: right; font-weight: 600; min-width: 64px; }
+          .bceao-table-wrap table.bceao-stats td.bceao-groupe { grid-column: 1 / -1; text-align: left; font-weight: 700; color: var(--gpr-primary, #0F4C81); background: var(--gpr-primary-light, #EFF6FF); border-left: 3px solid var(--gpr-primary, #0F4C81); }
+          /* Details : une fiche par réclamation (numéro à gauche, produit puis résumé) */
+          .bceao-table-wrap table.bceao-det, .bceao-table-wrap table.bceao-det tbody { display: block; }
+          .bceao-table-wrap table.bceao-det thead { display: none; }
+          .bceao-table-wrap table.bceao-det tr { display: grid; grid-template-columns: 40px minmax(0, 1fr); border: 1px solid #E2E8F0; border-top: 0; }
+          .bceao-table-wrap table.bceao-det td { display: block; border: 0; padding: 6px 10px; font-size: 12.5px; }
+          .bceao-table-wrap table.bceao-det td:first-child { grid-row: span 2; display: flex; align-items: center; justify-content: center; border-right: 1px solid #E2E8F0; padding: 6px 0; }
+          .bceao-table-wrap table.bceao-det td:nth-child(2) { padding-bottom: 0; color: var(--gpr-primary, #0F4C81); }
+          .bceao-table-wrap table.bceao-det td:nth-child(3) { padding-top: 2px; }
+          .bceao-table-wrap table.bceao-det tr.bceao-bande td { grid-column: 1 / -1; grid-row: auto; display: block; font-size: 11.5px; padding: 7px 8px; border-right: 0; border-top: 1px solid #E2E8F0; }
+          .bceao-table-wrap table.bceao-det tr.bceao-vide td::after { content: "Aucune"; display: block; margin: 7px -8px -7px; padding: 6px 10px; background: #fff; color: #94a3b8; font-style: italic; font-weight: 400; border-top: 1px solid #E2E8F0; }
+        }
       `}</style>
       <div id="trSimple" ></div>
-      <div id="main" style={{ marginBottom: "80px" }}>
+      <div id="main" className="tablette:mb-4 telephone:mb-3" style={{ marginBottom: "80px" }}>
         {showSearch && (
           <Dialog
             open={props.open}
             onClose={(e) => { e.preventDefault(); handleClose() }}
             fullWidth
             maxWidth="sm"
-            PaperProps={{ style: { borderRadius: 16, overflow: "visible" } }}
+            PaperProps={{ style: { borderRadius: 16, overflow: "visible" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)" } } }}
           >
-            <DialogTitle style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 24px 12px", borderBottom: "1px solid #F1F5F9" }}>
+            <DialogTitle className="telephone:px-4 telephone:pt-3.5 telephone:pb-2.5" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 24px 12px", borderBottom: "1px solid #F1F5F9" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <svg width="16" height="16" fill="none" style={{ stroke: "var(--gpr-primary, #0F4C81)" }} strokeWidth="2" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
                 <span style={{ fontSize: 15, fontWeight: 700, color: "#0F172A" }}>Définir une période</span>
@@ -495,7 +513,7 @@ const Bceao = (props) => {
               <button onClick={handleClose} style={{ background: "none", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: 22, lineHeight: 1, padding: 4, borderRadius: 6 }}>✕</button>
             </DialogTitle>
 
-            <DialogContent style={{ padding: "20px 24px", overflowY: "auto", overflowX: "hidden" }}>
+            <DialogContent className="telephone:px-4 telephone:pt-1 telephone:pb-4" style={{ padding: "20px 24px", overflowY: "auto", overflowX: "hidden" }}>
 
               <div className="row">
                 <div className="col s12 m12 l6 input-field">
@@ -539,7 +557,7 @@ const Bceao = (props) => {
                       className="error" style={{ color: "red", textAlign: "center" }}>{errorMsg}</div>
                   </small>
                 </div>
-                <div className="col l6 m6 s12 mt-4">
+                <div className="col l6 m6 s6 mt-4">
                   <a
                     onClick={(e) => {
                       cleanForm(e);
@@ -554,7 +572,7 @@ const Bceao = (props) => {
                     <span className="text-nowrap">Effacer Tout</span>
                   </a>
                 </div>
-                <div className="col l6 m6 s12 mt-4">
+                <div className="col l6 m6 s6 mt-4">
                   <a
                     style={{
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
@@ -582,9 +600,10 @@ const Bceao = (props) => {
         )}
 
         {/* ── PAGE HEADER / ACTION BAR ── */}
-        <div ref={pageTopRef} style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: "20px 24px", marginBottom: 16 }}>
+        <div ref={pageTopRef} className="tablette:p-4 telephone:p-3" style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: "20px 24px", marginBottom: 16 }}>
           <div
             id="export-bar"
+            className="telephone:grid telephone:grid-cols-3 telephone:gap-1.5"
             style={{
               display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
               borderRadius: 12, padding: "6px 8px", margin: "-6px -8px",
@@ -597,6 +616,7 @@ const Bceao = (props) => {
           >
             <button
               onClick={() => { setshowSearch(true); props.openChanged(true); }}
+              className="telephone:col-span-3 telephone:justify-center"
               style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 10, border: "1.5px solid #E2E8F0", background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" }}
             >
               <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
@@ -616,6 +636,7 @@ const Bceao = (props) => {
                 key={label}
                 onClick={action}
                 disabled={exportLoading !== null}
+                className="telephone:flex-col telephone:justify-center telephone:gap-[3px] telephone:px-0.5 telephone:py-2 telephone:text-[11px] telephone:whitespace-nowrap"
                 style={{
                   display: "flex", alignItems: "center", gap: 6,
                   padding: "8px 16px", borderRadius: 10,
@@ -642,20 +663,20 @@ const Bceao = (props) => {
         </div>
 
         {/* ── REPORT CONTENT ── */}
-        <div style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: "24px" }} id="rapportBceao">
+        <div className="tablette:p-4 telephone:p-3" style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 20px rgba(0,0,0,0.07)", padding: "24px" }} id="rapportBceao">
           <div id="enteteRapport" style={{ marginBottom: 24 }}>
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", paddingBottom: 16, borderBottom: "2px solid var(--gpr-primary, #0F4C81)", marginBottom: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                {logoInstitution && <img src={logoInstitution} alt="logo" style={{ height: 64, objectFit: "contain" }} className="report-logo" />}
+            <div className="tablette:flex-col tablette:gap-2.5" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", paddingBottom: 16, borderBottom: "2px solid var(--gpr-primary, #0F4C81)", marginBottom: 16 }}>
+              <div className="telephone:items-start telephone:gap-3" style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                {logoInstitution && <img src={logoInstitution} alt="logo" style={{ height: 64, objectFit: "contain" }} className="report-logo telephone:h-12" />}
                 <div>
-                  <div style={{ fontSize: 17, fontWeight: 800, color: "#0F172A", marginBottom: 4 }}>{institution}</div>
+                  <div className="telephone:text-[15px]" style={{ fontSize: 17, fontWeight: 800, color: "#0F172A", marginBottom: 4 }}>{institution}</div>
                   {agrement && <div style={{ fontSize: 12, color: "#64748b" }}><span style={{ fontWeight: 600, color: "#374151" }}>Agrément :</span> {agrement}</div>}
                   {adresse  && <div style={{ fontSize: 12, color: "#64748b" }}><span style={{ fontWeight: 600, color: "#374151" }}>Adresse :</span> {adresse}</div>}
                   {tel      && <div style={{ fontSize: 12, color: "#64748b" }}><span style={{ fontWeight: 600, color: "#374151" }}>Téléphone :</span> {tel}</div>}
                   {email    && <div style={{ fontSize: 12, color: "#64748b" }}><span style={{ fontWeight: 600, color: "#374151" }}>Email :</span> {email}</div>}
                 </div>
               </div>
-              <div style={{ textAlign: "right", display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
+              <div className="tablette:flex-row tablette:items-baseline tablette:gap-1.5 tablette:text-left" style={{ textAlign: "right", display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
                 <div style={{ fontSize: 11, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px", fontWeight: 600 }}>Généré le</div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#0F172A" }}>
                   {new Date().toLocaleDateString("fr-FR", { day: "numeric", year: "numeric", month: "long" })}
@@ -665,11 +686,11 @@ const Bceao = (props) => {
           </div>
 
           <div id="titleRapport" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 20 }}>
-            <div style={{ height: 3, flex: 1, background: "linear-gradient(to right, var(--gpr-primary, #0F4C81), transparent)" }} />
-            <span style={{ fontSize: 16, fontWeight: 800, color: "var(--gpr-primary, #0F4C81)", textTransform: "uppercase", letterSpacing: "0.8px", textAlign: "center" }}>
+            <div className="tablette:hidden" style={{ height: 3, flex: 1, background: "linear-gradient(to right, var(--gpr-primary, #0F4C81), transparent)" }} />
+            <span className="telephone:text-sm telephone:leading-snug" style={{ fontSize: 16, fontWeight: 800, color: "var(--gpr-primary, #0F4C81)", textTransform: "uppercase", letterSpacing: "0.8px", textAlign: "center" }}>
               Rapport sous le format de la Commission Bancaire
             </span>
-            <div style={{ height: 3, flex: 1, background: "linear-gradient(to left, var(--gpr-primary, #0F4C81), transparent)" }} />
+            <div className="tablette:hidden" style={{ height: 3, flex: 1, background: "linear-gradient(to left, var(--gpr-primary, #0F4C81), transparent)" }} />
           </div>
 
           <div id="critereRapport" style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 24 }}>
@@ -682,7 +703,7 @@ const Bceao = (props) => {
           </div>
 
           <div id="dashRapport">
-            <div style={{ marginBottom: 32 }} id="toeClaim">
+            <div className="telephone:mb-6" style={{ marginBottom: 32 }} id="toeClaim">
               <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "#0F172A", marginBottom: 12 }} id="titleObjetsEtats">
                 <div style={{ width: 4, height: 16, borderRadius: 2, background: "var(--gpr-primary, #0F4C81)" }} />
                 Statistiques
@@ -707,6 +728,7 @@ const Bceao = (props) => {
 
       {/* FAB Exporter */}
       <button
+        className="telephone:bottom-4 telephone:right-3.5 telephone:p-[13px]"
         onClick={() => {
           if (pageTopRef.current) {
             pageTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });

@@ -6,12 +6,10 @@ import HistoriqueTimeline from "../../components/treatment/HistoriqueTimeline";
 import axios from "axios";
 import { HOST } from "../../Utils/globals";
 import ReactDatatable from "@ashvin27/react-datatable";
-import Select from "react-select";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import DatePicker from "react-datepicker";
 import { KTApp } from "../../Utils/blockui";
 import {
   addressChanged,
@@ -65,44 +63,19 @@ import {
 
 import { table2XLSX, table2XLS2X, table3XLS2X, table3XLS2XF } from "../../Utils/tabletoexcel";
 // import { useLocation } from "react-router-dom";
-import {
-  Card,
-  Box,
-  CardContent,
-  Grid,
-  List,
-  ListItemButton,
-  ListItemText,
-} from "@mui/material";
+import { Card, Box, CardContent, Grid } from "@mui/material";
 import { FileDownload, History, Info, Pause, PlayArrow, Star, VolumeUp } from "@mui/icons-material";
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
-import AppBar from "@mui/material/AppBar";
-import Toolbar from "@mui/material/Toolbar";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
-import Slide from "@mui/material/Slide";
 import PersonIcon from "@mui/icons-material/Person";
-import CallIcon from "@mui/icons-material/Call";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import WcIcon from "@mui/icons-material/Wc";
-import LanguageIcon from "@mui/icons-material/Language";
-import FolderSharedIcon from "@mui/icons-material/FolderShared";
 import Diversity3Icon from "@mui/icons-material/Diversity3";
-import RecyclingIcon from "@mui/icons-material/Recycling";
-import CategoryIcon from "@mui/icons-material/Category";
-import AddBusinessIcon from "@mui/icons-material/AddBusiness";
 import DataObjectIcon from "@mui/icons-material/DataObject";
-import PinIcon from "@mui/icons-material/Pin";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import SupportAgentIcon from "@mui/icons-material/SupportAgent";
-import RecordVoiceOverIcon from "@mui/icons-material/RecordVoiceOver";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import excel from "../../assets/images/excel.svg";
 import pdf from "../../assets/images/pdf.svg";
 import { formatDate, formatDate2, formatDate4, guessExtension, loadItemFromLocalStorage, loadItemFromSessionStorage, today } from "../../Utils/utils";
-import { Avatar, DialogContent, DialogContentText } from "@mui/material";
+import { Avatar } from "@mui/material";
 import { downloadFillesApi, getFillesApi, getSuggeAudioApi, listeTousStatuts, listeTousStatutsOffline } from "../../apis/Suggestions/SuggestionsApi";
 import GavelIcon from "@mui/icons-material/Gavel";
 import { INSTITUTION_ADDRESS, INSTITUTION_AGREMENT, INSTITUTION_EMAIL, INSTITUTION_LOGO, INSTITUTION_NAME, INSTITUTION_TEL } from "../../Utils/globals";
@@ -110,11 +83,12 @@ import { downloadAudioApi } from "../../apis/Denonciations/DenonciationsApi";
 import { WarningAmber } from '@mui/icons-material';
 import Tooltip from "@mui/material/Tooltip";
 import WarningIcon from '@mui/icons-material/Warning';
-import EmailIcon from '@mui/icons-material/Email';
 import DossierCardView from "../../components/shared/DossierCardView";
 import DossierTable from "../../components/shared/DossierTable";
 import DossierKPIBar from "../../components/shared/DossierKPIBar";
 import DossierFilterChips from "../../components/shared/DossierFilterChips";
+import ErreurChargementListe from "../../components/shared/ErreurChargementListe";
+import FenetreExport from "../../components/shared/FenetreExport";
 import ClaimStatusBadge from "../Reclamations/components/ClaimStatusBadge";
 import ViewListIcon from "@mui/icons-material/ViewList";
 import GridViewIcon from "@mui/icons-material/GridView";
@@ -150,9 +124,6 @@ const styles = {
   menu: (provided) => ({ ...provided, zIndex: 9999 }),
 };
 
-const Transition = React.forwardRef(function Transition(props, ref) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
 
 const AccSection = ({ color, dotColor, icon, title, badge, actionBtn, children }) => {
   const [isOpen, setIsOpen] = useState(true);
@@ -169,6 +140,10 @@ const AccSection = ({ color, dotColor, icon, title, badge, actionBtn, children }
     </div>
   );
 };
+
+// Un seul formateur pour toute la liste : en créer un par dossier prenait environ 1 s pour 4 000 dossiers,
+// à chaque affichage (clic sur PDF / Excel, choix d'une date ou d'un champ dans la fenêtre d'export).
+const FORMAT_DATE_HEURE = new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", day: "2-digit", hour: "numeric", minute: "numeric" });
 
 const ListeSuggestions = (props) => {
   let dimf, crew, emailDisplay;
@@ -188,10 +163,10 @@ const ListeSuggestions = (props) => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [viewMode, setViewMode] = useState("list");
+  const [erreurListe, setErreurListe] = useState(false);
   const [activeFilter, setActiveFilter] = useState("ALL");
 
 
-  const handleClickOpen = () => { setOpen(true); };
   const history = useHistory();
 
   // Chargement depuis l'URL ou sessionStorage - un seul useEffect pour éviter la race condition
@@ -249,11 +224,6 @@ const ListeSuggestions = (props) => {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleClose = () => {
-    setOpen(false);
-    setInterne(false);
-    clearComponentState();
-  };
 
   const handleImpression = () => {
     setImpression(!impression);
@@ -264,50 +234,6 @@ const ListeSuggestions = (props) => {
   const [currentAudio, setCurrentAudio] = useState("");
 
 
-  const getStatusLabel = (status) => {
-    var statusElt = status
-    switch (status) {
-      case "SAVED":
-        statusElt = "Enregistrée";
-        break;
-      case "TEMP_SAVED":
-        statusElt = "Sauvegardée";
-        break;
-      case "AFFECTED":
-        statusElt = "Affectée";
-        break;
-      case "TO_APPROUVED":
-        statusElt = "A approuver";
-        break;
-      case "DESAPPROUVED":
-        statusElt = "Désapprouvée";
-        break;
-      case "TREAT":
-        statusElt = "Traitée";
-        break;
-      case "SATISFIED":
-        statusElt = "Satisfait";
-        break;
-      case "UNSATISFIED":
-        statusElt = "Non satisfait";
-        break;
-      case "PARTIAL_SATISFIED":
-        statusElt = "Partiellement satisfait";
-        break;
-      case "LITIGATION":
-        statusElt = "Contentieux";
-        break;
-      case "CLASSED":
-        statusElt = "Classée";
-        break;
-
-      default:
-        statusElt = "";
-        break;
-    }
-
-    return statusElt
-  }
 
   const warningConvert = props.convertedBy && props.convertedBy !== "" &&
     props.convertedAt && props.convertedAt !== "" && (
@@ -336,7 +262,7 @@ const ListeSuggestions = (props) => {
 
     if (mode === 1) {
       props.itemsChanged([])
-      listeTousStatuts(props).then((r) => { }).finally(() => {
+      listeTousStatuts(props).then((items) => setErreurListe(items === null)).finally(() => {
         setIsLoading(false);
         if (!hasDetailCode) KTApp.unblockPage();
       });
@@ -680,7 +606,7 @@ const ListeSuggestions = (props) => {
   let creationDate = props.created_at ? formatDate(props.created_at) : "";
   let colourOptions = [
     { value: "Code", label: "Code" },
-    { value: "CodeClient", label: "CodeClient" },
+    { value: "Code Client", label: "Code Client" },
     { value: "Client", label: "Client" },
     { value: "Status", label: "Status" },
     { value: "Enregistrer le", label: "Enregistrer le" },
@@ -700,73 +626,6 @@ const ListeSuggestions = (props) => {
     "Enregistrer le",
   ]);
 
-  let details;
-
-  if (props.status === "TREAT") {
-    let decision = props.solution === true ? "Pris en compte" : "Non pris en compte";
-    details =
-      <>
-        <div className="row mt-5">
-
-          <div
-            className="col l12 s12 df pb-2"
-            id="firstname"
-          >
-            <GavelIcon sx={{ mr: 2 }} />{" "}
-            Décision : {decision}
-          </div>
-
-          <div
-            className="col l12 s12 df pb-2"
-            id="firstname"
-          >
-            <PersonIcon sx={{ mr: 2 }} />{" "}
-            Par : {props.handled_by}
-          </div>
-
-          <div
-            className="col l12 s12 df pb-2"
-            id=""
-          >
-            <CalendarMonthIcon sx={{ mr: 2 }} />{" "}
-            Le : {formatDate(props.handled_at)}
-          </div>
-
-          <div
-            className="col l12 s12 pb-2"
-            id="content"
-          >
-            <div className="df pb-2">
-              <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-              Commentaire(s)
-            </div>
-            <div>{props.comment}</div>
-
-          </div>
-        </div>
-
-      </>
-  } else {
-    details = (
-      <>
-        <div className="row pb-4 ml-2">
-          <div
-            className="col s12 mb-2"
-            style={{
-              background: "#f5f9ff",
-              borderLeft: "4px solid #1976d2",
-              padding: "10px 5px",
-              borderRadius: "6px",
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
-            Cette suggestion est en attente de traitement
-          </div>
-        </div>
-      </>
-    );
-  }
 
 
   let attachmentList;
@@ -1167,17 +1026,29 @@ const ListeSuggestions = (props) => {
     retardDay: item.retardDay,
   });
 
+  // Comme la liste des réclamations : à 900 px et moins, langue sous la date ;
+  // à 600 px et moins, client et contenu sous le code (3 colonnes : dossier, statut, date).
   const tableColumns = [
     {
       id: "codeClient", label: "Code client", sortable: true, minWidth: 100,
       render: (item) => (
-        <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--gpr-primary, #005081)", fontFamily: "monospace" }}>
-          {item.codeClient || "-"}
-        </span>
+        <Box>
+          <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--gpr-primary, #005081)", fontFamily: "monospace" }}>
+            {item.codeClient || "-"}
+          </span>
+          <Box className="hidden telephone:block" sx={{ mt: 0.5 }}>
+            <span style={{ display: "block", fontWeight: 600, fontSize: "0.8rem", color: "#0F172A" }}>
+              {item.clientFirstAndLastName || <em>Anonyme</em>}
+            </span>
+            <span style={{ fontSize: "0.75rem", color: "#64748B", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+              {item.content || "-"}
+            </span>
+          </Box>
+        </Box>
       ),
     },
     {
-      id: "client", label: "Client", sortable: true, minWidth: 140,
+      id: "client", label: "Client", sortable: true, minWidth: 140, masquerSous: 600,
       render: (item) => (
         <span style={{ fontWeight: 600, fontSize: "0.82rem" }}>
           {item.clientFirstAndLastName || <em>Anonyme</em>}
@@ -1186,7 +1057,7 @@ const ListeSuggestions = (props) => {
       sortValue: (item) => item.clientFirstAndLastName || "",
     },
     {
-      id: "content", label: "Contenu", sortable: false, minWidth: 200,
+      id: "content", label: "Contenu", sortable: false, minWidth: 200, masquerSous: 600,
       render: (item) => (
         <span style={{ fontSize: "0.82rem", color: "#334155", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", maxWidth: 280 }}>
           {item.content || "-"}
@@ -1194,7 +1065,7 @@ const ListeSuggestions = (props) => {
       ),
     },
     {
-      id: "langue", label: "Langue", sortable: true, minWidth: 100,
+      id: "langue", label: "Langue", sortable: true, minWidth: 100, masquerSous: 900,
       render: (item) => (
         <span style={{ fontSize: "0.80rem", color: "#475569" }}>
           {item.langue?.libelle || "-"}
@@ -1210,9 +1081,14 @@ const ListeSuggestions = (props) => {
     {
       id: "date", label: "Enregistrée le", sortable: true, minWidth: 130,
       render: (item) => (
-        <span style={{ fontSize: "0.80rem", color: "#475569", whiteSpace: "nowrap" }}>
-          {item.createdAt ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.createdAt)) : "-"}
-        </span>
+        <Box>
+          <span style={{ fontSize: "0.80rem", color: "#475569", whiteSpace: "nowrap" }}>
+            {item.createdAt ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.createdAt)) : "-"}
+          </span>
+          <Box className="hidden tablette:block" sx={{ mt: 0.5, fontSize: "0.75rem", color: "#64748B" }}>
+            {item.langue?.libelle || ""}
+          </Box>
+        </Box>
       ),
       sortValue: (item) => item.createdAt || "",
     },
@@ -1253,13 +1129,7 @@ const ListeSuggestions = (props) => {
     element.statusStr = statusElt;
     // date createdAt
     // console.log("daterecligne",element.createdAt)
-    let createdAt = new Intl.DateTimeFormat("fr-FR", {
-      year: "numeric",
-      month: "long",
-      day: "2-digit",
-      hour: "numeric",
-      minute: "numeric",
-    }).format(new Date(element.createdAt));
+    let createdAt = FORMAT_DATE_HEURE.format(new Date(element.createdAt));
     element.createdAtFormated = createdAt;
   });
 
@@ -1458,214 +1328,42 @@ const ListeSuggestions = (props) => {
       {handleImpression && (
         <>
           <div>
-            <Dialog open={impression} onClose={handleImpression}>
-              <DialogContent>
-                <DialogContentText>
-                  <div className="col l12 s12 pb-2" id="content">
-                    <div className="df sb pb-2">
-                      <b>Ajouter d'autres champs à imprimer</b>
-                      <CloseIcon
-                        style={{ cursor: "pointer" }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleImpression();
-                        }}
-                      />
-                    </div>
-                  </div>
-                </DialogContentText>
-                <div className="row">
-                  <div className="col l12 s12 m12 text-center">
-                    Reçu entre:
-                  </div>
-                  {/*Date start*/}
-                  <div className="col s12 m12 l6 input-field">
-                    <DatePicker
-                      id="idStartDate"
-                      name="startDate"
-                      className="mt-4"
-                      selected={startDate}
-                      onChange={(date) => {
-                        setStartDate(date);
-                      }}
-                      dateFormat="dd/MM/yyyy"
-                      locale="fr"
-                    />
-                    <label htmlFor="idStartDate" className={"active"}>
-                      Date de debut
-                    </label>
-                  </div>
-                  {/*Date end*/}
-
-                  <div className="col s12 m12 l6 input-field">
-                    <DatePicker
-                      id="idEndDate"
-                      name="endDate"
-                      className="mt-4"
-                      selected={endDate}
-                      onChange={(date) => {
-                        setEndDate(date);
-                      }}
-                      dateFormat="dd/MM/yyyy"
-                      locale="fr"
-                    />
-                    <label htmlFor="idEndDate" className={"active"}>
-                      Date de fin
-                    </label>
-                  </div>
-                </div>
-
-                <div className="row mt-5">
-                  <div className="row">
-                    <div className="col l12 s12 pb-5">
-                      <Select
-                        defaultValue={[
-                          colourOptions[0],
-                          colourOptions[1],
-                          colourOptions[2],
-                          colourOptions[3],
-                        ]}
-                        isMulti
-                        name="colors"
-                        options={colourOptions}
-                        className="basic-multi-select"
-                        classNamePrefix="select"
-                        onChange={(e) => {
-                          let arrau = [];
-                          for (let i = 0; i < e.length; i++) {
-                            arrau.push(e[i].value);
-                          }
-                          setSelectOption(arrau);
-                        }}
-                      />
-                    </div>
-                    <div className="row">
-                      <div className="col l12 s12 pb-5">
-                        <table className="pt-5 pb-5">
-                          <tbody>
-                            <tr
-                              style={{
-                                border: "solid 1px #ddd",
-                                borderCollapse: "collapse",
-                                padding: "2px 3px",
-                              }}
-                              id="122keysaa"
-                            >
-                              {selectOption.map((select) => {
-                                return (
-                                  <th
-                                    style={{
-                                      padding: "10px",
-                                      border: "solid 1px black",
-                                    }}
-                                    id={select}
-                                  >
-                                    {select}
-                                  </th>
-                                );
-                              })}
-                            </tr>
-
-                            <tr
-                              style={{
-                                border: "solid 1px #ddd",
-                                borderCollapse: "collapse",
-                                padding: "2px 3px",
-                              }}
-                              id="122key"
-                            >
-                              <td
-                                style={{
-                                  padding: "10px",
-                                  border: "solid 1px black",
-                                  textAlign: "center",
-                                }}
-                                colSpan={selectOption.length}
-                                id="122keyss"
-                              >
-                                <i>Vos données</i>{" "}
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="row">
-                    <div className="col l12 s12"></div>
-                    {changeButtonPrint ? (
-                      <a
-                        // onClick={(e) => {
-                        //   // console.log("props.items", props.items);
-                        //   handlePrint3(config, selectOption, props.items);
-                        // }}
-                        onClick={(e) => {
-                          if (startDate && endDate) {
-                            handlePrint33(config, selectOption, props.items, formatDate2(startDate), formatDate2(endDate));
-                          } else {
-                            // Sinon, utiliser handlePrint2 sans filtre
-                            handlePrint3(config, selectOption, props.items);
-                          }
-                        }}
-                        className="btn indigo lighten-5 indigo-text waves-effect waves-effect-b waves-light"
-                      >
-                        <span className="text-nowrap">Imprimer</span>
-                      </a>
-                    ) : (
-                      <a
-                        // onClick={(e) => {
-                        //   table3XLS2X(
-                        //     "Liste_des_suggestions" +
-                        //     today().replaceAll("/", ""),
-                        //     "brke",
-                        //     selectOption,
-                        //     props.items
-                        //   );
-                        // }}
-                        onClick={(e) => {
-                          if (startDate && endDate) {
-                            table3XLS2XF(
-                              "Liste_des_suggestions" +
-                              today().replaceAll("/", ""),
-                              "brke",
-                              selectOption,
-                              props.items,
-                              startDate,
-                              endDate
-                            );
-
-                          } else {
-                            table3XLS2X(
-                              "Liste_des_suggestions" +
-                              today().replaceAll("/", ""),
-                              "brke",
-                              selectOption,
-                              props.items
-                            );
-                          }
-                        }}
-                        className="btn green lighten-5 green-text waves-effect waves-effect-b waves-light"
-                      >
-                        {" "}
-                        Exporter
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
+            <FenetreExport
+              ouvert={impression}
+              onFermer={handleImpression}
+              dateDebut={startDate}
+              onDateDebut={setStartDate}
+              dateFin={endDate}
+              onDateFin={setEndDate}
+              options={colourOptions}
+              champs={selectOption}
+              onChamps={setSelectOption}
+              imprimer={changeButtonPrint}
+              onValider={() => {
+                const fichier = "Liste_des_suggestions" + today().replaceAll("/", "");
+                // Avec une période : version filtrée ; sinon toute la liste (comme avant)
+                if (changeButtonPrint) {
+                  if (startDate && endDate) handlePrint33(config, selectOption, props.items, formatDate2(startDate), formatDate2(endDate));
+                  else handlePrint3(config, selectOption, props.items);
+                } else if (startDate && endDate) {
+                  table3XLS2XF(fichier, "brke", selectOption, props.items, startDate, endDate);
+                } else {
+                  table3XLS2X(fichier, "brke", selectOption, props.items);
+                }
+              }}
+            />
           </div>
         </>
       )}
 
-      <div className="row">
+      <div className="row liste-a-traiter">
         <div className="col s12">
           <div className="container">
             <section className="tabs-vertical mt-1 section">
               <div className="row">
                 <div className="col l12 s12 pb-5">
                   <div className="card-panel pb-5">
+                    {erreurListe && <ErreurChargementListe onReessayer={() => window.location.reload()} />}
                     <DossierKPIBar items={content} kpiCards={SG_KPI_CARDS} />
                     <DossierFilterChips
                       items={content}
@@ -1673,9 +1371,9 @@ const ListeSuggestions = (props) => {
                       onFilterChange={setActiveFilter}
                       filterButtons={SG_FILTER_BUTTONS}
                     />
-                    <div className="row">
-                      <div className="row">
-                        <div className="col l6 m6 s12" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
+                        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, minWidth: 0 }}>
                           <h5 className="card-title" style={{ margin: 0 }}>
                             Liste des suggestions
                           </h5>
@@ -1683,18 +1381,17 @@ const ListeSuggestions = (props) => {
                             {activeFilter === "ALL" ? content.length : content.filter((i) => i.status === activeFilter).length}
                           </span>
                         </div>
-                        <div
-                          className="col l6 m6 s12"
-                          style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10 }}
-                        >
-                          <Box sx={{ display: "inline-flex", borderRadius: "10px", border: "1px solid #E2E8F0", overflow: "hidden" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, marginLeft: "auto", flexShrink: 0 }}>
+                          <Box sx={{ display: "inline-flex", flexShrink: 0, borderRadius: "10px", border: "1px solid #E2E8F0", overflow: "hidden" }}>
                             <Tooltip title="Vue liste"><Box onClick={() => setViewMode("list")} sx={{ px: 1.4, py: 0.8, cursor: "pointer", backgroundColor: viewMode === "list" ? "var(--gpr-primary, #005081)" : "#F8FAFC", color: viewMode === "list" ? "#fff" : "#94A3B8", display: "flex", alignItems: "center", transition: "all 0.18s" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></Box></Tooltip>
                             <Tooltip title="Vue cartes"><Box onClick={() => setViewMode("card")} sx={{ px: 1.4, py: 0.8, cursor: "pointer", backgroundColor: viewMode === "card" ? "var(--gpr-primary, #005081)" : "#F8FAFC", color: viewMode === "card" ? "#fff" : "#94A3B8", display: "flex", alignItems: "center", transition: "all 0.18s" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></Box></Tooltip>
                           </Box>
                           {hbt.includes("H7") ? (
                             <img
                               src={pdf}
-                              alt=""
+                              alt="PDF"
+                              title="Imprimer (PDF)"
+                              className="tablette:h-8 tablette:w-auto tablette:mr-1"
                               style={{ marginRight: "4px", cursor: "pointer" }}
                               onClick={(e) => {
                                 if (hbt.includes("H8")) {
@@ -1709,7 +1406,9 @@ const ListeSuggestions = (props) => {
                           {hbt.includes("H9") ? (
                             <img
                               src={excel}
-                              alt=""
+                              alt="Excel"
+                              title="Exporter (Excel)"
+                              className="tablette:h-8 tablette:w-auto"
                               style={{ cursor: "pointer" }}
                               onClick={(e) => {
                                 if (hbt.includes("H10")) {
@@ -1728,7 +1427,7 @@ const ListeSuggestions = (props) => {
                           ) : ""}
                         </div>
                       </div>
-                      <div className="col s12">
+                      <div>
                         {viewMode === "card" ? (
                           <DossierCardView
                             items={content}
@@ -1759,316 +1458,6 @@ const ListeSuggestions = (props) => {
                 </div>
               </div>
 
-              <div>
-                <div>
-                  <Dialog
-                    fullScreen
-                    open={open}
-                    onClose={handleClose}
-                    TransitionComponent={Transition}
-                  >
-                    <AppBar
-                      sx={{ position: "relative", backgroundColor: "var(--gpr-primary, #005081)" }}
-                    >
-                      <Toolbar>
-                        <IconButton
-                          edge="start"
-                          color="inherit"
-                          onClick={handleClose}
-                          aria-label="close"
-                        >
-                          <CloseIcon />
-                        </IconButton>
-                        <Typography
-                          sx={{ ml: 2, flex: 1 }}
-                          variant="h6"
-                          component="div"
-                        >
-                          Détails de la suggestion
-                        </Typography>
-                      </Toolbar>
-                    </AppBar>
-
-                    <div className="row">
-                      {/* first part */}
-                      <div className="col l6 s12 pb-5" id="ficheReclamation">
-                        <div className="card-panel pb-5">
-                          <div className="row" id="ententeFiche">
-                            <div className="col l6 s12" style={{ display: "flex", alignItems: "center" }}>
-                              <h5 className="card-title">
-                                Fiche de la suggestion
-                              </h5>
-                            </div>
-                            <div className="col l6 s12" style={{}}>
-                              {statusElt}
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col s12 m12">
-                              <div className="row" id="informationReclamant">
-                                <div className="col s12 pb-2">
-                                  <h6 className="card-title">
-                                    Informations du suggéreur
-                                  </h6>
-                                </div>
-                                <div className="row">
-                                  <div
-                                    className="col l12 s12 df pb-2"
-                                    id="code"
-                                  >
-                                    {warningConvert}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="firstname"
-                                  >
-                                    <PersonIcon sx={{ mr: 2 }} />{" "}
-                                    {props.lastname !== "" ? props.lastname : <i>Anonyme</i>}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="address"
-                                  >
-                                    <LocationOnIcon sx={{ mr: 2 }} />{" "}
-                                    {props.address !== "" ? props.address : <i>Non défini</i>}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="phone"
-                                  >
-                                    <CallIcon sx={{ mr: 2 }} /> {props.phone !== "" ? props.phone : <i>Non défini</i>}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="gender"
-                                  >
-                                    <WcIcon sx={{ mr: 2 }} /> {props.gender !== "" ? props.gender : <i>Non défini</i>}
-                                  </div>
-                                  {
-                                    (emailDisplay =
-                                      props.email !== "" ? (
-                                        <>
-                                          <div className="col l6 s12 df pb-2" id="email">
-                                            <EmailIcon sx={{ mr: 2 }} /> {props.email}
-                                          </div>
-                                        </>
-                                      ) : (
-                                        ""
-                                      ))
-                                  }
-
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="language"
-                                  >
-                                    <LanguageIcon sx={{ mr: 2 }} />{" "}
-                                    {props.language}
-                                  </div>
-                                  {
-                                    (dimf =
-                                      props.dossierimf !== "" ? (
-                                        <>
-                                          <div
-                                            className="col l6 s12 df pb-2"
-                                            id="dossierimf"
-                                          >
-                                            {" "}
-                                            <FolderSharedIcon
-                                              sx={{ mr: 2 }}
-                                            />{" "}
-                                            {props.dossierimf}
-                                          </div>
-                                        </>
-                                      ) : (
-                                        ""
-                                      ))
-                                  }
-
-                                </div>
-                              </div>
-                            </div>
-                            <br />
-                            <div className="col s12 m12">
-                              <div className="row">
-                                <div className="col s12 pb-2">
-                                  <h6 className="card-title">
-                                    Détails de la suggestion
-                                  </h6>
-                                </div>
-
-                                <div className="row">
-                                  <div className="col l6 s12 df pb-2" id="code">
-                                    <PinIcon sx={{ mr: 2 }} /> {props.codeClient}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="recorded_at"
-                                  >
-                                    <CalendarMonthIcon sx={{ mr: 2 }} />
-                                    {formatDate4(props.recorded_at)}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="collect"
-                                  >
-                                    <RecyclingIcon sx={{ mr: 2 }} />{" "}
-                                    {props.collect}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="product"
-                                  >
-                                    <CategoryIcon sx={{ mr: 2 }} />{" "}
-                                    {props.product !== "" ? props.product : <i>Non défini</i>}
-                                  </div>
-
-                                  <div className="col l6 s12 df pb-2" id="unit">
-                                    <AddBusinessIcon sx={{ mr: 2 }} />{" "}
-                                    {props.unit !== "" ? props.unit : <i>Non défini</i>}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="content"
-                                  >
-                                    <SupportAgentIcon sx={{ mr: 2 }} />{" "}
-                                    {props.created_by}
-                                  </div>
-
-                                  <div
-                                    className="col l6 s12 df pb-2"
-                                    id="content"
-                                  >
-                                    <CalendarTodayIcon sx={{ mr: 2 }} />{" "}
-                                    {creationDate}
-                                  </div>
-
-                                  <div
-                                    className="col l12 s12 pb-2"
-                                    id="content"
-                                  >
-                                    <Box
-                                      sx={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                      }}
-                                    >
-                                      <div className="df pb-2">
-                                        <RecordVoiceOverIcon sx={{ mr: 2 }} />{" "}
-                                        {"Contenu"}
-                                      </div>
-                                    </Box>
-                                    <List component="div" role="group">
-                                      <ListItemButton divider >
-                                        <ListItemText
-                                          primary={props.content}
-                                          secondary={props.created_by + ' le ' + creationDate}
-                                        />
-                                      </ListItemButton>
-
-
-                                      {props.extras?.map((extra) => {
-                                        return extra.contenu ?
-                                          <ListItemButton key={extra.id} divider >
-                                            <ListItemText primary={extra.contenu} secondary={extra.user?.firstAndLastName + ' le ' + formatDate(extra.createdAt)} />
-
-                                            <Tooltip title={'Ce contenu a été ajouté ultérieurement par ' + extra.user?.firstAndLastName + ' le ' + formatDate(extra.createdAt) + '. la plainte etait en etat: ' + getStatusLabel(extra.status)}>
-                                              <Info />
-                                            </Tooltip>
-                                          </ListItemButton>
-                                          : <></>
-                                      })}
-                                    </List>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* file part */}
-                        <div className="">
-                          <div className="card-panel pb-5">
-                            <div className="row" id="">
-                              <div className="col s12 pb-2">
-                                <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                                  <Typography
-                                    gutterBottom
-                                    variant="body1"
-                                    component="div"
-                                    sx={{
-                                      fontWeight: 'bold',
-                                      mb: 1,
-                                      mr: 1
-                                    }}
-                                  >  Contenu & Médias
-
-                                  </Typography>
-                                </Box>
-                              </div>
-                              <div className="col s12">
-                                {attachmentList}
-                              </div>
-                            </div></div>
-                        </div>
-
-                        {/* Audio part */}
-                        <div className="">
-                          <div className="card-panel pb-5">
-                            <div className="row" id="">
-                              <div className="col s12 pb-3">
-                                <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                                  <Typography
-                                    gutterBottom
-                                    variant="body1"
-                                    component="div"
-                                    sx={{
-                                      fontWeight: 'bold',
-                                      mb: 1,
-                                      mr: 1
-                                    }}
-                                  >  Audios
-
-                                  </Typography>
-                                </Box>
-                              </div>
-                              <div className="col s12">
-                                {audioList}
-                              </div>
-                            </div></div>
-                        </div>
-                      </div>
-
-                      {/* second part */}
-                      <div className="col l6 s12 pb-5" id="ficheReclamation">
-                        <div className="card-panel pb-5">
-                          <div className="row" id="">
-                            <div className="col s12">
-                              <h5 className="card-title">
-                                Détails du traitement
-                              </h5>
-                            </div>
-                          </div>
-
-                          <div className="row">
-                            <div className="col s12 m12">
-                              <div className="row">{details}</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </Dialog>
-                </div>
-              </div>
             </section>
           </div>
           <div className="content-overlay"></div>

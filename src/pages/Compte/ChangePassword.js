@@ -21,6 +21,7 @@ const PasswordField = ({ label, onChange, error, show, onToggle }) => (
     <div style={{ position: "relative" }}>
       <input
         type={show ? "text" : "password"}
+        className="telephone:text-base"
         defaultValue=""
         onChange={(e) => onChange(e.target.value)}
         style={{
@@ -103,8 +104,8 @@ const ChangePassword = (props) => {
   };
 
   return (
-    <div style={{ background: "#fff", borderRadius: 16, boxShadow: "0 1px 4px rgba(0,0,0,.08)", padding: "24px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+    <div className="telephone:p-4" style={{ background: "#fff", borderRadius: 16, boxShadow: "0 1px 4px rgba(0,0,0,.08)", padding: "24px" }}>
+      <div className="telephone:mb-3.5" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
         <div style={{ width: 36, height: 36, borderRadius: 10, background: "#FFF7ED", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <LockOutlinedIcon style={{ fontSize: 18, color: "#D97706" }} />
         </div>
@@ -116,7 +117,7 @@ const ChangePassword = (props) => {
 
       {mode === 1 ? (
         <>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="telephone:gap-3" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <PasswordField
               label="Mot de passe actuel"
               onChange={props.currentPasswordChanged}
@@ -124,7 +125,7 @@ const ChangePassword = (props) => {
               show={showCurrent}
               onToggle={() => setShowCurrent(v => !v)}
             />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+            <div className="telephone:grid-cols-1 telephone:gap-3" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <PasswordField
                 label="Nouveau mot de passe"
                 onChange={props.newPasswordChanged}
@@ -159,6 +160,7 @@ const ChangePassword = (props) => {
                 fontWeight: 700, fontSize: 13.5, padding: "8px 22px",
                 boxShadow: "none",
                 "&:hover": { background: `linear-gradient(135deg, ${darkenColor(primary, 0.28)} 0%, ${primaryDark} 100%)`, boxShadow: "none" },
+                "@media (max-width: 600px)": { flex: 1, height: 42 },
               }}
             >
               Changer

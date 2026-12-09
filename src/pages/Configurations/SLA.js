@@ -48,10 +48,10 @@ const SLA = () => {
   const active = tabs.find((t) => t.key === tab) ? tab : tabs[0]?.key;
 
   return (
-    <div style={{ padding: "28px clamp(16px, 4vw, 48px)", maxWidth: 1300, margin: "0 auto" }}>
+    <div className={estConfiguration ? "tablette:p-3 telephone:p-2" : ""} style={{ padding: "28px clamp(16px, 4vw, 48px)", maxWidth: 1300, margin: "0 auto" }}>
       <div style={{ marginBottom: 20, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
         <div>
-        <Typography sx={{ fontSize: 22, fontWeight: 700, color: "#0F172A" }}>
+        <Typography sx={{ fontSize: 22, fontWeight: 700, color: "#0F172A", ...(estConfiguration && { "@media (max-width: 600px)": { fontSize: 19 } }) }}>
           {estConfiguration ? "Configuration des délais (SLA)" : "Suivi des délais (SLA)"}
         </Typography>
         <Typography sx={{ fontSize: 13, color: "#94a3b8", mt: 0.3 }}>
@@ -97,7 +97,7 @@ const SLA = () => {
             sx={{
               mb: 2.5, borderBottom: "1px solid #E2E8F0",
               "& .MuiTabs-indicator": { backgroundColor: "var(--gpr-primary-dark)", height: 3 },
-              "& .MuiTab-root": { textTransform: "none", fontWeight: 600, fontSize: "0.88rem", color: "#64748B", background: "transparent", borderRadius: "10px 10px 0 0" },
+              "& .MuiTab-root": { textTransform: "none", fontWeight: 600, fontSize: "0.88rem", color: "#64748B", background: "transparent", borderRadius: "10px 10px 0 0", ...(estConfiguration && { "@media (max-width: 600px)": { minHeight: 44, px: 1.5, fontSize: "0.84rem" } }) },
               "& .Mui-selected": { color: "#fff !important", fontWeight: 700, background: "var(--gpr-primary) !important" },
             }}
           >

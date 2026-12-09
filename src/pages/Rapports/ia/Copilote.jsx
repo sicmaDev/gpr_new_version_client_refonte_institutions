@@ -61,7 +61,7 @@ const Action = ({ titre, onClick, actif, couleurActive, children }) => (
 
 const BoutonHaut = ({ titre, onClick, nombre, couleurBadge = P, children }) => (
   <Tooltip title={titre} arrow>
-    <button type="button" onClick={onClick} aria-label={titre}
+    <button type="button" onClick={onClick} aria-label={titre} className="telephone:w-8 telephone:h-8"
       style={{ width: 36, height: 36, border: "1px solid #e5e7eb", background: "#fff", borderRadius: 10, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#334155" }}>
       <Badge badgeContent={nombre || 0} invisible={!nombre} sx={{ "& .MuiBadge-badge": { background: couleurBadge, color: "#fff", fontSize: 10, minWidth: 16, height: 16 } }}>
         {children}
@@ -91,8 +91,8 @@ const Reponse = ({ m, epingle, onEpingler, onType, onAvis, onRelancer, onEnseign
 
       {!m.enCours && aDonnees && (
         <div style={{ marginTop: 14, border: "1px solid #e5e7eb", borderRadius: 14, background: "#fff", overflow: "hidden", boxShadow: "0 1px 2px rgba(15,23,42,.04)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderBottom: "1px solid #f1f5f9", flexWrap: "wrap" }}>
-            <div style={{ flex: 1, minWidth: 200, fontSize: 14, fontWeight: 700, color: "#0F172A" }}>{m.question}</div>
+          <div className="telephone:gap-2 telephone:px-2.5 telephone:py-2" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderBottom: "1px solid #f1f5f9", flexWrap: "wrap" }}>
+            <div className="telephone:basis-full telephone:min-w-0" style={{ flex: 1, minWidth: 200, fontSize: 14, fontWeight: 700, color: "#0F172A" }}>{m.question}</div>
             {serie.length >= 1 && <ChoixType type={type} onChange={(t) => onType(m, t)} avecTableau />}
             <Tooltip title={epingle ? "Déjà épinglé au tableau de bord" : "Épingler à mon tableau de bord"} arrow>
               <button type="button" onClick={() => !epingle && onEpingler(m, { serie, tableau, type })}
@@ -107,7 +107,7 @@ const Reponse = ({ m, epingle, onEpingler, onType, onAvis, onRelancer, onEnseign
               </button>
             </Tooltip>
           </div>
-          <div style={{ padding: 14 }}>
+          <div className="telephone:p-2.5" style={{ padding: 14 }}>
             {type === "table" || serie.length === 0
               ? <TableauDonnees tableau={tableau} serie={serie} titre={m.question} />
               : (
@@ -142,7 +142,7 @@ const Reponse = ({ m, epingle, onEpingler, onType, onAvis, onRelancer, onEnseign
           <Action titre="Enseigner une règle métier" onClick={() => onEnseigner(m.question)}><LightbulbOutlinedIcon style={{ fontSize: 18, color: "#d97706" }} /></Action>
           {aDonnees && <Action titre="Plein écran" onClick={() => onPleinEcran(graphique)}><OpenInFullIcon style={{ fontSize: 16 }} /></Action>}
           <span style={{ flex: 1 }} />
-          {m.idRequete && <code style={{ fontSize: 11.5, color: "#94a3b8" }}>Query ID: {m.idRequete}</code>}
+          {m.idRequete && <code className="telephone:basis-full telephone:text-right" style={{ fontSize: 11.5, color: "#94a3b8" }}>Query ID: {m.idRequete}</code>}
         </div>
       )}
     </div>
@@ -160,14 +160,16 @@ const Copilote = ({
   useEffect(() => { bas.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages.length, dernierTexte]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 200px)", minHeight: 520, marginBottom: 24, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 16, overflow: "hidden", boxShadow: "0 1px 3px rgba(15,23,42,.06)" }}>
+    <div className="telephone:h-[calc(100dvh-80px)] telephone:min-h-[420px] telephone:mb-0 telephone:rounded-xl"
+      style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 200px)", minHeight: 520, marginBottom: 24, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 16, overflow: "hidden", boxShadow: "0 1px 3px rgba(15,23,42,.06)" }}>
       {/* Barre du haut du copilote */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 20px", borderBottom: "1px solid #e5e7eb", background: "#fff" }}>
+      <div className="telephone:gap-1.5 telephone:px-2.5 telephone:py-2" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 20px", borderBottom: "1px solid #e5e7eb", background: "#fff" }}>
         <div style={{ width: 32, height: 32, borderRadius: 9, background: DEGRADE, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#fff" }}><AutoAwesomeIcon style={{ fontSize: 18 }} /></div>
-        <div style={{ flex: 1 }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: "#0F172A" }}>Copilote Décisionnel</span>
-          <span style={{ color: "#cbd5e1", margin: "0 8px" }}>·</span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#64748b" }}>Analyse IA</span>
+        {/* téléphone : le titre seul, sur une ligne, pour laisser la place aux 4 boutons */}
+        <div className="telephone:min-w-0 telephone:overflow-hidden telephone:text-ellipsis telephone:whitespace-nowrap" style={{ flex: 1 }}>
+          <span className="telephone:text-sm" style={{ fontSize: 15, fontWeight: 700, color: "#0F172A" }}>Copilote Décisionnel</span>
+          <span className="telephone:hidden" style={{ color: "#cbd5e1", margin: "0 8px" }}>·</span>
+          <span className="telephone:hidden" style={{ fontSize: 13, fontWeight: 600, color: "#64748b" }}>Analyse IA</span>
         </div>
         <BoutonHaut titre={`Voir mon tableau de bord (${nbEpingles})`} onClick={onRetour} nombre={nbEpingles}><DashboardOutlinedIcon style={{ fontSize: 19 }} /></BoutonHaut>
         <BoutonHaut titre={`Règles métier (${nbRegles})`} onClick={onRegles} nombre={nbRegles} couleurBadge="#f59e0b"><LightbulbOutlinedIcon style={{ fontSize: 19, color: "#d97706" }} /></BoutonHaut>
@@ -177,11 +179,11 @@ const Copilote = ({
 
       {/* Fil de la conversation (seule partie qui défile) */}
       <div style={{ flex: 1, overflowY: "auto", background: "#fff" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 22 }}>
+        <div className="telephone:gap-4 telephone:p-3" style={{ maxWidth: 960, margin: "0 auto", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 22 }}>
           {messages.length === 0 && accueil}
           {messages.map((m) => (m.role === "user" ? (
             <div key={m.id} style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-              <div style={{ maxWidth: "75%", background: DEGRADE, color: "#fff", borderRadius: "16px 4px 16px 16px", padding: "12px 18px", fontSize: 14.5, fontWeight: 600, lineHeight: 1.5 }}>{m.question}</div>
+              <div className="telephone:max-w-[88%] telephone:px-3.5 telephone:py-2.5 telephone:text-sm" style={{ maxWidth: "75%", background: DEGRADE, color: "#fff", borderRadius: "16px 4px 16px 16px", padding: "12px 18px", fontSize: 14.5, fontWeight: 600, lineHeight: 1.5 }}>{m.question}</div>
               <div style={{ display: "flex", gap: 2, marginTop: 2 }}>
                 <Action titre={copie === m.id ? "Copié !" : "Copier"} onClick={() => copier(m.question, m.id)}>
                   {copie === m.id ? <CheckIcon style={{ fontSize: 15, color: "#16a34a" }} /> : <ContentCopyIcon style={{ fontSize: 15 }} />}
@@ -198,36 +200,37 @@ const Copilote = ({
       </div>
 
       {/* Zone de question fixée en bas, avec les raccourcis */}
-      <div style={{ borderTop: "1px solid #e5e7eb", background: "#f8fafc", padding: "12px 20px 18px" }}>
+      <div className="telephone:px-2 telephone:pt-2 telephone:pb-2.5" style={{ borderTop: "1px solid #e5e7eb", background: "#f8fafc", padding: "12px 20px 18px" }}>
         <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
+          <div className="telephone:mb-1.5 telephone:flex-nowrap telephone:overflow-x-auto telephone:[scrollbar-width:none]" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
             {RACCOURCIS.map((rc) => {
               const actif = derniere === rc.question;
               return (
                 <button type="button" key={rc.libelle} onClick={() => onPoser(rc.question)} disabled={enCours}
+                  className="telephone:shrink-0 telephone:whitespace-nowrap telephone:px-3 telephone:text-[12.5px]"
                   style={{ background: actif ? "#e8f4fc" : "#fff", border: `1px solid ${actif ? "#99cde8" : "#e5e7eb"}`, borderRadius: 999, padding: "5px 14px",
                     fontSize: 13, fontWeight: actif ? 600 : 500, color: actif ? P : "#475569", cursor: enCours ? "default" : "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
                   <rc.Icone style={{ fontSize: 15 }} />{rc.libelle}
                 </button>
               );
             })}
-            <span style={{ flex: 1 }} />
+            <span className="telephone:hidden" style={{ flex: 1 }} />
             {/* Périmètre réellement appliqué par le serveur aux questions (badge RLS de l'ancienne version) */}
             {perimetre && (perimetre.global ? (
               <Tooltip title="Vos questions portent sur les données de toute l'institution" arrow>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 10px", borderRadius: 20, fontSize: 11.5, fontWeight: 600, background: "#f1f5f9", color: "#334155", border: "1px solid #e2e8f0" }}>
+                <span className="telephone:order-first telephone:shrink-0" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 10px", borderRadius: 20, fontSize: 11.5, fontWeight: 600, background: "#f1f5f9", color: "#334155", border: "1px solid #e2e8f0" }}>
                   <PublicIcon style={{ fontSize: 14, color: "#059669" }} /> Périmètre : toute l'institution
                 </span>
               </Tooltip>
             ) : (
               <Tooltip title="Les réponses sont limitées à votre périmètre : les chiffres des autres agences ne sont jamais donnés" arrow>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 10px", borderRadius: 20, fontSize: 11.5, fontWeight: 600, background: "#e8f4fc", color: P, border: "1px solid #99cde8", maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <span className="telephone:order-first telephone:shrink-0 telephone:max-w-[60vw]" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 10px", borderRadius: 20, fontSize: 11.5, fontWeight: 600, background: "#e8f4fc", color: P, border: "1px solid #99cde8", maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   <VerifiedUserOutlinedIcon style={{ fontSize: 14 }} /> Périmètre : {perimetre.agences?.length ? perimetre.agences.join(", ") : "aucune agence"}
                 </span>
               </Tooltip>
             ))}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid #cbd5e1", borderRadius: 14, padding: "6px 8px 6px 16px", background: "#fff" }}>
+          <div className="telephone:py-1 telephone:pl-3 telephone:pr-1.5" style={{ display: "flex", alignItems: "center", gap: 8, border: "1px solid #cbd5e1", borderRadius: 14, padding: "6px 8px 6px 16px", background: "#fff" }}>
             <textarea ref={champ} value={question} onChange={(e) => setQuestion(e.target.value)} rows={1} maxLength={2000}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onPoser(); } }}
               placeholder="Posez une question décisionnelle sur vos réclamations (ex: évolution, motifs, délais, agences)..."

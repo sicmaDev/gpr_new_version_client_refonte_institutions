@@ -32,6 +32,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { KTApp } from "../../Utils/blockui";
 import ConfigKPIBar from "../../components/shared/ConfigKPIBar";
 import ConfigTable from "../../components/shared/ConfigTable";
+import TableauExportExcel from "../../components/shared/TableauExportExcel";
 import ConfigCardView from "../../components/shared/ConfigCardView";
 import AddDuplicateFormModal from "../../components/shared/AddDuplicateFormModal";
 
@@ -142,7 +143,7 @@ const Objets = (props) => {
         {
             key: "processingTime", label: `Délai de résolution (jours ouvrés, max ${MAX_SUBJECT_DURATION})`, required: true, fullWidth: false,
             render: (value, onChange) => (
-                <input type="number" min={1} max={MAX_SUBJECT_DURATION} value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Ex : 5"
+                <input type="number" className="telephone:text-base" min={1} max={MAX_SUBJECT_DURATION} value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Ex : 5"
                     style={{ width: "100%", boxSizing: "border-box", border: "1.5px solid #e2e8f0", borderRadius: 9, padding: "10.5px 14px", fontSize: 14, outline: "none", background: "#fff", color: "#1e293b", height: 40 }}
                     onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
             ),
@@ -150,7 +151,7 @@ const Objets = (props) => {
         ...(slaOn ? [{
             key: "takeoverHours", label: "Prise en charge (heures) — vide : valeur des paramètres", required: false, fullWidth: false,
             render: (value, onChange) => (
-                <input type="number" min={1} value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Vide = paramètres"
+                <input type="number" className="telephone:text-base" min={1} value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Vide = paramètres"
                     style={{ width: "100%", boxSizing: "border-box", border: "1.5px solid #e2e8f0", borderRadius: 9, padding: "10.5px 14px", fontSize: 14, outline: "none", background: "#fff", color: "#1e293b", height: 40 }}
                     onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
             ),
@@ -217,28 +218,28 @@ const Objets = (props) => {
 
     return (
         <>
-            <div className="card-panel">
+            <div className="card-panel tablette:m-0 tablette:p-4 telephone:p-3">
                 <AddDuplicateFormModal open={addModalOpen} onClose={() => setAddModalOpen(false)} title="Ajouter des objets de réclamation" fields={addFields} onSubmit={handleModalSubmit} champUnique="libelle" existants={(props.items || []).map((x) => x.libelle)} loading={addLoading} maxWidth="md" addLabel="Ajouter un autre objet" />
 
-                <Dialog open={editModalOpen} onClose={() => { if (!editLoading) { setEditModalOpen(false); clearComponentState(); } }} fullWidth maxWidth="md" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-                    <div style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <Dialog open={editModalOpen} onClose={() => { if (!editLoading) { setEditModalOpen(false); clearComponentState(); } }} fullWidth maxWidth="md" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
+                    <div className="telephone:px-4 telephone:py-3.5" style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}><EditIcon style={{ color: "#fff", fontSize: 20 }} /></div>
                             <div><div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>Modifier l'objet</div><div style={{ color: "rgba(255,255,255,0.7)", fontSize: 11.5, marginTop: 2 }}>{editForm.libelle}</div></div>
                         </div>
                         <IconButton onClick={() => { if (!editLoading) { setEditModalOpen(false); clearComponentState(); } }} disabled={editLoading} size="small" style={{ background: "rgba(255,255,255,0.15)", color: "#fff", borderRadius: 8 }}><CloseIcon style={{ fontSize: 16 }} /></IconButton>
                     </div>
-                    <DialogContent sx={{ p: 3 }}>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 }}>
+                    <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
+                        <div className="telephone:grid-cols-1 telephone:gap-3.5" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 }}>
                             <div>
                                 <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 5, textTransform: "uppercase", letterSpacing: "0.4px" }}>Intitulé <span style={{ color: "#ef4444" }}>*</span></label>
-                                <input value={editForm.libelle} onChange={(e) => { setEditForm(p => ({ ...p, libelle: e.target.value })); setEditErrors(p => ({ ...p, libelle: "" })); }} placeholder="Ex: Rançonnement"
+                                <input className="telephone:text-base" value={editForm.libelle} onChange={(e) => { setEditForm(p => ({ ...p, libelle: e.target.value })); setEditErrors(p => ({ ...p, libelle: "" })); }} placeholder="Ex: Rançonnement"
                                     style={{ ...selectStyle(editErrors.libelle) }} onFocus={(e) => { if (!editErrors.libelle) e.target.style.borderColor = "var(--gpr-primary)"; }} onBlur={(e) => { if (!editErrors.libelle) e.target.style.borderColor = "#e2e8f0"; }} />
                                 {editErrors.libelle && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{editErrors.libelle}</div>}
                             </div>
                             <div style={{ gridColumn: "1 / -1" }}>
                                 <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 5, textTransform: "uppercase", letterSpacing: "0.4px" }}>Description</label>
-                                <textarea value={editForm.description} onChange={(e) => setEditForm(p => ({ ...p, description: e.target.value }))} placeholder="Description" rows={3}
+                                <textarea className="telephone:text-base" value={editForm.description} onChange={(e) => setEditForm(p => ({ ...p, description: e.target.value }))} placeholder="Description" rows={3}
                                     style={{ width: "100%", boxSizing: "border-box", resize: "vertical", border: "1.5px solid #e2e8f0", borderRadius: 9, padding: "9px 12px", fontSize: 13, outline: "none", background: "#fff", color: "#1e293b", whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "inherit" }} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                             </div>
                             <div>
@@ -263,14 +264,14 @@ const Objets = (props) => {
                             </div>
                             <div>
                                 <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 5, textTransform: "uppercase", letterSpacing: "0.4px" }}>Délai (jours) <span style={{ color: "#ef4444" }}>*</span></label>
-                                <input type="number" min={1} max={MAX_SUBJECT_DURATION} value={editForm.processingTime} onChange={(e) => { setEditForm(p => ({ ...p, processingTime: e.target.value })); setEditErrors(p => ({ ...p, processingTime: "" })); }} placeholder={`Max ${MAX_SUBJECT_DURATION}`}
+                                <input type="number" className="telephone:text-base" min={1} max={MAX_SUBJECT_DURATION} value={editForm.processingTime} onChange={(e) => { setEditForm(p => ({ ...p, processingTime: e.target.value })); setEditErrors(p => ({ ...p, processingTime: "" })); }} placeholder={`Max ${MAX_SUBJECT_DURATION}`}
                                     style={{ ...selectStyle(editErrors.processingTime) }} onFocus={(e) => { if (!editErrors.processingTime) e.target.style.borderColor = "var(--gpr-primary)"; }} onBlur={(e) => { if (!editErrors.processingTime) e.target.style.borderColor = "#e2e8f0"; }} />
                                 {editErrors.processingTime && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{editErrors.processingTime}</div>}
                             </div>
                             {slaOn && (
                                 <div>
                                     <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 5, textTransform: "uppercase", letterSpacing: "0.4px" }}>Prise en charge (heures)</label>
-                                    <input type="number" min={1} value={editForm.takeoverHours} onChange={(e) => { setEditForm(p => ({ ...p, takeoverHours: e.target.value })); setEditErrors(p => ({ ...p, takeoverHours: "" })); }} placeholder="Vide = paramètres"
+                                    <input type="number" className="telephone:text-base" min={1} value={editForm.takeoverHours} onChange={(e) => { setEditForm(p => ({ ...p, takeoverHours: e.target.value })); setEditErrors(p => ({ ...p, takeoverHours: "" })); }} placeholder="Vide = paramètres"
                                         style={{ ...selectStyle(editErrors.takeoverHours) }} />
                                     {editErrors.takeoverHours && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{editErrors.takeoverHours}</div>}
                                     <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 3 }}>Vide : valeur des paramètres du suivi des délais</div>
@@ -278,7 +279,7 @@ const Objets = (props) => {
                             )}
                         </div>
                     </DialogContent>
-                    <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                    <DialogActions className="telephone:px-4 telephone:[&>span]:flex-1 telephone:[&_button]:w-full telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                         <BlockButton disabled={editLoading}><Button onClick={() => { setEditModalOpen(false); clearComponentState(); }} disabled={editLoading} variant="outlined" sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b", fontWeight: 600, px: 3 }}>Annuler</Button></BlockButton>
                         <BlockButton disabled={editLoading}><LoadingButton onClick={handleEditFormSubmit} loading={editLoading} loadingPosition="start" startIcon={<SaveIcon style={{ fontSize: 15 }} />} variant="contained" sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, px: 3, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, "&.Mui-disabled": { opacity: 0.6 } }}>Modifier</LoadingButton></BlockButton>
                     </DialogActions>
@@ -300,31 +301,39 @@ const Objets = (props) => {
                 </Dialog>
 
                 <ConfigKPIBar items={props.items} kpis={KPI_CONFIG} />
-                <Box sx={{ display: "flex", gap: 1, mb: 2.5, alignItems: "center", flexWrap: "wrap" }}>
-                    <Box sx={{ display: "flex", gap: 1, flex: 1 }}>{CHIPS_CONFIG.map(chip => (<Chip key={chip.value} label={chip.label} onClick={() => setActiveChip(chip.value)} color={activeChip === chip.value ? "primary" : "default"} variant={activeChip === chip.value ? "filled" : "outlined"} size="small" sx={{ borderRadius: "8px", fontWeight: activeChip === chip.value ? 700 : 400, fontSize: "0.78rem" }} />))}</Box>
+                <Box sx={{ display: "flex", gap: 1, mb: 2.5, alignItems: "center", flexWrap: "wrap", "@media (max-width: 600px)": { flexWrap: "nowrap", mb: 1.75 } }}>
+                    <Box sx={{ display: "flex", gap: 1, flex: 1, "@media (max-width: 600px)": { gap: 0.75, flexWrap: "wrap", minWidth: 0 } }}>{CHIPS_CONFIG.map(chip => (<Chip key={chip.value} label={chip.label} onClick={() => setActiveChip(chip.value)} color={activeChip === chip.value ? "primary" : "default"} variant={activeChip === chip.value ? "filled" : "outlined"} size="small" sx={{ borderRadius: "8px", fontWeight: activeChip === chip.value ? 700 : 400, fontSize: "0.78rem" }} />))}</Box>
                     <Box sx={{ display: "flex", gap: 0.5 }}>
                         <ViewModeToggle value={viewMode} onChange={setViewMode} />
                     </Box>
                 </Box>
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "nowrap", gap: 1 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", flexShrink: 0 }}>Liste des objets de réclamation</Typography>
-                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0 }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "nowrap", gap: 1, "@media (max-width: 600px)": { flexWrap: "wrap" } }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", flexShrink: 0, "@media (max-width: 600px)": { flexBasis: "100%" } }}>Liste des objets de réclamation</Typography>
+                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0, "@media (max-width: 600px)": { flex: 1 } }}>
                         <Tooltip title="Exporter en PDF"><IconButton onClick={() => { const pi = props.items.map(i => ({ ...i, categorie: i?.categorie?.libelle ?? "-" })); handlePrint(pdfConfig, pdfColumns, pi, 0); }} sx={{ border: "1px solid #e2e8f0", borderRadius: 2, color: "#ef4444", "&:hover": { background: "#fee2e2" } }} size="small"><PictureAsPdf fontSize="small" /></IconButton></Tooltip>
                         <Tooltip title="Exporter en Excel"><IconButton onClick={() => table2XLSX("Liste_des_objets" + today().replaceAll("/", ""), "app-objets")} sx={{ border: "1px solid #e2e8f0", borderRadius: 2, color: "#16a34a", "&:hover": { background: "#dcfce7" } }} size="small"><GridOn fontSize="small" /></IconButton></Tooltip>
-                        <LoadingButton onClick={() => setAddModalOpen(true)} variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap" }}>Ajouter</LoadingButton>
+                        <LoadingButton onClick={() => setAddModalOpen(true)} variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap", "@media (max-width: 600px)": { flex: 1, height: 38 } }}>Ajouter</LoadingButton>
                     </Box>
                 </Box>
+                {/* Export Excel : toute la liste, quelle que soit la vue (voir TableauExportExcel) */}
+                <TableauExportExcel className="app-objets" lignes={filteredItems} colonnes={[
+                    { label: "Intitulé", texte: (x) => x.libelle },
+                    { label: "Description", texte: (x) => x.description },
+                    { label: "Catégorie", texte: (x) => x?.categorie?.libelle },
+                    { label: "Niveau de gravité", texte: (x) => x.risqueLevel },
+                    { label: "Délai (j)", texte: (x) => x.processingTime },
+                ]} />
                 {viewMode === "list" ? (
-                    <ConfigTable items={filteredItems} exportClassName="app-objets" columns={[
+                    <ConfigTable items={filteredItems} tenirDansLargeur columns={[
                         { id: "libelle",        label: "Intitulé",           sortable: true,  minWidth: 160 },
-                        { id: "description",    label: "Description",         sortable: true,  minWidth: 180 },
-                        { id: "categorie",      label: "Catégorie",           sortable: false, minWidth: 130, render: (sp) => sp?.categorie?.libelle ?? "-" },
-                        { id: "risqueLevel",    label: "Niveau de gravité",   sortable: true,  minWidth: 130, render: (sp) => {
+                        { id: "description",    label: "Description",         sortable: true,  minWidth: 180, replierTelephone: true },
+                        { id: "categorie",      label: "Catégorie",           sortable: false, minWidth: 130, replierTelephone: true, render: (sp) => sp?.categorie?.libelle ?? "-" },
+                        { id: "risqueLevel",    label: "Niveau de gravité",   sortable: true,  minWidth: 130, largeurTelephone: 84, render: (sp) => {
                             const colors = { GRAVE: "#EF4444", MOYEN: "#F59E0B", MINEUR: "#10B981" };
                             return <span style={{ color: colors[sp.risqueLevel] ?? "#64748B", fontWeight: 600 }}>{sp.risqueLevel}</span>;
                         }},
-                        { id: "processingTime", label: "Délai (j)",           sortable: true,  minWidth: 90 },
-                        { id: "actions",        label: "Actions",             sortable: false, minWidth: 110, render: (sp) => (
+                        { id: "processingTime", label: "Délai (j)",           sortable: true,  minWidth: 90, largeurTelephone: 56 },
+                        { id: "actions",        label: "Actions",             sortable: false, minWidth: 110, largeurTelephone: 88, render: (sp) => (
                             <div style={{ display: "flex", gap: "5px" }}>
                                 <Tooltip title="Modifier"><IconButton onClick={() => handleEditClick(sp)} color="primary"><EditIcon /></IconButton></Tooltip>
                                 <Tooltip title="Supprimer"><IconButton onClick={() => setDeleteConfirm({ open: true, item: sp, loading: false })} color="error"><DeleteIcon /></IconButton></Tooltip>

@@ -10,6 +10,7 @@ import { STATUS_CONFIG } from "../../pages/Reclamations/components/ClaimStatusBa
  *   activeFilter   - valeur active ("ALL" ou un statut)
  *   onFilterChange - callback(value)
  *   filterButtons  - [{ value, label }]  (value="ALL" pour "Tous")
+ * Sous 900 px : une seule liste déroulante (couleurs du statut choisi), comme sur les autres listes.
  */
 const DossierFilterChips = ({ items = [], activeFilter, onFilterChange, filterButtons = [], statusConfig = STATUS_CONFIG }) => {
   const counts = useMemo(() => {
@@ -47,6 +48,7 @@ const DossierFilterChips = ({ items = [], activeFilter, onFilterChange, filterBu
               transition: "all 0.18s ease",
               display: "flex", alignItems: "center", gap: 0.8,
               "&:hover": { backgroundColor: activeBg, color: activeColor, borderColor: activeBorder },
+              "@media (max-width: 900px)": { display: "none" },
             }}
           >
             <Typography component="span" sx={{ fontSize: "inherit", fontWeight: "inherit", lineHeight: 1.4 }}>
@@ -58,6 +60,30 @@ const DossierFilterChips = ({ items = [], activeFilter, onFilterChange, filterBu
           </ButtonBase>
         );
       })}
+      {/* « browser-default » : sinon Materialize masque les listes déroulantes natives ; « && » : règle plus forte que Materialize */}
+      <Box
+        component="select"
+        className="browser-default"
+        aria-label="Filtrer la liste"
+        value={activeFilter}
+        onChange={(e) => onFilterChange(e.target.value)}
+        sx={{
+          "&&": { display: "none" },
+          "@media (max-width: 900px)": {
+            "&&": {
+              display: "block", width: "100%", height: 36, padding: "0 14px",
+              border: `1.5px solid ${statusConfig[activeFilter]?.border || "var(--gpr-primary, #005081)"}`, borderRadius: "20px",
+              backgroundColor: statusConfig[activeFilter]?.bg || "var(--gpr-primary-light, #EFF6FF)",
+              color: statusConfig[activeFilter]?.color || "var(--gpr-primary, #005081)",
+              fontWeight: 700, fontSize: "0.8rem", cursor: "pointer",
+            },
+          },
+        }}
+      >
+        {filterButtons.filter((btn) => btn.value === "ALL" || counts[btn.value]).map((btn) => (
+          <option key={btn.value} value={btn.value}>{`${btn.label} (${counts[btn.value] || 0})`}</option>
+        ))}
+      </Box>
     </Box>
   );
 };

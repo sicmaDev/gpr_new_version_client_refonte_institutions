@@ -101,14 +101,14 @@ const GroupLabel = ({ children, textColor, lineColor }) => (
     gap: 8,
   }}>
     <div style={{ flex: 1, height: 1, background: lineColor, borderRadius: 1 }} />
-    {children}
+    <span className="menu-texte-groupe">{children}</span>
     <div style={{ flex: 1, height: 1, background: lineColor, borderRadius: 1 }} />
   </div>
 );
 
 // Rotating chevron (smooth open/close animation)
 const Chevron = ({ open, color }) => (
-  <ExpandMore style={{
+  <ExpandMore className="menu-chevron" style={{
     color: color,
     fontSize: '16px',
     transform: open ? 'rotate(180deg)' : 'rotate(0deg)',

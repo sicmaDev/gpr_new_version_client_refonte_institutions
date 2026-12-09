@@ -257,27 +257,29 @@ const ReportingIA = () => {
   }
 
   return (
-    <div style={{ padding: vue === "tableau" ? "28px clamp(16px, 4vw, 48px)" : "16px clamp(12px, 2vw, 28px)", maxWidth: vue === "tableau" ? 1300 : 1400, margin: "0 auto" }}>
+    <div className={vue === "tableau" ? "tablette:px-3 tablette:py-4 telephone:px-2 telephone:py-3" : "tablette:p-3 telephone:p-2"}
+      style={{ padding: vue === "tableau" ? "28px clamp(16px, 4vw, 48px)" : "16px clamp(12px, 2vw, 28px)", maxWidth: vue === "tableau" ? 1300 : 1400, margin: "0 auto" }}>
       {/* VUE 1 : TABLEAU DE BORD */}
       {vue === "tableau" && (
         <>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap", paddingBottom: 16, marginBottom: 20, borderBottom: "1px solid #e5e7eb" }}>
-            <div style={{ flex: 1, minWidth: 280 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Typography sx={{ fontSize: 22, fontWeight: 700, color: "#0F172A" }}>Reporting Décisionnel IA</Typography>
+          {/* Téléphone : titre en haut, puis le compteur, « Vider » et « Poser une question » sur une ligne */}
+          <div className="telephone:gap-2.5 telephone:pb-3 telephone:mb-3.5" style={{ display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap", paddingBottom: 16, marginBottom: 20, borderBottom: "1px solid #e5e7eb" }}>
+            <div className="telephone:basis-full telephone:min-w-0" style={{ flex: 1, minWidth: 280 }}>
+              <div className="telephone:flex-wrap telephone:gap-x-2.5 telephone:gap-y-1.5" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Typography sx={{ fontSize: 22, fontWeight: 700, color: "#0F172A", "@media (max-width: 600px)": { fontSize: 19 } }}>Reporting Décisionnel IA</Typography>
                 <span style={{ background: "#e8f4fc", color: P, border: "1px solid #99cde8", borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 700 }}>GPR GenBI v2</span>
               </div>
               <Typography sx={{ fontSize: 13, color: "#94a3b8", mt: 0.3 }}>Tableau de bord dynamique - Épinglez des graphiques depuis le copilote conversationnel.</Typography>
             </div>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, border: "1px solid #e5e7eb", borderRadius: 8, padding: "6px 14px", fontSize: 13.5, fontWeight: 600, color: "#334155", background: "#fff" }}>
+            <span className="telephone:px-2.5 telephone:text-[12.5px]" style={{ display: "inline-flex", alignItems: "center", gap: 6, border: "1px solid #e5e7eb", borderRadius: 8, padding: "6px 14px", fontSize: 13.5, fontWeight: 600, color: "#334155", background: "#fff" }}>
               <PushPinIcon style={{ fontSize: 17, color: P }} /> {epingles.length} indicateur(s) épinglé(s)
             </span>
             {epingles.length > 0 && (
-              <OutlineButton startIcon={<DeleteSweepOutlinedIcon />} onClick={() => setViderOuvert(true)} sx={{ textTransform: "none", borderRadius: 2, color: "#b91c1c", borderColor: "#fecaca", fontWeight: 600, px: 2 }}>
+              <OutlineButton startIcon={<DeleteSweepOutlinedIcon />} onClick={() => setViderOuvert(true)} sx={{ textTransform: "none", borderRadius: 2, color: "#b91c1c", borderColor: "#fecaca", fontWeight: 600, px: 2, "@media (max-width: 600px)": { px: 1.25 } }}>
                 Vider
               </OutlineButton>
             )}
-            <PrimaryButton startIcon={<AutoAwesomeIcon />} onClick={ouvrirCopilote}>Poser une question</PrimaryButton>
+            <PrimaryButton startIcon={<AutoAwesomeIcon />} onClick={ouvrirCopilote} className="telephone:flex-1">Poser une question</PrimaryButton>
           </div>
 
           <TableauDeBord epingles={epingles} onRetirer={retirer} onActualiser={actualiser} onPleinEcran={setPleinEcran}
@@ -285,6 +287,7 @@ const ReportingIA = () => {
 
           {/* Bouton flottant : ouvre le copilote */}
           <button type="button" aria-label="Demander à l'IA" title="Demander à l'IA" onClick={ouvrirCopilote}
+            className="telephone:bottom-4 telephone:right-3.5"
             style={{ position: "fixed", bottom: 90, right: 40, width: 52, height: 52, borderRadius: "50%", border: "none", background: DEGRADE, color: "#fff",
               cursor: "pointer", boxShadow: "0 6px 16px rgba(0,80,129,.35)", zIndex: 40, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
             <AutoAwesomeIcon />

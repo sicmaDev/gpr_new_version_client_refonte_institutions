@@ -42,7 +42,7 @@ const ReasonList = ({ kind, title, help }) => {
 
   return (
     <Panel
-      title={title} subtitle={help}
+      adapteTel title={title} subtitle={help}
       right={<PrimaryButton startIcon={<AddIcon />} onClick={() => setDialog({ label: "" })}>Ajouter</PrimaryButton>}
     >
       {!items ? <Empty><ChargementRond taille={28} /></Empty> : items.length === 0 ? <Empty>Aucun motif</Empty> : (

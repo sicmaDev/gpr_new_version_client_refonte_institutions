@@ -11,9 +11,10 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
     Tooltip, IconButton, Box, Typography, Dialog, DialogContent, DialogActions,
-    Button, Chip, FormControl, Select as MuiSelect, MenuItem, ListSubheader, InputAdornment, OutlinedInput
+    Button, Chip, FormControl, Select as MuiSelect, MenuItem, ListSubheader, InputAdornment, OutlinedInput, Menu, ListItemIcon
 } from "@mui/material";
 import { PictureAsPdf, GridOn, Block, TaskAlt } from "@mui/icons-material";
 import {
@@ -37,6 +38,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { KTApp } from "../../Utils/blockui";
 import ConfigKPIBar from "../../components/shared/ConfigKPIBar";
 import ConfigTable from "../../components/shared/ConfigTable";
+import TableauExportExcel from "../../components/shared/TableauExportExcel";
+import FiltreTelephone from "../../components/shared/FiltreTelephone";
 import ConfigCardView from "../../components/shared/ConfigCardView";
 
 import ViewModeToggle from "../../components/shared/ViewModeToggle";
@@ -107,7 +110,7 @@ const PasswordDialog = ({ user, onClose }) => {
     };
 
     return (
-        <Dialog open={!!user} onClose={() => { if (!resetting) onClose(); }} fullWidth maxWidth="xs" PaperProps={{ style: { borderRadius: 16 } }}>
+        <Dialog open={!!user} onClose={() => { if (!resetting) onClose(); }} fullWidth maxWidth="xs" PaperProps={{ style: { borderRadius: 16 }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)" } } }}>
             <div style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "16px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <div style={{ width: 34, height: 34, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}><VpnKeyIcon style={{ color: "#fff", fontSize: 18 }} /></div>
@@ -151,7 +154,7 @@ const PasswordDialog = ({ user, onClose }) => {
                     </div>
                 )}
             </DialogContent>
-            <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+            <DialogActions className="telephone:flex-wrap telephone:px-4 telephone:[&>*]:ml-0 telephone:[&_button]:flex-1 telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                 <Button onClick={onClose} disabled={resetting} variant="outlined" sx={{ textTransform: "none", borderRadius: 2 }}>Fermer</Button>
                 {confirmReset ? (
                     <Button onClick={handleReset} disabled={resetting} variant="contained" color="primary" sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700 }}>
@@ -179,6 +182,8 @@ const Utilisateurs = (props) => {
     const [disableConfirm, setDisableConfirm]   = useState({ open: false, item: null, action: null, loading: false });
     const [viewMode, setViewMode]               = useState("list");
     const [activeChip, setActiveChip]           = useState("ALL");
+    const [menuActions, setMenuActions]         = useState({ anchor: null, user: null });
+    const fermerMenu = () => setMenuActions({ anchor: null, user: null });
 
     let titles = [], units = [];
     try { titles = loadItemFromLocalStorage('app-postes') || []; } catch (e) { titles = []; }
@@ -428,20 +433,20 @@ const Utilisateurs = (props) => {
 
     const renderUserForm = (form, setter, errors, setErrors) => (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }}>
+            <div className="telephone:grid-cols-1" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }}>
                 <div>
                     <label style={labelStyle}>Nom et Prénom(s) <span style={{ color: "#ef4444" }}>*</span></label>
-                    <input value={form.name} onChange={(e) => { setter(p => ({ ...p, name: e.target.value })); setErrors(p => ({ ...p, name: "" })); }} placeholder="Ex: Jean Dupont" style={inputStyle(errors.name)} onFocus={(e) => { if (!errors.name) e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { if (!errors.name) e.target.style.borderColor = "#e2e8f0"; }} />
+                    <input className="telephone:text-base" value={form.name} onChange={(e) => { setter(p => ({ ...p, name: e.target.value })); setErrors(p => ({ ...p, name: "" })); }} placeholder="Ex: Jean Dupont" style={inputStyle(errors.name)} onFocus={(e) => { if (!errors.name) e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { if (!errors.name) e.target.style.borderColor = "#e2e8f0"; }} />
                     {errors.name && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{errors.name}</div>}
                 </div>
                 <div>
                     <label style={labelStyle}>Adresse électronique <span style={{ color: "#ef4444" }}>*</span></label>
-                    <input type="email" value={form.email} onChange={(e) => { setter(p => ({ ...p, email: e.target.value })); setErrors(p => ({ ...p, email: "" })); }} placeholder="Ex: jean@exemple.com" style={inputStyle(errors.email)} onFocus={(e) => { if (!errors.email) e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { if (!errors.email) e.target.style.borderColor = "#e2e8f0"; }} />
+                    <input type="email" className="telephone:text-base" value={form.email} onChange={(e) => { setter(p => ({ ...p, email: e.target.value })); setErrors(p => ({ ...p, email: "" })); }} placeholder="Ex: jean@exemple.com" style={inputStyle(errors.email)} onFocus={(e) => { if (!errors.email) e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { if (!errors.email) e.target.style.borderColor = "#e2e8f0"; }} />
                     {errors.email && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{errors.email}</div>}
                 </div>
                 <div>
                     <label style={labelStyle}>Téléphone <span style={{ color: "#ef4444" }}>*</span></label>
-                    <input type="tel" value={form.phone} onChange={(e) => { setter(p => ({ ...p, phone: e.target.value })); setErrors(p => ({ ...p, phone: "" })); }} placeholder="Ex: 22890909090" style={inputStyle(errors.phone)} onFocus={(e) => { if (!errors.phone) e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { if (!errors.phone) e.target.style.borderColor = "#e2e8f0"; }} />
+                    <input type="tel" className="telephone:text-base" value={form.phone} onChange={(e) => { setter(p => ({ ...p, phone: e.target.value })); setErrors(p => ({ ...p, phone: "" })); }} placeholder="Ex: 22890909090" style={inputStyle(errors.phone)} onFocus={(e) => { if (!errors.phone) e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { if (!errors.phone) e.target.style.borderColor = "#e2e8f0"; }} />
                     {errors.phone && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{errors.phone}</div>}
                 </div>
                 <div>
@@ -487,7 +492,7 @@ const Utilisateurs = (props) => {
 
     return (
         <>
-            <div className="card-panel">
+            <div className="card-panel tablette:m-0 tablette:p-4 telephone:p-3">
 
                 {/* ADD MODAL */}
                 <AddDuplicateFormModal
@@ -504,22 +509,39 @@ const Utilisateurs = (props) => {
                 <PasswordDialog user={pwdUser} onClose={() => setPwdUser(null)} />
 
                 {/* EDIT MODAL */}
-                <Dialog open={editModalOpen} onClose={() => { if (!editLoading) { setEditModalOpen(false); setEditForm(EMPTY_FORM); setEditErrors({}); clearComponentState(); } }} fullWidth maxWidth="md" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-                    <div style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <Dialog open={editModalOpen} onClose={() => { if (!editLoading) { setEditModalOpen(false); setEditForm(EMPTY_FORM); setEditErrors({}); clearComponentState(); } }} fullWidth maxWidth="md" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
+                    <div className="telephone:px-4 telephone:py-3.5" style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}><EditIcon style={{ color: "#fff", fontSize: 20 }} /></div>
                             <div><div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>Modifier l'utilisateur</div><div style={{ color: "rgba(255,255,255,0.7)", fontSize: 11.5, marginTop: 2 }}>{editForm.name}</div></div>
                         </div>
                         <IconButton onClick={() => { setEditModalOpen(false); setEditForm(EMPTY_FORM); setEditErrors({}); clearComponentState(); }} disabled={editLoading} size="small" style={{ background: "rgba(255,255,255,0.15)", color: "#fff", borderRadius: 8 }}><CloseIcon style={{ fontSize: 16 }} /></IconButton>
                     </div>
-                    <DialogContent sx={{ p: 3 }}>
+                    <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
                         {renderUserForm(editForm, setEditForm, editErrors, setEditErrors)}
                     </DialogContent>
-                    <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                    <DialogActions className="telephone:px-4 telephone:[&>span]:flex-1 telephone:[&_button]:w-full telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                         <BlockButton disabled={editLoading}><Button onClick={() => { setEditModalOpen(false); setEditForm(EMPTY_FORM); setEditErrors({}); clearComponentState(); }} disabled={editLoading} variant="outlined" sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b", fontWeight: 600, px: 3 }}>Annuler</Button></BlockButton>
                         <BlockButton disabled={editLoading}><LoadingButton onClick={handleEditSubmit} loading={editLoading} loadingPosition="start" startIcon={<SaveIcon style={{ fontSize: 15 }} />} variant="contained" sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, px: 3, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, "&.Mui-disabled": { opacity: 0.6 } }}>Modifier</LoadingButton></BlockButton>
                     </DialogActions>
                 </Dialog>
+
+                {/* Téléphone : les actions d'une ligne, ouvertes par le bouton ⋮ (proposition B) */}
+                <Menu anchorEl={menuActions.anchor} open={!!menuActions.anchor} onClose={fermerMenu}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }}
+                    PaperProps={{ sx: { borderRadius: "10px", minWidth: 190 } }}>
+                    {menuActions.user && (menuActions.user.deleted && menuActions.user.rattached ? [
+                        <MenuItem key="approve" onClick={() => { const u = menuActions.user; fermerMenu(); setDisableConfirm({ open: true, item: u, action: "approve", loading: false }); }}><ListItemIcon><CheckCircleIcon fontSize="small" sx={{ color: "#66bb6a" }} /></ListItemIcon>Approuver</MenuItem>,
+                        <MenuItem key="reject" onClick={() => { const u = menuActions.user; fermerMenu(); setDisableConfirm({ open: true, item: u, action: "delete", loading: false }); }}><ListItemIcon><DeleteIcon fontSize="small" color="error" /></ListItemIcon>Rejeter</MenuItem>,
+                    ] : [
+                        <MenuItem key="pwd" onClick={() => { const u = menuActions.user; fermerMenu(); setPwdUser(u); }}><ListItemIcon><VpnKeyIcon fontSize="small" /></ListItemIcon>Mot de passe</MenuItem>,
+                        menuActions.user.deleted
+                            ? <MenuItem key="activate" onClick={() => { const u = menuActions.user; fermerMenu(); setDisableConfirm({ open: true, item: u, action: "activate", loading: false }); }}><ListItemIcon><TaskAlt fontSize="small" sx={{ color: "black" }} /></ListItemIcon>Activer</MenuItem>
+                            : <MenuItem key="disable" onClick={() => { const u = menuActions.user; fermerMenu(); setDisableConfirm({ open: true, item: u, action: "disable", loading: false }); }}><ListItemIcon><Block fontSize="small" /></ListItemIcon>Désactiver</MenuItem>,
+                        <MenuItem key="edit" onClick={() => { const u = menuActions.user; fermerMenu(); handleEditClick(u); }}><ListItemIcon><EditIcon fontSize="small" color="primary" /></ListItemIcon>Modifier</MenuItem>,
+                        <MenuItem key="delete" onClick={() => { const u = menuActions.user; fermerMenu(); setDeleteConfirm({ open: true, item: u, loading: false }); }}><ListItemIcon><DeleteIcon fontSize="small" color="error" /></ListItemIcon>Supprimer</MenuItem>,
+                    ])}
+                </Menu>
 
                 {/* DISABLE / ACTIVATE MODAL */}
                 <Dialog open={disableConfirm.open} onClose={() => { if (!disableConfirm.loading) setDisableConfirm({ open: false, item: null, action: null, loading: false }); }} maxWidth="xs" fullWidth PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
@@ -554,32 +576,42 @@ const Utilisateurs = (props) => {
                 </Dialog>
 
                 <ConfigKPIBar items={props.items} kpis={KPI_CONFIG} />
-                <Box sx={{ display: "flex", gap: 1, mb: 2.5, alignItems: "center", flexWrap: "wrap" }}>
-                    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", flex: 1 }}>
+                <Box sx={{ display: "flex", gap: 1, mb: 2.5, alignItems: "center", flexWrap: "wrap", "@media (max-width: 600px)": { flexWrap: "nowrap", mb: 1.75 } }}>
+                    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", flex: 1, "@media (max-width: 600px)": { display: "none" } }}>
                         {CHIPS_CONFIG.map(chip => (<Chip key={chip.value} label={chip.label} onClick={() => setActiveChip(chip.value)} color={activeChip === chip.value ? "primary" : "default"} variant={activeChip === chip.value ? "filled" : "outlined"} size="small" sx={{ borderRadius: "8px", fontWeight: activeChip === chip.value ? 700 : 400, fontSize: "0.78rem" }} />))}
                     </Box>
+                    <FiltreTelephone titre="Statut" value={activeChip} onChange={setActiveChip}
+                        options={CHIPS_CONFIG.map((chip) => ({ value: chip.value, label: chip.label, nombre: (props.items || []).filter(chip.filter).length }))} />
                     <Box sx={{ display: "flex", gap: 0.5 }}>
                         <ViewModeToggle value={viewMode} onChange={setViewMode} />
                     </Box>
                 </Box>
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "nowrap", gap: 1 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", flexShrink: 0 }}>Liste des utilisateurs</Typography>
-                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0 }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "nowrap", gap: 1, "@media (max-width: 600px)": { flexWrap: "wrap" } }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", flexShrink: 0, "@media (max-width: 600px)": { flexBasis: "100%" } }}>Liste des utilisateurs</Typography>
+                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0, "@media (max-width: 600px)": { flex: 1 } }}>
                         <Tooltip title="Exporter en PDF"><IconButton onClick={() => { const pi = props.items.map(u => { let role = ""; if (u.additionalRole === "DE") role = "Directeur"; else if (u.additionalRole === "PILOTE") role = "Pilote"; const ra = u.ra ? "Responsable d'Agence" : ""; const d = u.createdAt ? new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", day: "2-digit" }).format(new Date(u.createdAt)) : ""; return { "Identité": `${u.code||""} ${u.firstAndLastName||""}`, "Poste": [u.posteDto?.libelle||"-", u.servicePointDto?.libelle||"-", role, ra].filter(Boolean).join(" / "), "Contacts": `${u.email||""} / ${u.tel||""}`, "Ajouté le": d }; }); handlePrint(pdfConfig, pdfColumns, pi, 0); }} sx={{ border: "1px solid #e2e8f0", borderRadius: 2, color: "#ef4444", "&:hover": { background: "#fee2e2" } }} size="small"><PictureAsPdf fontSize="small" /></IconButton></Tooltip>
                         <Tooltip title="Exporter en Excel"><IconButton onClick={() => table2XLSX("Liste_des_utilisateurs" + today().replaceAll("/", ""), "app-users")} sx={{ border: "1px solid #e2e8f0", borderRadius: 2, color: "#16a34a", "&:hover": { background: "#dcfce7" } }} size="small"><GridOn fontSize="small" /></IconButton></Tooltip>
                         {isAtLimit ? (
                             <Tooltip title={max === undefined
                                 ? "Informations de licence en cours de chargement ou indisponibles."
                                 : "Nombre maximum de comptes atteint. Contactez support.gpr@sicmagroup.com pour mettre à niveau."}>
-                                <span><LoadingButton disabled variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap" }}>Ajouter</LoadingButton></span>
+                                <span className="telephone:flex telephone:flex-1"><LoadingButton disabled variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap", "@media (max-width: 600px)": { flex: 1, height: 38 } }}>Ajouter</LoadingButton></span>
                             </Tooltip>
                         ) : (
-                            <LoadingButton onClick={() => setAddModalOpen(true)} variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap" }}>Ajouter</LoadingButton>
+                            <LoadingButton onClick={() => setAddModalOpen(true)} variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap", "@media (max-width: 600px)": { flex: 1, height: 38 } }}>Ajouter</LoadingButton>
                         )}
                     </Box>
                 </Box>
+                {/* Export Excel : toute la liste, quelle que soit la vue (voir TableauExportExcel) */}
+                <TableauExportExcel className="app-users" lignes={filteredUsers} colonnes={[
+                    { label: "Identité", texte: (u) => [u.firstAndLastName, u.code].filter(Boolean).join(" — ") },
+                    { label: "Poste", texte: (u) => [u.posteDto?.libelle, u.servicePointDto?.libelle].filter(Boolean).join(" — ") },
+                    { label: "Rôle", texte: (u) => getRoleBadges(u).map((b) => b.label).join(", ") },
+                    { label: "Contacts", texte: (u) => [u.email, u.tel].filter(Boolean).join(" — ") },
+                    { label: "Ajouté le", texte: (u) => (u.createdAt ? new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", day: "2-digit" }).format(new Date(u.createdAt)) : "") },
+                ]} />
                 {viewMode === "list" ? (
-                    <ConfigTable items={filteredUsers} exportClassName="app-users" columns={[
+                    <ConfigTable items={filteredUsers} tenirDansLargeur columns={[
                         { id: "identity",  label: "Identité",   sortable: true,  minWidth: 200, render: (u) => (
                             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                                 {u.deleted && <Block color="error" style={{ fontSize: 14 }} />}
@@ -593,16 +625,19 @@ const Utilisateurs = (props) => {
                             const s = u.deleted ? { color: "#bbb", fontStyle: "italic" } : {};
                             return <div style={s}><div>{u.posteDto?.libelle}</div><div>{u.servicePointDto?.libelle}</div></div>;
                         }},
-                        { id: "role",      label: "Rôle",       sortable: false, minWidth: 160, render: (u) => (
+                        { id: "role",      label: "Rôle",       sortable: false, minWidth: 160, replierTelephone: true, render: (u) => (
                             <div style={{ display: "flex", flexDirection: "column", gap: 4, opacity: u.deleted ? 0.5 : 1 }}>
                                 {getRoleBadges(u).map((b, i) => (
                                     <Chip key={i} label={b.label} size="small" sx={{ backgroundColor: b.bg, color: b.color, fontWeight: 700, fontSize: "0.72rem", height: 22 }} />
                                 ))}
                             </div>
                         )},
-                        { id: "contacts",  label: "Contacts",   sortable: true,  minWidth: 200, render: (u) => { const s = u.deleted ? { color: "#bbb", fontStyle: "italic" } : {}; return <div style={s}><div>{u.email}</div><div>{u.tel}</div></div>; }},
-                        { id: "createdAt", label: "Ajouté le",  sortable: true,  minWidth: 140, render: (u) => { const d = u.createdAt ? new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", day: "2-digit" }).format(new Date(u.createdAt)) : "-"; return <span style={u.deleted ? { color: "#bbb", fontStyle: "italic" } : {}}>{d}</span>; }},
-                        { id: "actions",   label: "Actions",    sortable: false, minWidth: 150, render: (u) => (
+                        { id: "contacts",  label: "Contacts",   sortable: true,  minWidth: 200, replierTelephone: true, render: (u) => { const s = u.deleted ? { color: "#bbb", fontStyle: "italic" } : {}; return <div style={s}><div>{u.email}</div><div>{u.tel}</div></div>; }},
+                        { id: "createdAt", label: "Ajouté le",  sortable: true,  minWidth: 140, replierTelephone: true, render: (u) => { const d = u.createdAt ? new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", day: "2-digit" }).format(new Date(u.createdAt)) : "-"; return <span style={u.deleted ? { color: "#bbb", fontStyle: "italic" } : {}}>{d}</span>; }},
+                        { id: "actions",   label: "Actions",    sortable: false, minWidth: 150, largeurTelephone: 80, render: (u) => (<>
+                            {/* Téléphone : un seul bouton ⋮ qui ouvre les actions ; les icônes restent au-dessus de 600 px */}
+                            <IconButton className="hidden telephone:inline-flex" aria-label="Actions" onClick={(e) => { e.stopPropagation(); setMenuActions({ anchor: e.currentTarget, user: u }); }}><MoreVertIcon /></IconButton>
+                            <div className="telephone:hidden">{
                             u.deleted ? (
                                 u.rattached ? (
                                     <div style={{ display: "flex", gap: "5px" }}>
@@ -625,7 +660,8 @@ const Utilisateurs = (props) => {
                                     <Tooltip title="Supprimer"><IconButton onClick={() => setDeleteConfirm({ open: true, item: u, loading: false })} color="error"><DeleteIcon /></IconButton></Tooltip>
                                 </div>
                             )
-                        )},
+                            }</div>
+                        </>)},
                     ]} searchFields={["firstAndLastName", "email", "code", "tel", "posteDto.libelle", "servicePointDto.libelle"]} defaultSort={null} />
                 ) : (
                     <ConfigCardView items={filteredUsers} titleField="firstAndLastName" subtitleField="email"

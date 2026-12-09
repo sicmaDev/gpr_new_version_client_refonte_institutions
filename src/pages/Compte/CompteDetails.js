@@ -24,6 +24,7 @@ const Field = ({ label, value, onChange, type = "text", readOnly = false, error 
     </div>
     <input
       type={type}
+      className="telephone:text-base"
       defaultValue={value}
       readOnly={readOnly}
       onChange={onChange ? (e) => onChange(e.target.value) : undefined}
@@ -107,8 +108,8 @@ const CompteDetails = (props) => {
   };
 
   return (
-    <div style={{ background: "#fff", borderRadius: 16, boxShadow: "0 1px 4px rgba(0,0,0,.08)", padding: "24px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+    <div className="telephone:p-4" style={{ background: "#fff", borderRadius: 16, boxShadow: "0 1px 4px rgba(0,0,0,.08)", padding: "24px" }}>
+      <div className="telephone:mb-3.5" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
         <div style={{ width: 36, height: 36, borderRadius: 10, background: "#EFF6FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <PersonOutlineIcon style={{ fontSize: 18, color: primary }} />
         </div>
@@ -118,7 +119,7 @@ const CompteDetails = (props) => {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+      <div className="telephone:grid-cols-1 telephone:gap-3" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
         <Field label="Poste" value={props.poste} readOnly />
         <Field
           label="Nom(s) et Prénom(s)"
@@ -157,6 +158,7 @@ const CompteDetails = (props) => {
               fontWeight: 700, fontSize: 13.5, padding: "8px 22px",
               boxShadow: "none",
               "&:hover": { background: `linear-gradient(135deg, ${darkenColor(primary, 0.28)} 0%, ${primaryDark} 100%)`, boxShadow: "none" },
+              "@media (max-width: 600px)": { flex: 1, height: 42 },
             }}
           >
             Enregistrer

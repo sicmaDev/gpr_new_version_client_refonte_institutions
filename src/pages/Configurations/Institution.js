@@ -23,20 +23,20 @@ const labelStyle = { display: "block", fontSize: 12, fontWeight: 700, color: "#4
 const inputStyle = (hasError) => ({ width: "100%", boxSizing: "border-box", border: hasError ? "1.5px solid #ef4444" : "1.5px solid #e2e8f0", borderRadius: 9, padding: "10.5px 14px", fontSize: 14, outline: "none", background: "#fff", color: "#1e293b", height: 40 });
 
 const selectStyles = (hasError) => ({
-    control: (base, state) => ({ ...base, minHeight: 40, borderRadius: 9, borderColor: hasError ? "#ef4444" : (state.isFocused ? "var(--gpr-primary, #005081)" : "#e2e8f0"), borderWidth: 1.5, boxShadow: "none", "&:hover": { borderColor: hasError ? "#ef4444" : "var(--gpr-primary, #005081)" } }),
+    control: (base, state) => ({ ...base, "@media (max-width: 600px)": { fontSize: 16 }, minHeight: 40, borderRadius: 9, borderColor: hasError ? "#ef4444" : (state.isFocused ? "var(--gpr-primary, #005081)" : "#e2e8f0"), borderWidth: 1.5, boxShadow: "none", "&:hover": { borderColor: hasError ? "#ef4444" : "var(--gpr-primary, #005081)" } }),
     valueContainer: base => ({ ...base, padding: "2px 14px" }),
-    placeholder: base => ({ ...base, fontSize: 14, color: "#94a3b8" }),
-    singleValue: base => ({ ...base, fontSize: 14, color: "#1e293b" }),
+    placeholder: base => ({ ...base, fontSize: 14, color: "#94a3b8", "@media (max-width: 600px)": { fontSize: 16 } }),
+    singleValue: base => ({ ...base, fontSize: 14, color: "#1e293b", "@media (max-width: 600px)": { fontSize: 16 } }),
     input: base => ({ ...base, margin: 0, padding: 0 }),
     indicatorSeparator: () => ({ display: "none" }),
     menu: provided => ({ ...provided, zIndex: 9999 }),
 });
 
 const SectionTitle = ({ icon: Icon, title, subtitle }) => (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5, "@media (max-width: 600px)": { flexWrap: "wrap", rowGap: 0 } }}>
         <Icon sx={{ fontSize: 16, color: "var(--gpr-primary, #005081)" }} />
         <Typography sx={{ fontSize: 12, fontWeight: 800, color: "var(--gpr-primary, #005081)", textTransform: "uppercase", letterSpacing: "0.6px" }}>{title}</Typography>
-        {subtitle && <Typography sx={{ fontSize: 11, color: "#94a3b8" }}>{subtitle}</Typography>}
+        {subtitle && <Typography sx={{ fontSize: 11, color: "#94a3b8", "@media (max-width: 600px)": { flexBasis: "100%", pl: 3 } }}>{subtitle}</Typography>}
     </Box>
 );
 
@@ -207,18 +207,18 @@ const Institution = (props) => {
     const validLogo = !!props.logo;
 
     return (
-        <div className="card-panel pb-5">
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}>
+        <div className="card-panel pb-5 tablette:m-0 tablette:p-4 telephone:p-3">
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5, "@media (max-width: 600px)": { alignItems: "flex-start" } }}>
                 <Box sx={{ width: 38, height: 38, borderRadius: 2, background: "#EEF2FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <BusinessIcon sx={{ color: "var(--gpr-primary, #005081)", fontSize: 20 }} />
                 </Box>
                 <Box>
                     <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A" }}>Configurer les informations de l'institution</Typography>
-                    <Typography sx={{ fontSize: 13, color: "#64748b", mt: 0.3 }}>Il s'agit de configurer les informations (Dénomination, Email, etc..) de votre institution</Typography>
+                    <Typography sx={{ fontSize: 13, color: "#64748b", mt: 0.3, "@media (max-width: 600px)": { fontSize: 12.5 } }}>Il s'agit de configurer les informations (Dénomination, Email, etc..) de votre institution</Typography>
                 </Box>
             </Box>
 
-            <Box component="form" id="accountForm" sx={{ mt: 3 }}>
+            <Box component="form" id="accountForm" sx={{ mt: 3, "@media (max-width: 600px)": { mt: 2 } }}>
                 <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2.5 }}>
 
                     {/* Colonne gauche */}
@@ -227,19 +227,19 @@ const Institution = (props) => {
                         <Box>
                             <label style={labelStyle}>Raison / Dénomination <FieldCheck valid={validDenomination} /></label>
                             <input value={props.denomination || ""} onChange={(e) => { props.denominationChanged(e.target.value); effacerErreur("denomination"); }} placeholder="Ex: SICMA ET ASSOCIES"
-                                style={inputStyle(props.errors.denomination)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.denomination ? "#ef4444" : "#e2e8f0"; }} />
+                                className="telephone:text-base" style={inputStyle(props.errors.denomination)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.denomination ? "#ef4444" : "#e2e8f0"; }} />
                             {props.errors.denomination && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{props.errors.denomination}</div>}
                         </Box>
                         <Box>
                             <label style={labelStyle}>Numéro d'agrément <FieldCheck valid={validReference} /></label>
                             <input value={props.reference || ""} onChange={(e) => { props.referenceChanged(e.target.value); effacerErreur("reference"); }} placeholder="Ex: RCCM RB/ABC/20 B 3215"
-                                style={inputStyle(props.errors.reference)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.reference ? "#ef4444" : "#e2e8f0"; }} />
+                                className="telephone:text-base" style={inputStyle(props.errors.reference)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.reference ? "#ef4444" : "#e2e8f0"; }} />
                             {props.errors.reference && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{props.errors.reference}</div>}
                         </Box>
                         <Box>
                             <label style={labelStyle}>Adresse <FieldCheck valid={validAddress} /></label>
                             <input value={props.address || ""} onChange={(e) => { props.addressChanged(e.target.value); effacerErreur("address"); }} placeholder="Ex: Calavi-Kpota, 2ème étage Immeuble Tankaya-Banque Atlantique"
-                                style={inputStyle(props.errors.address)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.address ? "#ef4444" : "#e2e8f0"; }} />
+                                className="telephone:text-base" style={inputStyle(props.errors.address)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.address ? "#ef4444" : "#e2e8f0"; }} />
                             {props.errors.address && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{props.errors.address}</div>}
                         </Box>
                     </Box>
@@ -250,7 +250,7 @@ const Institution = (props) => {
                         <Box>
                             <label style={labelStyle}>Adresse électronique <FieldCheck valid={validEmail} /></label>
                             <input type="email" value={props.email || ""} onChange={(e) => { props.emailChanged(e.target.value); effacerErreur("email"); }} placeholder="Ex: info@sicmagroup.com"
-                                style={inputStyle(props.errors.email)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.email ? "#ef4444" : "#e2e8f0"; }} />
+                                className="telephone:text-base" style={inputStyle(props.errors.email)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.email ? "#ef4444" : "#e2e8f0"; }} />
                             {props.errors.email && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{props.errors.email}</div>}
                         </Box>
                         <Box>
@@ -261,7 +261,7 @@ const Institution = (props) => {
                                 </Tooltip>
                             </label>
                             <input type="tel" value={props.phone || ""} onChange={(e) => { props.phoneChanged(e.target.value); effacerErreur("phone"); }} placeholder="Ex: 22990909090"
-                                style={inputStyle(props.errors.phone)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.phone ? "#ef4444" : "#e2e8f0"; }} />
+                                className="telephone:text-base" style={inputStyle(props.errors.phone)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.errors.phone ? "#ef4444" : "#e2e8f0"; }} />
                             {props.errors.phone && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{props.errors.phone}</div>}
                         </Box>
                         <Box>
@@ -294,6 +294,7 @@ const Institution = (props) => {
                             background: isDragging ? "#EEF2FF" : "#f8fafc",
                             transition: "all 0.15s ease",
                             "&:hover": { borderColor: "var(--gpr-primary, #005081)", background: "#EEF2FF" },
+                            "@media (max-width: 600px)": { minHeight: 120 },
                         }}
                     >
                         <input type="file" hidden accept="image/*" onChange={handleFile} />
@@ -314,8 +315,9 @@ const Institution = (props) => {
                     position: "sticky", bottom: 0, zIndex: 5, mt: 3, pt: 2, pb: 1,
                     display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 2,
                     background: "rgba(255,255,255,0.92)", backdropFilter: "blur(6px)", borderTop: "1px solid #e2e8f0",
+                    "@media (max-width: 600px)": { flexDirection: "column", alignItems: "stretch", gap: 1, mt: 2, pt: 1.25, pb: 0.5 },
                 }}>
-                    <Typography sx={{ fontSize: 12, color: "#94a3b8", mr: "auto" }}>
+                    <Typography sx={{ fontSize: 12, color: "#94a3b8", mr: "auto", "@media (max-width: 600px)": { mr: 0, textAlign: "center" } }}>
                         Les champs marqués d'un <CheckCircleIcon sx={{ fontSize: 12, color: "#16a34a", verticalAlign: "middle" }} /> sont valides
                     </Typography>
                     <LoadingButton
@@ -324,7 +326,7 @@ const Institution = (props) => {
                         loadingPosition="start"
                         startIcon={<SaveIcon style={{ fontSize: 16 }} />}
                         variant="contained"
-                        sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, px: 3, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, "&.Mui-disabled": { opacity: 0.6 } }}
+                        sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, px: 3, flexShrink: 0, whiteSpace: "nowrap", background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, "&.Mui-disabled": { opacity: 0.6 }, "@media (max-width: 600px)": { width: "100%", height: 42 } }}
                     >
                         Enregistrer
                     </LoadingButton>

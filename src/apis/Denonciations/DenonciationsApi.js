@@ -56,7 +56,8 @@ export const listeTousStatuts = async (props) => {
             'Authorization': "Bearer " + loadItemFromSessionStorage('token')
         },
     };
-    await axios(config)
+    // Renvoie la liste, ou null si le chargement a échoué (la page affiche alors un message)
+    return axios(config)
         .then(async function (response) {
 
             // console.log("response.data.content",response.data.content)
@@ -70,7 +71,8 @@ export const listeTousStatuts = async (props) => {
             return merged
         })
         .catch(function (error) {
-            return error;
+            console.error("Liste de toutes les dénonciations :", error);
+            return null;
         });
 }
 export const getDenunAudioApi = async (data, props) => {
@@ -130,13 +132,15 @@ export const listeTreat = async (props) => {
             'Authorization': "Bearer " + loadItemFromSessionStorage('token')
         },
     };
+    // Renvoie la liste, ou null si le chargement a échoué (la page affiche alors un message)
     return axios(config)
         .then(function (response) {
             props.itemsChanged(response.data.content)
             return response.data.content;
         })
         .catch(function (error) {
-            return [];
+            console.error("[denonciations] chargement de la liste à traiter impossible :", error?.message);
+            return null;
         });
 }
 

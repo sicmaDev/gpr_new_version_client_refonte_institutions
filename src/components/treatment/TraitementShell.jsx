@@ -1,26 +1,19 @@
 import React, { useEffect, useState } from "react";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import BoltIcon from "@mui/icons-material/Bolt";
 import LightbulbIcon from "@mui/icons-material/Lightbulb";
 import GroupsIcon from "@mui/icons-material/Groups";
-import EditNoteIcon from "@mui/icons-material/EditNote";
-import ForumIcon from "@mui/icons-material/Forum";
-import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
-import MoveUpIcon from "@mui/icons-material/MoveUp";
 
 import SidebarInfosClient from "./SidebarInfosClient";
 import SidebarDetailsDossier from "./SidebarDetailsDossier";
 import ActionsDisponibles from "./ActionsDisponibles";
 import SlaPanel from "./SlaPanel";
 import useClaimSla from "./useClaimSla";
-import SlaBadge from "../shared/SlaBadge";
 import FichiersTab from "./FichiersTab";
 import HistoriqueTimeline from "./HistoriqueTimeline";
 import PreEnregistreesTab from "./PreEnregistreesTab";
-import SolutionsSauvegardees from "./SolutionsSauvegardees";
-import SessionChat from "./SessionChat";
+import EnTeteDossier from "./EnTeteDossier";
+import CarteSolutionClassique from "./CarteSolutionClassique";
+import { STATUS_MAP, GRAVITY_MAP } from "./etiquettesDossier";
 
 import AffecterModal from "../../pages/Reclamations/modals/AffecterModal";
 import ConvertirModal from "../../pages/Reclamations/modals/ConvertirModal";
@@ -28,8 +21,6 @@ import TransmettreModal from "../../pages/Reclamations/modals/TransmettreModal";
 import ApprouverModal from "../../pages/Reclamations/modals/ApprouverModal";
 
 import { formatDate, formatDate3, loadItemFromSessionStorage } from "../../Utils/utils";
-import { LoadingButton } from "@mui/lab";
-import SaveIcon from "@mui/icons-material/Save";
 
 /**
  * Shared treatment detail shell: header + sidebar + tabs + modals.
@@ -192,25 +183,6 @@ const TraitementShell = ({
   const toggleAccordion = (key) =>
     setOpenAccordions(prev => ({ client: false, details: false, actions: false, [key]: !prev[key] }));
 
-  const STATUS_MAP = {
-    SAVED:             ['#e0f2fe', '#0369a1', 'A traiter'],
-    TEMP_SAVED:        ['#ede9fe', '#6d28d9', 'Sauvegardée'],
-    AFFECTED:          ['#fef9c3', '#854d0e', 'Affectée'],
-    TO_APPROUVED:      ['#fef3c7', '#92400e', 'À approuver'],
-    DESAPPROUVED:      ['#fee2e2', '#991b1b', 'Désapprouvée'],
-    TREAT:             ['#dcfce7', '#166534', 'En traitement'],
-    SATISFIED:         ['#dcfce7', '#166534', 'Satisfait'],
-    CLASSED:           ['#f3e8ff', '#6b21a8', 'Classée'],
-    UNSATISFIED:       ['#fee2e2', '#991b1b', 'Non satisfait'],
-    PARTIAL_SATISFIED: ['#fef3c7', '#92400e', 'Part. satisfait'],
-    LITIGATION:        ['#fef3c7', '#b45309', 'Contentieux'],
-  };
-  const GRAVITY_MAP = {
-    MINEUR: ['#dcfce7', '#166534', 'Mineur'],
-    MOYEN:  ['#fef9c3', '#854d0e', 'Moyen'],
-    GRAVE:  ['#fee2e2', '#991b1b', 'Grave'],
-  };
-
   const [bgS, colS, lblS_] = STATUS_MAP[status]  || ['#f1f5f9', '#64748b', status || ''];
   const lblS = statusLabel ?? lblS_;
   const [bgG, colG, lblG] = GRAVITY_MAP[risqueLevel] || [];
@@ -244,55 +216,32 @@ const TraitementShell = ({
 
   return (
     <>
-      <div className="flex flex-col h-screen overflow-hidden bg-[#f5f5f5]">
+      {/* Option A : au-dessus de 1200 px colonne de 280 px ; 900-1200 px, 240 px ; à 900 px et moins, les sections
+          passent au-dessus des onglets et toute la page défile d'un bloc. */}
+      {/* Hauteur de la zone de contenu et non de toute la fenêtre : 100vh moins la barre du haut (64 px),
+          les marges de la page (32 + 32 px) et le pied de page (~40 px). Sinon la page dépasse :
+          deux barres de défilement et le bas caché derrière le pied de page. */}
+      <div className="flex flex-col h-[calc(100vh-170px)] min-h-[480px] overflow-hidden bg-[#f5f5f5] tablette:h-auto tablette:min-h-0 tablette:overflow-visible">
 
-        {/* ════ HEADER DOSSIER ════ */}
-        <div className="bg-white border-b border-gray-200 px-5 py-2.5 flex items-center gap-2 flex-wrap flex-shrink-0">
-          <IconButton size="small" onClick={onBack} sx={{ color: '#374151', mr: 0.5 }}>
-            <ChevronLeftIcon fontSize="small" />
-          </IconButton>
-          <span className="font-bold text-[15px] text-slate-900 tracking-wide font-mono">
-            {codeClient}
-          </span>
-          {isAssignedToMe && (
-            <Tooltip title="Vous êtes assigné à ce dossier">
-              <AlternateEmailIcon sx={{ fontSize: 16, color: "#DC2626" }} />
-            </Tooltip>
-          )}
-          {hasSession && (
-            <Tooltip title="Session collaborative ouverte">
-              <ForumIcon sx={{ fontSize: 16, color: "#DC2626" }} />
-            </Tooltip>
-          )}
-          {isTransmitted && (
-            <Tooltip title="Transmis à une autorité supérieure">
-              <MoveUpIcon sx={{ fontSize: 16, color: "#DC2626" }} />
-            </Tooltip>
-          )}
-          {lblS && (
-            <span style={{ fontSize: 11, padding: '3px 10px', borderRadius: 20, fontWeight: 600, background: bgS, color: colS }}>
-              {lblS}
-            </span>
-          )}
-          {risqueLevel && lblG && (
-            <span style={{ fontSize: 11, padding: '3px 10px', borderRadius: 20, fontWeight: 600, background: bgG, color: colG }}>
-              {lblG}
-            </span>
-          )}
-          {sla && <SlaBadge sla={sla} />}
-          {headerActions && (
-            <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
-              {headerActions}
-            </div>
-          )}
-        </div>
+        {/* ════ EN-TÊTE DU DOSSIER ════ */}
+        <EnTeteDossier
+          onBack={onBack}
+          codeClient={codeClient}
+          isAssignedToMe={isAssignedToMe}
+          hasSession={hasSession}
+          isTransmitted={isTransmitted}
+          statut={lblS ? { fond: bgS, texte: colS, libelle: lblS } : null}
+          gravite={risqueLevel && lblG ? { fond: bgG, texte: colG, libelle: lblG } : null}
+          sla={sla}
+          headerActions={headerActions}
+        />
 
         {/* ════ MAIN GRID ════ */}
-        <div className="flex-1 overflow-hidden grid bg-[#f5f5f5] gap-0" style={{ gridTemplateColumns: '280px 1fr' }}>
+        <div className="flex-1 overflow-hidden grid bg-[#f5f5f5] gap-0 grid-cols-[280px_1fr] sous-1200:grid-cols-[240px_1fr] tablette:grid-cols-1 tablette:overflow-visible">
 
           {/* ─── LEFT SIDEBAR ─── */}
           <div
-            className="overflow-y-auto overflow-x-hidden flex flex-col gap-3 p-3 bg-[#f5f5f5]"
+            className="overflow-y-auto overflow-x-hidden flex flex-col gap-3 p-3 bg-[#f5f5f5] tablette:overflow-visible tablette:pb-0 telephone:px-2"
             style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(0,0,0,0.1) transparent' }}
           >
             {!hideClientInfo && (
@@ -349,12 +298,12 @@ const TraitementShell = ({
           </div>
 
           {/* ─── RIGHT: TABS ─── */}
-          <div className="flex flex-col overflow-hidden bg-[#f5f5f5]">
+          <div className="flex flex-col overflow-hidden bg-[#f5f5f5] min-w-0 tablette:overflow-visible">
 
             {/* Tab bar */}
-            <div className="flex-shrink-0 px-3 pt-3">
+            <div className="flex-shrink-0 px-3 pt-3 telephone:px-2">
               <div className="bg-white rounded-2xl px-2" style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
-                <div className="flex">
+                <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {(customTabs || [
                     { key: 'traitement', label: 'Traitement' },
                     { key: 'fichiers',   label: 'Contenu & Médias' },
@@ -364,7 +313,7 @@ const TraitementShell = ({
                     <button
                       key={tab.key}
                       onClick={() => setActiveTab(tab.key)}
-                      className="px-[18px] py-[13px] bg-transparent border-0 cursor-pointer text-[13px] transition-colors -mb-px"
+                      className="px-[18px] py-[13px] bg-transparent border-0 cursor-pointer text-[13px] transition-colors -mb-px whitespace-nowrap flex-shrink-0 telephone:px-3 telephone:py-3"
                       // couleur en style direct : l'ancienne classe n'était pas comprise et le nom de l'onglet actif disparaissait
                       style={activeTab === tab.key
                         ? { fontWeight: 600, color: 'var(--gpr-primary, #005081)', borderBottom: '2px solid var(--gpr-primary, #005081)' }
@@ -420,7 +369,7 @@ const TraitementShell = ({
             )}
 
             {/* Tab content */}
-            <div className="flex-1 overflow-y-auto bg-[#f5f5f5]" style={{ paddingBottom: 32 }}>
+            <div className="flex-1 overflow-y-auto bg-[#f5f5f5] tablette:overflow-visible" style={{ paddingBottom: 32 }}>
 
               {/* ── CUSTOM TABS ── */}
               {customTabs && customTabs.map((tab) => (
@@ -431,10 +380,10 @@ const TraitementShell = ({
 
               {/* ── TRAITEMENT ── */}
               {!customTabs && activeTab === 'traitement' && (
-                <div className="p-3">
+                <div className="p-3 telephone:px-2">
 
                   {/* Sub-tab bar */}
-                  <div className="flex gap-2.5 mb-5">
+                  <div className="flex gap-2.5 mb-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden telephone:gap-2 telephone:mb-3.5">
                     {[
                       { key: 'classique',        label: 'Classique',                   icon: <BoltIcon style={{ fontSize: 16 }} /> },
                       { key: 'pre_enregistrees', label: 'Solutions pré-enregistrées',  icon: <LightbulbIcon style={{ fontSize: 16 }} /> },
@@ -445,6 +394,7 @@ const TraitementShell = ({
                         <button
                           key={sub.key}
                           onClick={() => setTreatSubTab(sub.key)}
+                          className="flex-shrink-0 telephone:px-3 telephone:py-2 telephone:text-[12.5px]"
                           style={{
                             display: 'flex', alignItems: 'center', gap: 7,
                             padding: '9px 16px', borderRadius: 10, cursor: 'pointer',
@@ -468,91 +418,19 @@ const TraitementShell = ({
 
                   {/* Classique */}
                   {treatSubTab === 'classique' && treatForm && (
-                    <div className="bg-white rounded-xl" style={{ border: '1px solid #e5e7eb', overflow: 'hidden' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
-                        <div style={{ width: 36, height: 36, borderRadius: 10, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <EditNoteIcon style={{ fontSize: 20, color: '#1d4ed8' }} />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: '#1e293b' }}>Proposition de solution</div>
-                          <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 1 }}>Solution proposée pour résoudre ce dossier</div>
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                          {treatActionsVisible && draftSavedAt && (
-                            <span style={{ fontSize: 11, color: '#64748b', fontStyle: 'italic' }}>
-                              Brouillon du {draftSavedAt}
-                            </span>
-                          )}
-                          <div style={{ display: 'flex', gap: 8 }}>
-                            {treatActionsVisible && draftSavedAt && onLoadDraft && (
-                              <button
-                                onClick={onLoadDraft}
-                                style={{
-                                  padding: '7px 14px', borderRadius: 9,
-                                  background: '#f0fdf4', border: '1.5px solid #22c55e',
-                                  color: '#166534', fontWeight: 700, fontSize: 12,
-                                  cursor: 'pointer', whiteSpace: 'nowrap',
-                                }}
-                              >
-                                ↩ Charger le brouillon
-                              </button>
-                            )}
-                            {treatActionsVisible && onSaveDraft && (
-                              <LoadingButton
-                                onClick={onSaveDraft}
-                                loading={loadingDraft}
-                                loadingPosition="end"
-                                endIcon={<SaveIcon />}
-                                variant="outlined"
-                                sx={{
-                                  textTransform: 'initial',
-                                  fontWeight: 700,
-                                  fontSize: 13,
-                                  borderRadius: 9,
-                                  px: 2,
-                                  borderColor: '#2563eb',
-                                  color: '#2563eb',
-                                  '&:hover': { borderColor: '#1d4ed8', background: '#eff6ff' },
-                                }}
-                              >
-                                Sauvegarder
-                              </LoadingButton>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      {treatActionsVisible && brouillons.length > 0 && (
-                        <div style={{ paddingTop: 14 }}>
-                          <SolutionsSauvegardees versions={brouillons} onReprendre={onReprendreBrouillon} onSupprimer={onSupprimerBrouillon} />
-                        </div>
-                      )}
-                      <div className="treat-form-modern" style={{ padding: '16px 18px' }}>
-                        {treatForm}
-                      </div>
-                      {treatActionsVisible && onTreat && (
-                        <div style={{ padding: '12px 18px', borderTop: '1px solid #f1f5f9', display: 'flex', justifyContent: 'flex-end' }}>
-                          <LoadingButton
-                            onClick={onTreat}
-                            loading={loadingTreat}
-                            loadingPosition="end"
-                            endIcon={<SaveIcon />}
-                            variant="contained"
-                            sx={{
-                              background: 'linear-gradient(135deg, #10b981, #059669)',
-                              textTransform: 'initial',
-                              fontWeight: 700,
-                              fontSize: 13,
-                              borderRadius: 9,
-                              px: 3,
-                              boxShadow: '0 2px 8px rgba(16,185,129,0.3)',
-                              '&:hover': { background: 'linear-gradient(135deg, #059669, #047857)' },
-                            }}
-                          >
-                            Traiter
-                          </LoadingButton>
-                        </div>
-                      )}
-                    </div>
+                    <CarteSolutionClassique
+                      treatForm={treatForm}
+                      treatActionsVisible={treatActionsVisible}
+                      draftSavedAt={draftSavedAt}
+                      onLoadDraft={onLoadDraft}
+                      onSaveDraft={onSaveDraft}
+                      loadingDraft={loadingDraft}
+                      brouillons={brouillons}
+                      onReprendreBrouillon={onReprendreBrouillon}
+                      onSupprimerBrouillon={onSupprimerBrouillon}
+                      onTreat={onTreat}
+                      loadingTreat={loadingTreat}
+                    />
                   )}
 
                   {/* Pré-enregistrées */}

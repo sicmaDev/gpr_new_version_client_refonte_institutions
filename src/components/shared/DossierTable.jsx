@@ -29,6 +29,17 @@ const GRAVITY_OPTIONS = [
   { value: "MINEUR", label: "Mineur" },
 ];
 
+// Classes écrites en entier : Tailwind ne génère que les classes qu'il trouve telles quelles dans le code
+const MASQUER_SOUS = { 900: "tablette:hidden", 600: "telephone:hidden" };
+
+// En-tête de colonne : « libelleTelephone » remplace « label » sous 600 px
+const libelle = (col) => (col.libelleTelephone ? (
+  <>
+    <span className="telephone:hidden">{col.label}</span>
+    <span className="hidden telephone:inline">{col.libelleTelephone}</span>
+  </>
+) : col.label);
+
 const selectSx = {
   height: 38,
   fontSize: "0.85rem",
@@ -45,7 +56,14 @@ const selectSx = {
  *
  * Props:
  *   items              - tableau de données
- *   columns            - [{ id, label, sortable?, minWidth?, render(item)?, sortValue?(item) }]
+ *   columns            - [{ id, label, sortable?, minWidth?, render(item)?, sortValue?(item), masquerSous?,
+ *                           libelleTelephone?, largeurTelephone? }]
+ *                        masquerSous : 900 ou 600 - colonne masquée à cette largeur de fenêtre et en dessous
+ *                        (l'appelant affiche alors son contenu dans une autre colonne)
+ *                        libelleTelephone : en-tête affiché à la place de « label » sous 600 px
+ *                        largeurTelephone : largeur de la colonne sous 600 px (avec tenirDansLargeur)
+ *   tenirDansLargeur   - true : le tableau ne défile plus de côté sur petit écran (≤ 900 px : plus de largeur
+ *                        minimale par colonne ; ≤ 600 px : largeurs fixes, textes qui passent à la ligne)
  *   onRowClick(item)   - clic sur une ligne
  *   filterFn(item, { q, filterStatus, filterGravity }) - prédicat de filtre (fourni par l'appelant)
  *   showStatusFilter   - afficher le filtre statut (défaut: true)
@@ -62,6 +80,7 @@ const DossierTable = ({
   showGravityFilter = false,
   searchPlaceholder = "Rechercher...",
   emptyText = "Aucun élément trouvé",
+  tenirDansLargeur = false,
 }) => {
   const [search, setSearch]               = useState("");
   const [filterStatus, setFilterStatus]   = useState("");
@@ -116,6 +135,7 @@ const DossierTable = ({
           }}
           sx={{
             flex: 1, minWidth: 220,
+            "@media (max-width: 600px)": { flexBasis: "100%", minWidth: 0 },
             "& .MuiOutlinedInput-root": {
               borderRadius: "10px", fontSize: "0.85rem", backgroundColor: "#fff",
               "& fieldset": { borderColor: "#E2E8F0" },
@@ -127,7 +147,7 @@ const DossierTable = ({
         />
 
         {showStatusFilter && (
-          <FormControl size="small" sx={{ minWidth: 160 }}>
+          <FormControl size="small" sx={{ minWidth: 160, "@media (max-width: 600px)": { flex: 1, minWidth: 0 } }}>
             <Select
               value={filterStatus}
               onChange={(e) => { setFilterStatus(e.target.value); reset(); }}
@@ -143,7 +163,7 @@ const DossierTable = ({
         )}
 
         {showGravityFilter && (
-          <FormControl size="small" sx={{ minWidth: 150 }}>
+          <FormControl size="small" sx={{ minWidth: 150, "@media (max-width: 600px)": { flex: 1, minWidth: 0 } }}>
             <Select
               value={filterGravity}
               onChange={(e) => { setFilterGravity(e.target.value); reset(); }}
@@ -161,16 +181,19 @@ const DossierTable = ({
       <TableContainer
         component={Paper}
         elevation={0}
-        sx={{ border: "1px solid #F1F5F9", borderRadius: "14px", overflow: "hidden" }}
+        sx={{ border: "1px solid #F1F5F9", borderRadius: "14px", overflowX: "auto", overflowY: "hidden" }}
       >
-        <Table size="small" stickyHeader>
+        <Table size="small" stickyHeader sx={tenirDansLargeur ? { "@media (max-width: 600px)": { tableLayout: "fixed" } } : undefined}>
           <TableHead>
             <TableRow>
               {columns.map((col) => (
                 <TableCell
                   key={col.id}
+                  className={MASQUER_SOUS[col.masquerSous]}
                   sx={{
                     minWidth: col.minWidth,
+                    ...(tenirDansLargeur ? { "@media (max-width: 900px)": { minWidth: 0, px: 1.25 } } : {}),
+                    "@media (max-width: 600px)": { minWidth: 0, px: 1.25, ...(tenirDansLargeur && col.largeurTelephone ? { width: col.largeurTelephone } : {}) },
                     backgroundColor: "#F8FAFC",
                     borderBottom: "2px solid #E2E8F0",
                     py: 1.5, px: 2,
@@ -186,9 +209,9 @@ const DossierTable = ({
                       onClick={() => handleSort(col.id)}
                       sx={{ "&.Mui-active": { color: "var(--gpr-primary, #005081)" }, "& .MuiTableSortLabel-icon": { fontSize: 14 } }}
                     >
-                      {col.label}
+                      {libelle(col)}
                     </TableSortLabel>
-                  ) : col.label}
+                  ) : libelle(col)}
                 </TableCell>
               ))}
             </TableRow>
@@ -215,11 +238,13 @@ const DossierTable = ({
                       borderBottom: "1px solid #F1F5F9",
                       py: 1.4, px: 2,
                       fontSize: "0.83rem", color: "#334155",
+                      ...(tenirDansLargeur ? { "@media (max-width: 900px)": { px: 1.25 } } : {}),
+                      "@media (max-width: 600px)": { px: 1.25, verticalAlign: "top", ...(tenirDansLargeur ? { overflowWrap: "anywhere" } : {}) },
                     },
                   }}
                 >
                   {columns.map((col) => (
-                    <TableCell key={col.id}>
+                    <TableCell key={col.id} className={MASQUER_SOUS[col.masquerSous]}>
                       {col.render ? col.render(item) : (item[col.id] ?? "-")}
                     </TableCell>
                   ))}
@@ -244,6 +269,11 @@ const DossierTable = ({
           ".MuiTablePagination-toolbar": { fontSize: "0.8rem", color: "#64748B" },
           ".MuiTablePagination-select": { fontSize: "0.8rem" },
           ".MuiTablePagination-displayedRows": { fontSize: "0.8rem" },
+          // Téléphone : « Lignes par page » masqué, comme sur la liste des réclamations
+          "@media (max-width: 600px)": {
+            ".MuiTablePagination-selectLabel, .MuiTablePagination-input": { display: "none" },
+            ".MuiTablePagination-toolbar": { pl: 0 },
+          },
         }}
       />
     </Box>

@@ -24,7 +24,8 @@ import { QRCode } from 'react-qrcode-logo';
 import logo from '../../assets/images/GPR_192.png';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { Button, Chip, Box, Typography, Tooltip } from "@mui/material";
+import { Button, Chip, Box, Typography, Tooltip, Menu, MenuItem, ListItemIcon } from "@mui/material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ConfigKPIBar from "../../components/shared/ConfigKPIBar";
 import ConfigTable from "../../components/shared/ConfigTable";
 import ConfigCardView from "../../components/shared/ConfigCardView";
@@ -35,6 +36,8 @@ import ViewModeToggle from "../../components/shared/ViewModeToggle";
 
 const labelStyle = { display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 5, textTransform: "uppercase", letterSpacing: "0.4px" };
 const inputStyle = (hasError) => ({ width: "100%", boxSizing: "border-box", border: hasError ? "1.5px solid #ef4444" : "1.5px solid #e2e8f0", borderRadius: 9, padding: "10.5px 14px", fontSize: 14, outline: "none", background: "#fff", color: "#1e293b", height: 40 });
+// Téléphone : champs en 16 px (sinon l'iPhone grossit la page quand on touche un champ)
+const CHAMP_TEL = "telephone:text-base";
 const textareaStyle = (hasError) => ({ width: "100%", boxSizing: "border-box", resize: "vertical", border: hasError ? "1.5px solid #ef4444" : "1.5px solid #e2e8f0", borderRadius: 9, padding: "9px 12px", fontSize: 13, outline: "none", background: "#fff", color: "#1e293b", whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "inherit" });
 
 const ApiKey = (props) => {
@@ -49,6 +52,9 @@ const ApiKey = (props) => {
     const [confirmModal, setConfirmModal] = useState({ open: false, id: null, isDeleted: false, loading: false });
     const [viewMode, setViewMode] = useState("list");
     const [addModalOpen, setAddModalOpen] = useState(false);
+    // Téléphone : les actions d'une clé, ouvertes par le bouton ⋮ (comme sur la page Utilisateurs)
+    const [menuActions, setMenuActions] = useState({ anchor: null, cle: null });
+    const fermerMenu = () => setMenuActions({ anchor: null, cle: null });
 
     const handleDisabledModal = (e, spId, isDeleted = false) => {
         e.stopPropagation();
@@ -248,10 +254,10 @@ const ApiKey = (props) => {
                 onClose={() => { if (!props.etat) { setAddModalOpen(false); setKeyField({ libelle: "", description: "", secret: null, key: null }); } }}
                 fullWidth
                 maxWidth="sm"
-                PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}
+                PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}
             >
                 {/* Header */}
-                <div style={{
+                <div className="telephone:px-4 telephone:py-3.5" style={{
                     background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)",
                     padding: "18px 24px",
                     display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -281,23 +287,23 @@ const ApiKey = (props) => {
                 </div>
 
                 {/* Contenu */}
-                <DialogContent sx={{ p: 3 }}>
+                <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
                     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 }}>
                         <Box>
                             <label style={labelStyle}>Libellé <span style={{ color: "#ef4444" }}>*</span></label>
-                            <input value={keyField.libelle} onChange={(e) => setKeyField({ ...keyField, libelle: e.target.value })} maxLength={36} placeholder="Ex: Clé du module BOT"
+                            <input value={keyField.libelle} onChange={(e) => setKeyField({ ...keyField, libelle: e.target.value })} maxLength={36} placeholder="Ex: Clé du module BOT" className={CHAMP_TEL}
                                 style={inputStyle(props.gprbotErrors.apiKey)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                             {props.gprbotErrors.apiKey && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{props.gprbotErrors.apiKey}</div>}
                         </Box>
                         <Box sx={{ gridColumn: "1 / -1" }}>
                             <label style={labelStyle}>Description</label>
-                            <textarea value={keyField.description} onChange={(e) => setKeyField({ ...keyField, description: e.target.value })} rows={3} placeholder="Ex: Clé pour les notifications BOT"
+                            <textarea value={keyField.description} onChange={(e) => setKeyField({ ...keyField, description: e.target.value })} rows={3} placeholder="Ex: Clé pour les notifications BOT" className={CHAMP_TEL}
                                 style={textareaStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                         <Box>
                             <label style={labelStyle}>API Secret</label>
                             <Box sx={{ position: "relative" }}>
-                                <input value={keyField.secret || ""} type={showPassword ? "text" : "password"} readOnly disabled style={{ ...inputStyle(false), background: "#f8fafc", color: "#94a3b8", paddingRight: 40 }} />
+                                <input value={keyField.secret || ""} type={showPassword ? "text" : "password"} readOnly disabled className={CHAMP_TEL} style={{ ...inputStyle(false), background: "#f8fafc", color: "#94a3b8", paddingRight: 40 }} />
                                 <IconButton onClick={toggleShowPassword} size="small" sx={{ position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)" }}>
                                     {showPassword ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
                                 </IconButton>
@@ -305,13 +311,13 @@ const ApiKey = (props) => {
                         </Box>
                         <Box>
                             <label style={labelStyle}>API Key</label>
-                            <input value={keyField.key || ""} readOnly disabled style={{ ...inputStyle(false), background: "#f8fafc", color: "#94a3b8" }} />
+                            <input value={keyField.key || ""} readOnly disabled className={CHAMP_TEL} style={{ ...inputStyle(false), background: "#f8fafc", color: "#94a3b8" }} />
                         </Box>
                     </Box>
                 </DialogContent>
 
                 {/* Footer */}
-                <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                <DialogActions className="telephone:px-4 telephone:[&>*]:ml-0 telephone:[&_button]:flex-1 telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                     <Button
                         onClick={() => { setAddModalOpen(false); setKeyField({ libelle: "", description: "", secret: null, key: null }); }}
                         disabled={props.etat}
@@ -327,11 +333,12 @@ const ApiKey = (props) => {
                 </DialogActions>
             </Dialog>
 
-            <div className="card-panel pb-5">
+            <div className="card-panel pb-5 tablette:m-0 tablette:p-4 telephone:p-3">
                 <ConfigKPIBar items={apiKeyList} chargement={chargementCles} kpis={[{ key: "total", label: "Total API Keys", icon: VpnKeyIcon, iconBg: "#EDE9FE", iconColor: "#6D28D9", borderColor: "#8B5CF6", filter: () => true }]} />
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A" }}>Liste des API KEY</Typography>
-                    <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+                {/* Téléphone : le titre au-dessus, le sélecteur de vue et « Ajouter » sur une ligne */}
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, gap: 1, "@media (max-width: 600px)": { flexWrap: "wrap" } }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", "@media (max-width: 600px)": { flexBasis: "100%" } }}>Liste des API KEY</Typography>
+                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", "@media (max-width: 600px)": { flex: 1 } }}>
                         <ViewModeToggle value={viewMode} onChange={setViewMode} />
                         <LoadingButton
                             onClick={() => setAddModalOpen(true)}
@@ -342,6 +349,7 @@ const ApiKey = (props) => {
                                 background: "var(--gpr-primary, #005081)",
                                 "&:hover": { background: "var(--gpr-primary-dark, #003d63)" },
                                 fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap",
+                                "@media (max-width: 600px)": { flex: 1, height: 38 },
                             }}
                         >
                             Ajouter
@@ -351,16 +359,22 @@ const ApiKey = (props) => {
                 {viewMode === "list" ? (
                     <ConfigTable
                         items={apiKeyList}
+                        tenirDansLargeur
                         columns={[
-                            { id: "name",        label: "Intitul\u00e9",    sortable: true,  minWidth: 180 },
-                            { id: "description", label: "Description",  sortable: true,  minWidth: 200 },
-                            { id: "cle",         label: "API KEY",      sortable: false, minWidth: 220 },
-                            { id: "actions",     label: "Actions",     sortable: false, minWidth: 200, render: (user) => (
-                                <div style={{ display: "flex", gap: "6px" }}>
+                            { id: "name",        label: "Intitul\u00e9",    sortable: true,  minWidth: 180, largeurTelephone: "38%" },
+                            { id: "description", label: "Description",  sortable: true,  minWidth: 200, replierTelephone: true },
+                            { id: "cle",         label: "API KEY",      sortable: false, minWidth: 220, render: (k) => (
+                                // Téléphone : la clé entière, coupée où il faut pour passer à la ligne
+                                <span className="telephone:break-all">{k.cle}</span>
+                            )},
+                            { id: "actions",     label: "Actions",     sortable: false, minWidth: 200, largeurTelephone: 80, render: (user) => (<>
+                                {/* Téléphone : un seul bouton ⋮ ; les pastilles restent au-dessus de 600 px */}
+                                <IconButton className="hidden telephone:inline-flex" aria-label="Actions" onClick={(e) => { e.stopPropagation(); setMenuActions({ anchor: e.currentTarget, cle: user }); }}><MoreVertIcon /></IconButton>
+                                <div className="telephone:hidden" style={{ display: "flex", gap: "6px" }}>
                                     <Chip label="Régénérer" size="small" onClick={(e) => handleDisabledModal(e, user.id)} />
                                     <Chip label="Supprimer" size="small" color="error" onClick={(e) => handleDisabledModal(e, user.id, true)} />
                                 </div>
-                            )},
+                            </>)},
                         ]}
                         searchFields={["name", "description", "cle"]}
                         defaultSort="name"
@@ -370,10 +384,16 @@ const ApiKey = (props) => {
                         extraFields={[{ label: "API Key", render: (k) => k.cle || "-" }]}
                         onDelete={(user) => handleDisabledModal({ stopPropagation: () => {} }, user.id, true)} />
                 )}
+                <Menu anchorEl={menuActions.anchor} open={!!menuActions.anchor} onClose={fermerMenu}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }}
+                    PaperProps={{ sx: { borderRadius: "10px", minWidth: 190 } }}>
+                    <MenuItem onClick={(e) => { const k = menuActions.cle; fermerMenu(); handleDisabledModal(e, k.id); }}><ListItemIcon><AutorenewIcon fontSize="small" color="primary" /></ListItemIcon>Régénérer</MenuItem>
+                    <MenuItem onClick={(e) => { const k = menuActions.cle; fermerMenu(); handleDisabledModal(e, k.id, true); }}><ListItemIcon><DeleteIcon fontSize="small" color="error" /></ListItemIcon>Supprimer</MenuItem>
+                </Menu>
             </div>
 
-            <Dialog open={confirmModal.open} onClose={() => { if (!confirmModal.loading) setConfirmModal({ open: false, id: null, isDeleted: false, loading: false }); }} fullWidth maxWidth="xs" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-                <div style={{ background: confirmModal.isDeleted ? "linear-gradient(135deg, var(--gpr-primary-dark, #003d62) 0%, var(--gpr-primary, #005081) 100%)" : "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <Dialog open={confirmModal.open} onClose={() => { if (!confirmModal.loading) setConfirmModal({ open: false, id: null, isDeleted: false, loading: false }); }} fullWidth maxWidth="xs" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
+                <div className="telephone:px-4 telephone:py-3.5" style={{ background: confirmModal.isDeleted ? "linear-gradient(135deg, var(--gpr-primary-dark, #003d62) 0%, var(--gpr-primary, #005081) 100%)" : "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                             {confirmModal.isDeleted ? <DeleteIcon style={{ color: "#fff", fontSize: 20 }} /> : <AutorenewIcon style={{ color: "#fff", fontSize: 20 }} />}
@@ -382,12 +402,12 @@ const ApiKey = (props) => {
                     </div>
                     <IconButton onClick={() => setConfirmModal({ open: false, id: null, isDeleted: false, loading: false })} disabled={confirmModal.loading} size="small" style={{ background: "rgba(255,255,255,0.15)", color: "#fff", borderRadius: 8 }}><CloseIcon style={{ fontSize: 16 }} /></IconButton>
                 </div>
-                <DialogContent sx={{ p: 3 }}>
+                <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
                     <Typography sx={{ fontSize: 14, color: "#475569" }}>
                         {confirmModal.isDeleted ? "Voulez-vous vraiment supprimer cette clé API ? Cette action est irréversible." : "Voulez-vous vraiment régénérer cette clé API ? La clé actuelle sera invalidée."}
                     </Typography>
                 </DialogContent>
-                <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                <DialogActions className="telephone:px-4 telephone:[&>*]:ml-0 telephone:[&_button]:flex-1 telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                     <Button onClick={() => setConfirmModal({ open: false, id: null, isDeleted: false, loading: false })} disabled={confirmModal.loading} variant="outlined" sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b", fontWeight: 600, px: 3 }}>Annuler</Button>
                     <LoadingButton onClick={handleConfirmAction} loading={confirmModal.loading} loadingPosition="start" startIcon={confirmModal.isDeleted ? <DeleteIcon style={{ fontSize: 15 }} /> : <AutorenewIcon style={{ fontSize: 15 }} />} variant="contained" color={confirmModal.isDeleted ? "error" : "primary"}
                         sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, px: 3, background: confirmModal.isDeleted ? "linear-gradient(135deg, var(--gpr-primary-dark, #003d62), var(--gpr-primary, #005081))" : "linear-gradient(135deg, var(--gpr-primary-dark, #003d62), var(--gpr-primary, #005081))", "&:hover": { background: confirmModal.isDeleted ? "var(--gpr-primary-dark, #003d62)" : "var(--gpr-primary-dark, #003d62)" }, "&.Mui-disabled": { opacity: 0.6 } }}>

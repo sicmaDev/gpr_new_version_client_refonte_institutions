@@ -48,9 +48,9 @@ const STYLE_CONTENU = `
 `;
 
 const CarteEtape = ({ step, currentStep, total }) => (
-  <div className="max-[1200px]:px-5 max-[1200px]:pt-5 max-[600px]:px-3 max-[600px]:pt-3" style={{ padding: "24px 28px 0" }}>
+  <div className="sous-1200:px-5 sous-1200:pt-5 telephone:px-3 telephone:pt-3" style={{ padding: "24px 28px 0" }}>
     <div
-      className="max-[600px]:px-3.5 max-[600px]:py-3 max-[600px]:mb-3 max-[600px]:gap-2.5"
+      className="telephone:px-3.5 telephone:py-3 telephone:mb-3 telephone:gap-2.5"
       style={{
         background: "white", borderRadius: 16, padding: "16px 22px",
         border: "1px solid #e5e7eb", marginBottom: 20,
@@ -81,7 +81,7 @@ const CarteEtape = ({ step, currentStep, total }) => (
 );
 
 const OngletBrouillons = ({ draftsContent, draftCount }) => (
-  <div className="max-[600px]:p-3" style={{ flex: 1, padding: 24, display: "flex", flexDirection: "column" }}>
+  <div className="telephone:p-3" style={{ flex: 1, padding: 24, display: "flex", flexDirection: "column" }}>
     {draftsContent ?? (
       <div style={{ textAlign: "center", padding: 60, color: "#94a3b8" }}>
         <FolderCopyOutlinedIcon style={{ fontSize: 48, marginBottom: 12, opacity: 0.4 }} />
@@ -133,15 +133,15 @@ const WizardLayout = ({
       {activeTab === "drafts" ? (
         <OngletBrouillons draftsContent={draftsContent} draftCount={draftCount} />
       ) : (
-        <div className="grid grid-cols-[280px_1fr] max-[1200px]:grid-cols-[240px_1fr] max-[900px]:grid-cols-1" style={{ flex: 1, overflow: "hidden" }}>
+        <div className="grid grid-cols-[280px_1fr] sous-1200:grid-cols-[240px_1fr] tablette:grid-cols-1" style={{ flex: 1, overflow: "hidden" }}>
           <WizardEtapes steps={steps} currentStep={currentStep} pct={pct} apercu={apercu} />
 
           <div style={{ display: "flex", flexDirection: "column", overflowY: "auto", minWidth: 0 }}>
             <CarteEtape step={step} currentStep={currentStep} total={steps.length} />
 
-            <div className="max-[1200px]:px-5 max-[1200px]:pb-5 max-[600px]:px-3 max-[600px]:pb-3" style={{ flex: 1, padding: "0 28px 24px" }}>
+            <div className="sous-1200:px-5 sous-1200:pb-5 telephone:px-3 telephone:pb-3" style={{ flex: 1, padding: "0 28px 24px" }}>
               <style>{STYLE_CONTENU}</style>
-              <div className="wz-content max-[600px]:px-3.5 max-[600px]:py-4 max-[600px]:rounded-xl" style={{
+              <div className="wz-content telephone:px-3.5 telephone:py-4 telephone:rounded-xl" style={{
                 background: "white", borderRadius: 16, padding: "24px",
                 border: "1px solid #e5e7eb",
                 boxShadow: "0 1px 3px rgba(0,0,0,0.04)",

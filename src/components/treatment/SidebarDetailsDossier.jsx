@@ -45,16 +45,17 @@ const SidebarDetailsDossier = ({
   ].filter(r => r.value);
 
   return (
-    <div style={{ background: '#fff', borderRadius: 16, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+    // Même carte et même en-tête que « Informations client » et « Actions disponibles »
+    <div className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)' }}>
       <button
         onClick={onToggle}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left', borderRadius: 16 }}
+        className="w-full flex items-center gap-3 p-4 bg-transparent border-0 cursor-pointer text-left"
       >
-        <div style={{ width: 32, height: 32, borderRadius: 9, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-100">
           <FolderSharedIcon style={{ fontSize: 17, color: '#64748b' }} />
         </div>
-        <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700, color: '#1e293b' }}>Détails du dossier</span>
-        <span style={{ fontSize: 10, color: '#94a3b8' }}>{isOpen ? '▲' : '▼'}</span>
+        <span className="flex-1 text-[13.5px] font-semibold text-slate-800">Détails du dossier</span>
+        <span className="text-slate-400 text-[11px]">{isOpen ? '▲' : '▼'}</span>
       </button>
 
       {isOpen && (

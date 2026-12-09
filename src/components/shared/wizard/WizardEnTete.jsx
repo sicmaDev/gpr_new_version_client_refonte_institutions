@@ -15,22 +15,22 @@ const TABS = [
 const WizardEnTete = ({ title, subtitle, onBack, hasDraft, draftCount, activeTab, onTabChange }) => (
   <>
     <div
-      className="flex items-center gap-3 max-[600px]:items-start max-[600px]:gap-2.5 max-[600px]:p-3"
+      className="flex items-center gap-3 telephone:items-start telephone:gap-2.5 telephone:p-3"
       style={{ background: "white", borderBottom: "1px solid #e5e7eb", padding: "14px 24px", flexShrink: 0 }}
     >
       <IconButton size="small" onClick={onBack} sx={{ color: "#374151", mr: 0.5 }}>
         <ArrowBackIosNewIcon fontSize="small" />
       </IconButton>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="max-[600px]:text-[15px] max-[600px]:whitespace-nowrap max-[600px]:overflow-hidden max-[600px]:text-ellipsis max-[600px]:pt-1"
+        <div className="telephone:text-[15px] telephone:whitespace-nowrap telephone:overflow-hidden telephone:text-ellipsis telephone:pt-1"
           style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>
           {title}
         </div>
-        {subtitle && <div className="max-[600px]:text-[11.5px]" style={{ fontSize: 12, color: "#94a3b8", marginTop: 1 }}>{subtitle}</div>}
+        {subtitle && <div className="telephone:text-[11.5px]" style={{ fontSize: 12, color: "#94a3b8", marginTop: 1 }}>{subtitle}</div>}
       </div>
       {hasDraft && (
         <span
-          className="max-[600px]:bg-transparent max-[600px]:border-0 max-[600px]:p-0 max-[600px]:mt-2 max-[600px]:text-[11.5px]"
+          className="telephone:bg-transparent telephone:border-0 telephone:p-0 telephone:mt-2 telephone:text-[11.5px]"
           style={{
             fontSize: 11, fontWeight: 600, color: "#d97706",
             background: "#fef3c7", border: "1px solid #fde68a",
@@ -40,12 +40,12 @@ const WizardEnTete = ({ title, subtitle, onBack, hasDraft, draftCount, activeTab
         >
           <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#f59e0b", flexShrink: 0 }} />
           {/* « Brouillon » seul sous 420 px pour que le titre tienne sur une ligne */}
-          Brouillon<span className="max-[420px]:hidden">&nbsp;en cours</span>
+          Brouillon<span className="sous-420:hidden">&nbsp;en cours</span>
         </span>
       )}
     </div>
 
-    <div className="max-[600px]:px-0" style={{ background: "white", borderBottom: "1px solid #e5e7eb", padding: "0 24px" }}>
+    <div className="telephone:px-0" style={{ background: "white", borderBottom: "1px solid #e5e7eb", padding: "0 24px" }}>
       <div style={{ display: "flex" }}>
         {TABS.map(tab => {
           const active = activeTab === tab.key;
@@ -54,7 +54,7 @@ const WizardEnTete = ({ title, subtitle, onBack, hasDraft, draftCount, activeTab
             <button
               key={tab.key}
               onClick={() => onTabChange?.(tab.key)}
-              className="max-[600px]:flex-1 max-[600px]:justify-center max-[600px]:px-1.5 max-[600px]:text-[12.5px]"
+              className="telephone:flex-1 telephone:justify-center telephone:px-1.5 telephone:text-[12.5px]"
               style={{
                 display: "flex", alignItems: "center", gap: 7,
                 padding: "12px 18px", border: "none", background: "transparent",

@@ -250,7 +250,7 @@ const Email = (props) => {
     const incoherence = incoherencePortChiffrement(props.port, security);
 
     return (
-        <div className="card-panel pb-5">
+        <div className="card-panel pb-5 tablette:m-0 tablette:p-4 telephone:p-3">
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}>
                 <Box sx={{ width: 38, height: 38, borderRadius: 2, background: "#EEF2FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <MailOutlineIcon sx={{ color: "var(--gpr-primary, #005081)", fontSize: 20 }} />
@@ -261,23 +261,23 @@ const Email = (props) => {
                 </Box>
             </Box>
 
-            <Box component="form" id="accountForm" onSubmit={handleSubmit} sx={{ mt: 3 }}>
+            <Box component="form" id="accountForm" onSubmit={handleSubmit} sx={{ mt: 3, "@media (max-width: 600px)": { mt: 2 } }}>
                 <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2.5 }}>
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <SectionTitle icon={DnsIcon} title="Serveur" subtitle="host, port" />
                         <Box>
                             <label style={labelStyle}>Serveur (Host) <FieldCheck valid={validHost} /></label>
-                            <input value={props.host || ""} onChange={(e) => props.hostChanged(e.target.value)} placeholder="Ex: smtp.gmail.com"
+                            <input className="telephone:text-base" value={props.host || ""} onChange={(e) => props.hostChanged(e.target.value)} placeholder="Ex: smtp.gmail.com"
                                 style={inputStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                         <Box>
                             <label style={labelStyle}>Port <FieldCheck valid={validPort} /></label>
-                            <input value={props.port || ""} onChange={(e) => props.portChanged(e.target.value)} placeholder="Ex: 465"
+                            <input className="telephone:text-base" value={props.port || ""} onChange={(e) => props.portChanged(e.target.value)} placeholder="Ex: 465"
                                 style={inputStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                         <Box>
                             <label style={labelStyle}>Chiffrement de la connexion</label>
-                            <select value={security} onChange={(e) => handleSecurityChange(e.target.value)} className="browser-default"
+                            <select value={security} onChange={(e) => handleSecurityChange(e.target.value)} className="browser-default telephone:text-base"
                                 style={{ ...inputStyle(false), paddingTop: 0, paddingBottom: 0 }}>
                                 <option value="SSL">SSL/TLS (port 465)</option>
                                 <option value="STARTTLS">STARTTLS (port 587)</option>
@@ -306,13 +306,13 @@ const Email = (props) => {
                         <SectionTitle icon={LockOutlinedIcon} title="Authentification" subtitle="utilisateur, mot de passe" />
                         <Box>
                             <label style={labelStyle}>Utilisateur mail (User) <FieldCheck valid={validUser} /></label>
-                            <input value={props.user || ""} onChange={(e) => props.userChanged(e.target.value)} placeholder="Ex: contact@domaine.com"
+                            <input className="telephone:text-base" value={props.user || ""} onChange={(e) => props.userChanged(e.target.value)} placeholder="Ex: contact@domaine.com"
                                 style={inputStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                         <Box>
                             <label style={labelStyle}>Mot de Passe (Password) <FieldCheck valid={validPassword} /></label>
                             <Box sx={{ position: "relative" }}>
-                                <input type={showPassword ? "text" : "password"} value={authRequired ? (props.password || "") : ""} onChange={(e) => props.passwordChanged(e.target.value)} placeholder={configExistante ? "Laisser vide pour garder le mot de passe actuel" : "••••••••"}
+                                <input className="telephone:text-base" type={showPassword ? "text" : "password"} value={authRequired ? (props.password || "") : ""} onChange={(e) => props.passwordChanged(e.target.value)} placeholder={configExistante ? "Laisser vide pour garder le mot de passe actuel" : "••••••••"}
                                     disabled={!authRequired}
                                     style={{ ...inputStyle(false), paddingRight: 40, ...(authRequired ? {} : { background: "#f1f5f9" }) }} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                                 <IconButton onClick={toggleShowPassword} size="small" sx={{ position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)" }}>
@@ -338,8 +338,9 @@ const Email = (props) => {
                     position: "sticky", bottom: 0, zIndex: 5, mt: 3, pt: 2, pb: 1,
                     display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 2,
                     background: "rgba(255,255,255,0.92)", backdropFilter: "blur(6px)", borderTop: "1px solid #e2e8f0",
+                    "@media (max-width: 600px)": { flexWrap: "wrap", gap: 1, pt: 1.5, "& .MuiButton-root": { flex: 1, height: 42, px: 1.5 } },
                 }}>
-                    <Typography sx={{ fontSize: 12, color: "#94a3b8", mr: "auto" }}>
+                    <Typography sx={{ fontSize: 12, color: "#94a3b8", mr: "auto", "@media (max-width: 600px)": { flexBasis: "100%", mr: 0 } }}>
                         Les champs marqués d'un <CheckCircleIcon sx={{ fontSize: 12, color: "#16a34a", verticalAlign: "middle" }} /> sont valides
                     </Typography>
                     <LoadingButton
@@ -364,8 +365,8 @@ const Email = (props) => {
             </Box>
 
             {/* ── Modal test ── */}
-            <Dialog open={showTestModal} onClose={() => setShowTestModal(false)} fullWidth maxWidth="sm" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-                <div style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <Dialog open={showTestModal} onClose={() => setShowTestModal(false)} fullWidth maxWidth="sm" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
+                <div className="telephone:px-4 telephone:py-3.5" style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                             <ForwardToInboxOutlined style={{ color: "#fff", fontSize: 20 }} />
@@ -379,26 +380,26 @@ const Email = (props) => {
                         <CloseIcon style={{ fontSize: 16 }} />
                     </IconButton>
                 </div>
-                <DialogContent sx={{ p: 3 }}>
+                <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <Box>
                             <label style={labelStyle}>Email</label>
-                            <input type="email" defaultValue={to} onChange={(e) => setTo(e.target.value)} placeholder="destinataire@domaine.com"
+                            <input className="telephone:text-base" type="email" defaultValue={to} onChange={(e) => setTo(e.target.value)} placeholder="destinataire@domaine.com"
                                 style={inputStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                         <Box>
                             <label style={labelStyle}>Objet</label>
-                            <input defaultValue={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Objet du message"
+                            <input className="telephone:text-base" defaultValue={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Objet du message"
                                 style={inputStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                         <Box>
                             <label style={labelStyle}>Message</label>
-                            <textarea defaultValue={message} onChange={(e) => setMessage(e.target.value)} placeholder="Contenu du message"
+                            <textarea className="telephone:text-base" defaultValue={message} onChange={(e) => setMessage(e.target.value)} placeholder="Contenu du message"
                                 style={textareaStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                     </Box>
                 </DialogContent>
-                <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                <DialogActions className="telephone:px-4 telephone:[&>*]:ml-0 telephone:[&_button]:flex-1 telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                     <Button onClick={() => setShowTestModal(false)} variant="outlined"
                         sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b", fontWeight: 600, px: 3 }}>
                         Fermer

@@ -7,7 +7,7 @@ const QuotaUtilisateurs = ({ utilises, total, pct }) => {
   const couleur = atteint ? '#dc2626' : '#d97706';
   const restants = Math.max(0, total - utilises);
   return (
-    <div className="flex flex-wrap items-center gap-4 max-[600px]:gap-3 mb-5 max-[600px]:mb-4" style={{
+    <div className="flex flex-wrap items-center gap-4 telephone:gap-3 mb-5 telephone:mb-4" style={{
       padding: '14px 18px',
       background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12,
       boxShadow: '0 1px 3px rgba(15,23,42,.06)',
@@ -29,7 +29,7 @@ const QuotaUtilisateurs = ({ utilises, total, pct }) => {
           {pct}% de votre licence utilisés. {atteint ? 'Aucun nouveau compte possible.' : `Il reste ${restants} compte${restants > 1 ? 's' : ''}.`}
         </div>
       </div>
-      <div className="max-[600px]:w-full" style={{ textAlign: 'center', flexShrink: 0 }}>
+      <div className="telephone:w-full" style={{ textAlign: 'center', flexShrink: 0 }}>
         <a href="mailto:info@sicmagroup.com" style={{
           display: 'inline-block', padding: '8px 14px', borderRadius: 8, fontSize: 12.5, fontWeight: 600, textDecoration: 'none',
           ...(atteint ? { background: couleur, color: '#fff', border: `1px solid ${couleur}` } : { color: '#b45309', border: `1px solid ${couleur}` }),

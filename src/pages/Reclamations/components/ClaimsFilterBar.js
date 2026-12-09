@@ -4,6 +4,7 @@ import { STATUS_CONFIG } from "./ClaimStatusBadge";
 
 /**
  * Barre de filtres rapides par statut (chips cliquables avec comptage)
+ * Sous 900 px : une seule liste déroulante (couleurs du statut choisi), comme PastillesFiltre sur les autres listes.
  */
 
 const FILTER_BUTTONS = [
@@ -74,6 +75,7 @@ const ClaimsFilterBar = ({ items = [], activeFilter, onFilterChange }) => {
                 color: activeColor,
                 borderColor: activeBorder,
               },
+              "@media (max-width: 900px)": { display: "none" },
             }}
           >
             <Typography
@@ -102,6 +104,30 @@ const ClaimsFilterBar = ({ items = [], activeFilter, onFilterChange }) => {
           </ButtonBase>
         );
       })}
+      {/* « browser-default » : sinon Materialize masque les listes déroulantes natives ; « && » : règle plus forte que Materialize */}
+      <Box
+        component="select"
+        className="browser-default"
+        aria-label="Filtrer la liste"
+        value={activeFilter}
+        onChange={(e) => onFilterChange(e.target.value)}
+        sx={{
+          "&&": { display: "none" },
+          "@media (max-width: 900px)": {
+            "&&": {
+              display: "block", width: "100%", height: 36, padding: "0 14px",
+              border: `1.5px solid ${STATUS_CONFIG[activeFilter]?.border || "#93C5FD"}`, borderRadius: "20px",
+              backgroundColor: STATUS_CONFIG[activeFilter]?.bg || "#EFF6FF",
+              color: STATUS_CONFIG[activeFilter]?.color || "#1D4ED8",
+              fontWeight: 700, fontSize: "0.8rem", cursor: "pointer",
+            },
+          },
+        }}
+      >
+        {FILTER_BUTTONS.filter((btn) => btn.value === "ALL" || counts[btn.value]).map((btn) => (
+          <option key={btn.value} value={btn.value}>{`${btn.label} (${counts[btn.value] || 0})`}</option>
+        ))}
+      </Box>
     </Box>
   );
 };

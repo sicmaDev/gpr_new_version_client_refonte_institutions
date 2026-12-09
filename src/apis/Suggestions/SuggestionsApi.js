@@ -45,7 +45,8 @@ export const listeTousStatuts = async (props) => {
             'Authorization': "Bearer " + loadItemFromSessionStorage('token')
         },
     };
-    await axios(config)
+    // Renvoie la liste, ou null si le chargement a échoué (la page affiche alors un message)
+    return axios(config)
         .then(async function (response) {
             // console.log("response.data.content",response.data.content)
             // Fusionne avec les suggestions capturées localement (online ou
@@ -58,8 +59,8 @@ export const listeTousStatuts = async (props) => {
             return merged
         })
         .catch(function (error) {
-            // console.log('errreuapisuggesition',error)
-            return error;
+            console.error("Liste de toutes les suggestions :", error);
+            return null;
         });
 }
 

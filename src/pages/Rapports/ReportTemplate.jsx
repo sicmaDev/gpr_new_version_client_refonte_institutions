@@ -305,8 +305,9 @@ const ReportTemplate = (props) => {
   }
 
   /* ── Mode normal ── */
+  // Téléphone : « Template : » et la liste sur une ligne, Nouveau / Modifier dessous à parts égales.
   return (
-    <div style={{
+    <div className="telephone:px-3 telephone:py-2.5 telephone:gap-2" style={{
       background: "#fff", borderRadius: 16,
       boxShadow: "0 4px 20px rgba(0,0,0,0.07)",
       padding: "12px 20px", marginBottom: 16,
@@ -316,7 +317,7 @@ const ReportTemplate = (props) => {
         Template :
       </span>
 
-      <div style={{ flex: "1 1 200px", minWidth: 160 }}>
+      <div className="telephone:basis-0 telephone:min-w-0" style={{ flex: "1 1 200px", minWidth: 160 }}>
         <Select
           fullWidth
           size="small"
@@ -366,8 +367,9 @@ const ReportTemplate = (props) => {
         </Select>
       </div>
 
-      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+      <div className="telephone:basis-full" style={{ display: "flex", gap: 8, alignItems: "center" }}>
         <button
+          className="telephone:flex-1 telephone:justify-center"
           onClick={() =>
             props.setTmpState({
               showForm: true,
@@ -388,6 +390,7 @@ const ReportTemplate = (props) => {
 
         {isEditable && (
           <button
+            className="telephone:flex-1 telephone:justify-center"
             onClick={() =>
               props.setTmpState({
                 showForm: true,

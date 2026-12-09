@@ -2,18 +2,13 @@ import React, { useState, useMemo } from "react";
 import {
   Box, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, TableSortLabel, TablePagination,
-  InputAdornment, TextField, Paper, Tooltip,
+  InputAdornment, TextField, Paper,
   Select, MenuItem, FormControl,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import FilterListIcon from "@mui/icons-material/FilterList";
-import WarningAmberIcon from "@mui/icons-material/WarningAmber";
-import ForumIcon from "@mui/icons-material/Forum";
-import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
-import ClaimStatusBadge from "./ClaimStatusBadge";
-import ClaimGravityBadge from "./ClaimGravityBadge";
-import { formatDate } from "../../../Utils/utils";
-import SlaBadge from "../../../components/shared/SlaBadge";
+import ClaimsTableRow, { getGravity } from "./ClaimsTableRow";
+import { cadreTableauSx, rechercheSx, listeFiltreSx, paginationSx } from "./claimsTableLargeurs";
 
 const STATUS_OPTIONS = [
   { value: "", label: "Tous les statuts" },
@@ -46,33 +41,17 @@ const selectSx = {
   "& .MuiSelect-select": { py: "7px" },
 };
 
+// Libellés : les parties ct-* n'apparaissent que lorsque les colonnes sont regroupées (claimsTableLargeurs.js)
 const COLUMNS = [
-  { id: "code", label: "Code client", sortable: true, minWidth: 120 },
+  { id: "code", sortable: true, minWidth: 120,
+    label: <><span className="ct-libelle-code">Code client</span><span className="ct-libelle-dossier">Dossier</span></> },
   { id: "objet", label: "Objet / Catégorie", sortable: false, minWidth: 160 },
   { id: "client", label: "Client", sortable: true, minWidth: 150 },
-  { id: "status", label: "Statut", sortable: true, minWidth: 120 },
+  { id: "status", label: <>Statut<span className="ct-plus-tablette"> / Gravité</span></>, sortable: true, minWidth: 120 },
   { id: "gravity", label: "Gravité", sortable: true, minWidth: 100 },
-  { id: "date", label: "Enregistrée le", sortable: true, minWidth: 130 },
+  { id: "date", label: <>Enregistrée le<span className="ct-plus-tablette"> / Délai</span></>, sortable: true, minWidth: 130 },
   { id: "alert", label: "Délai", sortable: true, minWidth: 90 },
 ];
-
-const getGravity = (claim, mode, objets) => {
-  try {
-    if (mode === 1) return claim.objet?.risqueLevel;
-    if (claim.id && claim.collectionChannel) return claim.objet?.risqueLevel;
-    const found = objets?.find((e) => e.id === claim.objetId);
-    return found?.risqueLevel;
-  } catch (_) { return null; }
-};
-
-const getObjet = (claim, mode, objets) => {
-  try {
-    if (mode === 1) return { libelle: claim.objet?.libelle, categorie: claim.objet?.categorie?.libelle };
-    if (claim.id && claim.collectionChannel) return { libelle: claim.objet?.libelle, categorie: claim.objet?.categorie?.libelle };
-    const found = objets?.find((e) => e.id === claim.objetId);
-    return { libelle: found?.libelle, categorie: found?.categorie?.libelle };
-  } catch (_) { return { libelle: "-", categorie: "" }; }
-};
 
 const ClaimsTable = ({ items = [], mode, objets, onRowClick, statusOptions, currentUser, showTransmitted = true, showStatusIcons = true }) => {
   const resolvedStatusOptions = statusOptions || STATUS_OPTIONS;
@@ -151,7 +130,7 @@ const ClaimsTable = ({ items = [], mode, objets, onRowClick, statusOptions, curr
             ),
           }}
           sx={{
-            flex: 1, minWidth: 220,
+            flex: 1, minWidth: 220, ...rechercheSx,
             "& .MuiOutlinedInput-root": {
               borderRadius: "10px",
               fontSize: "0.85rem",
@@ -164,7 +143,7 @@ const ClaimsTable = ({ items = [], mode, objets, onRowClick, statusOptions, curr
           }}
         />
 
-        <FormControl size="small" sx={{ minWidth: 160 }}>
+        <FormControl size="small" sx={{ minWidth: 160, ...listeFiltreSx }}>
           <Select
             value={filterStatus}
             onChange={(e) => { setFilterStatus(e.target.value); setPage(0); }}
@@ -180,7 +159,7 @@ const ClaimsTable = ({ items = [], mode, objets, onRowClick, statusOptions, curr
           </Select>
         </FormControl>
 
-        <FormControl size="small" sx={{ minWidth: 150 }}>
+        <FormControl size="small" sx={{ minWidth: 150, ...listeFiltreSx }}>
           <Select
             value={filterGravity}
             onChange={(e) => { setFilterGravity(e.target.value); setPage(0); }}
@@ -202,7 +181,7 @@ const ClaimsTable = ({ items = [], mode, objets, onRowClick, statusOptions, curr
         sx={{
           border: "1px solid #F1F5F9",
           borderRadius: "14px",
-          overflow: "hidden",
+          ...cadreTableauSx,
         }}
       >
         <Table size="small" stickyHeader>
@@ -211,6 +190,7 @@ const ClaimsTable = ({ items = [], mode, objets, onRowClick, statusOptions, curr
               {COLUMNS.map((col) => (
                 <TableCell
                   key={col.id}
+                  className={`ct-col-${col.id}`}
                   sx={{
                     minWidth: col.minWidth,
                     backgroundColor: "#F8FAFC",
@@ -251,125 +231,18 @@ const ClaimsTable = ({ items = [], mode, objets, onRowClick, statusOptions, curr
                 </TableCell>
               </TableRow>
             ) : (
-              paginated.map((claim, idx) => {
-                const gravity = getGravity(claim, mode, objets);
-                const objet = getObjet(claim, mode, objets);
-                const isOverdue = claim.retardDay <= 0 &&
-                  !["SATISFIED", "UNSATISFIED", "PARTIAL_SATISFIED", "LITIGATION"].includes(claim.status);
-                const isClosed = ["SATISFIED", "UNSATISFIED", "PARTIAL_SATISFIED", "CLASSED"].includes(claim.status);
-                const isAssignedToMe = claim.status === "AFFECTED" &&
-                  claim.treatmentAffectedTo &&
-                  (claim.treatmentAffectedTo.firstAndLastName === currentUser?.firstAndLastName || claim.treatmentAffectedTo.id === currentUser?.id);
-                // Une session collaborative n'a de sens que pendant le traitement actif :
-                // une fois le dossier traité (TREAT) ou clos, elle ne doit plus s'afficher
-                // dans les listes "mesure de satisfaction" / "assurance" / "liste générale".
-                const isPastTreatment = ["TREAT", "SATISFIED", "UNSATISFIED", "PARTIAL_SATISFIED", "LITIGATION", "CLASSED"].includes(claim.status);
-                const hasSession = claim.session && claim.session !== "" && !isPastTreatment;
-
-                return (
-                  <TableRow
-                    key={claim.id || idx}
-                    hover
-                    onClick={() => onRowClick && onRowClick(claim)}
-                    sx={{
-                      cursor: "pointer",
-                      transition: "background 0.15s",
-                      "&:hover": {
-                        backgroundColor: "#dfeffd !important",
-                      },
-                      "& td": {
-                        borderBottom: "1px solid #F1F5F9",
-                        py: 1.4,
-                        px: 2,
-                        fontSize: "0.83rem",
-                        color: "#334155",
-                        transition: "color 0.15s",
-                      },
-                    }}
-                  >
-                    {/* Code client */}
-                    <TableCell>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                        <span style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--gpr-primary, #005081)", fontFamily: "monospace" }}>
-                          {claim.codeClient || "-"}
-                        </span>
-                        {showStatusIcons && isAssignedToMe && (
-                          <Tooltip title="Vous êtes assigné à cette réclamation">
-                            <AlternateEmailIcon sx={{ fontSize: 15, color: "#DC2626" }} />
-                          </Tooltip>
-                        )}
-                        {showStatusIcons && hasSession && (
-                          <Tooltip title="Session collaborative ouverte">
-                            <ForumIcon sx={{ fontSize: 15, color: "#DC2626" }} />
-                          </Tooltip>
-                        )}
-                      </Box>
-                    </TableCell>
-
-                    {/* Objet */}
-                    <TableCell>
-                      <Box>
-                        <span style={{
-                          display: "block", fontWeight: 600, fontSize: "0.82rem",
-                          color: "#0F172A", maxWidth: 180, overflow: "hidden",
-                          textOverflow: "ellipsis", whiteSpace: "nowrap"
-                        }}>
-                          {objet.libelle || "-"}
-                        </span>
-                        {objet.categorie && (
-                          <span style={{ fontSize: "0.72rem", color: "#94A3B8" }}>
-                            {objet.categorie}
-                          </span>
-                        )}
-                      </Box>
-                    </TableCell>
-
-                    {/* Client */}
-                    <TableCell>
-                      <Box>
-                        <span style={{ fontWeight: 600, display: "block", fontSize: "0.82rem" }}>
-                          {claim.clientFirstAndLastName || <em>Anonyme</em>}
-                        </span>
-                        <span style={{ fontSize: "0.72rem", color: "#94A3B8" }}>
-                          {claim.codeClient}
-                        </span>
-                      </Box>
-                    </TableCell>
-
-                    {/* Statut */}
-                    <TableCell><ClaimStatusBadge status={claim.status} /></TableCell>
-
-                    {/* Gravité */}
-                    <TableCell>
-                      <ClaimGravityBadge gravity={gravity} transmitted={showTransmitted && (claim.transmitted === "true" || claim.transmitted === true)} />
-                    </TableCell>
-
-                    {/* Date */}
-                    <TableCell>
-                      <span style={{ fontSize: "0.80rem", color: "#475569", whiteSpace: "nowrap" }}>
-                        {claim.createdAt
-                          ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(claim.createdAt))
-                          : "-"}
-                      </span>
-                    </TableCell>
-
-                    {/* Délai */}
-                    <TableCell>
-                      {claim.sla ? (
-                        <SlaBadge sla={claim.sla} />
-                      ) : isClosed ? (
-                        <span style={{ color: "#CBD5E1", fontSize: "0.78rem" }}>-</span>
-                      ) : isOverdue ? (
-                        <WarningAmberIcon sx={{ fontSize: 18, color: "#EF4444" }} />
-                      ) : (
-                        <span style={{ fontSize: "0.78rem", color: "#475569" }}>
-                          {claim.declenchedDate || "-"}
-                        </span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                );
-              })
+              paginated.map((claim, idx) => (
+                <ClaimsTableRow
+                  key={claim.id || idx}
+                  claim={claim}
+                  mode={mode}
+                  objets={objets}
+                  onRowClick={onRowClick}
+                  currentUser={currentUser}
+                  showTransmitted={showTransmitted}
+                  showStatusIcons={showStatusIcons}
+                />
+              ))
             )}
           </TableBody>
         </Table>
@@ -386,11 +259,7 @@ const ClaimsTable = ({ items = [], mode, objets, onRowClick, statusOptions, curr
         rowsPerPageOptions={[10, 15, 25, 50]}
         labelRowsPerPage="Lignes par page :"
         labelDisplayedRows={({ from, to, count }) => `${from}–${to} sur ${count}`}
-        sx={{
-          ".MuiTablePagination-toolbar": { fontSize: "0.8rem", color: "#64748B" },
-          ".MuiTablePagination-select": { fontSize: "0.8rem" },
-          ".MuiTablePagination-displayedRows": { fontSize: "0.8rem" },
-        }}
+        sx={paginationSx}
       />
     </Box>
   );

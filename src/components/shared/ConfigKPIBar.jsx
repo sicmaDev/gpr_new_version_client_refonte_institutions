@@ -34,7 +34,11 @@ const ConfigKPIBar = ({ items = [], kpis = [], chargement }) => {
         mb: 3,
         "@media (max-width: 1100px)": { gridTemplateColumns: "repeat(3, 1fr)" },
         "@media (max-width: 700px)":  { gridTemplateColumns: "repeat(2, 1fr)" },
-        "@media (max-width: 480px)":  { gridTemplateColumns: "1fr" },
+        // Téléphone : 2 par ligne (au lieu d'un seul) ; nombre impair : le premier (Total) prend toute la ligne
+        "@media (max-width: 600px)":  {
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1, mb: 2,
+          ...(kpis.length % 2 ? { "& > :first-of-type": { gridColumn: "1 / -1" } } : {}),
+        },
       }}
     >
       {kpis.map((kpi) => {
@@ -60,6 +64,7 @@ const ConfigKPIBar = ({ items = [], kpis = [], chargement }) => {
                   boxShadow: "0 4px 16px rgba(0,0,0,0.10)",
                   transform: "translateY(-2px)",
                 },
+                "@media (max-width: 600px)": { gap: 1.25, px: 1.5, py: 1.25, borderRadius: "12px", minWidth: 0 },
               }}
             >
               <Box
@@ -72,9 +77,10 @@ const ConfigKPIBar = ({ items = [], kpis = [], chargement }) => {
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
+                  "@media (max-width: 600px)": { width: 34, height: 34, borderRadius: "10px" },
                 }}
               >
-                <Icon sx={{ fontSize: 22, color: kpi.iconColor }} />
+                <Icon sx={{ fontSize: 22, color: kpi.iconColor, "@media (max-width: 600px)": { fontSize: 18 } }} />
               </Box>
               <Box>
                 <Typography
@@ -84,6 +90,7 @@ const ConfigKPIBar = ({ items = [], kpis = [], chargement }) => {
                     lineHeight: 1.1,
                     color: "#0F172A",
                     letterSpacing: "-0.5px",
+                    "@media (max-width: 600px)": { fontSize: "1.3rem" },
                   }}
                 >
                   <ValeurKpi valeur={count} chargement={chargement} couleur={kpi.borderColor} />
@@ -95,6 +102,7 @@ const ConfigKPIBar = ({ items = [], kpis = [], chargement }) => {
                     fontWeight: 500,
                     mt: 0.2,
                     lineHeight: 1.3,
+                    "@media (max-width: 600px)": { fontSize: "0.7rem" },
                   }}
                 >
                   {kpi.label}

@@ -4,6 +4,10 @@ import { v4 as uuidv4 } from "uuid";
 import { INSTITUTION_ADDRESS, INSTITUTION_AGREMENT, INSTITUTION_EMAIL, INSTITUTION_LOGO, INSTITUTION_NAME, INSTITUTION_TEL } from "./globals";
 let mode = loadItemFromLocalStorage("app-mode") !== undefined ? (loadItemFromLocalStorage("app-mode")) : undefined;
 
+// Formateurs créés une fois : en créer un par ligne coûtait environ 1 s pour 4 000 dossiers.
+const FORMAT_DATE = new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", day: "2-digit" });
+const FORMAT_DATE_HEURE = new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", day: "2-digit", hour: "numeric", minute: "numeric" });
+
 export const getExportHtml = (columns, records, without = []) => {
   try {
     // console.log(columns);
@@ -90,11 +94,7 @@ export const getExportHtml = (columns, records, without = []) => {
           }
         }
         if (columns[index].key === "createdAt") {
-          let createdAt = new Intl.DateTimeFormat("fr-FR", {
-            year: "numeric",
-            month: "long",
-            day: "2-digit",
-          }).format(new Date(record.createdAt));
+          let createdAt = FORMAT_DATE.format(new Date(record.createdAt));
           return (tableHtml += "<td>" + createdAt + "</td>");
         }
         if (columns[index].key === "client") {
@@ -298,11 +298,7 @@ export const getExportHtmlUser = (columns, records) => {
             "</span>");
         }
         if (columns[index].key === "createdAt") {
-          let createdAt = new Intl.DateTimeFormat("fr-FR", {
-            year: "numeric",
-            month: "long",
-            day: "2-digit",
-          }).format(new Date(record.createdAt));
+          let createdAt = FORMAT_DATE.format(new Date(record.createdAt));
           return (tableHtml += "<td>" + createdAt + "</td>");
         }
         return (tableHtml += "<td>" + record[columns[index].key] + "</td>");
@@ -563,13 +559,7 @@ export const getExportHtml2 = (columns, records, id = "") => {
           return (tableHtml += "<td>" + statusElt + "</td>");
         }
         if (column === "Enregistrer le") {
-          let createdAt = new Intl.DateTimeFormat("fr-FR", {
-            year: "numeric",
-            month: "long",
-            day: "2-digit",
-            hour: "numeric",
-            minute: "numeric"
-          }).format(new Date(record.createdAt));
+          let createdAt = FORMAT_DATE_HEURE.format(new Date(record.createdAt));
           return (tableHtml += "<td>" + createdAt + "</td>");
         }
         if (column === "Client") {
@@ -845,13 +835,7 @@ export const getExportHtml3 = (columns, records, id = "") => {
           return (tableHtml += "<td>" + statusElt + "</td>");
         }
         if (column === "Enregistrer le") {
-          let createdAt = new Intl.DateTimeFormat("fr-FR", {
-            year: "numeric",
-            month: "long",
-            day: "2-digit",
-            hour: "numeric",
-            minute: "numeric"
-          }).format(new Date(record.createdAt));
+          let createdAt = FORMAT_DATE_HEURE.format(new Date(record.createdAt));
           return (tableHtml += "<td>" + createdAt + "</td>");
         }
         if (column === "Client") {

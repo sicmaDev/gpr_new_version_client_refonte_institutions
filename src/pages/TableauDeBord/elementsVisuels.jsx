@@ -8,7 +8,7 @@ import { PieChart, Pie, Cell, Tooltip as RechartsTooltip } from 'recharts';
 const OMBRE_CARTE = '0 1px 2px rgba(0,0,0,0.05), 0 2px 8px rgba(0,0,0,0.04)';
 
 export const StatCard = ({ value, label, sub, inlineSub, IconComp, iconColor, iconBg, loading, progress }) => (
-  <div className="bg-white rounded-xl p-5 max-[600px]:p-4 border border-slate-100 flex-1 flex flex-col justify-between gap-3 min-w-0"
+  <div className="bg-white rounded-xl p-5 telephone:p-4 border border-slate-100 flex-1 flex flex-col justify-between gap-3 min-w-0"
     style={{ boxShadow: OMBRE_CARTE }}>
     <div className="flex items-start justify-between gap-2">
       <div className="text-[11px] font-bold text-slate-400 tracking-[0.8px] uppercase">{label}</div>
@@ -17,7 +17,7 @@ export const StatCard = ({ value, label, sub, inlineSub, IconComp, iconColor, ic
       </div>
     </div>
     <div>
-      <div className="text-[34px] max-[1200px]:text-[30px] max-[600px]:text-[28px] font-bold text-slate-900 leading-none">
+      <div className="text-[34px] sous-1200:text-[30px] telephone:text-[28px] font-bold text-slate-900 leading-none">
         {loading ? <CircularProgress size={24} style={{ color: iconColor }} /> : (value ?? '-')}
         {!loading && inlineSub && <span className="text-sm font-semibold text-slate-400 ml-1.5">{inlineSub}</span>}
       </div>
@@ -33,7 +33,7 @@ export const StatCard = ({ value, label, sub, inlineSub, IconComp, iconColor, ic
 
 export const Card = ({ children, style, className = '' }) => (
   <div
-    className={`bg-white rounded-xl p-5 max-[600px]:p-4 border border-slate-100 h-full min-w-0 ${className}`}
+    className={`bg-white rounded-xl p-5 telephone:p-4 border border-slate-100 h-full min-w-0 ${className}`}
     style={{ boxShadow: OMBRE_CARTE, ...style }}
   >
     {children}
@@ -52,9 +52,9 @@ export const CardHeader = ({ title, subtitle, action }) => (
 
 // Titre et sous-titre d'une page de tableau de bord
 export const EnTetePage = ({ titre, sousTitre }) => (
-  <div className="mb-6 max-[600px]:mb-4">
-    <h4 className="text-[22px] max-[600px]:text-[19px]" style={{ margin: '0 0 4px', fontWeight: 700, color: '#0f172a', lineHeight: 1.25 }}>{titre}</h4>
-    <p className="text-[13.5px] max-[600px]:text-[12.5px]" style={{ margin: 0, color: '#64748b', lineHeight: 1.45 }}>{sousTitre}</p>
+  <div className="mb-6 telephone:mb-4">
+    <h4 className="text-[22px] telephone:text-[19px]" style={{ margin: '0 0 4px', fontWeight: 700, color: '#0f172a', lineHeight: 1.25 }}>{titre}</h4>
+    <p className="text-[13.5px] telephone:text-[12.5px]" style={{ margin: 0, color: '#64748b', lineHeight: 1.45 }}>{sousTitre}</p>
   </div>
 );
 

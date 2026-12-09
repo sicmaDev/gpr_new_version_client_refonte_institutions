@@ -4,7 +4,7 @@ import { SENS } from "./couleursRapport";
 import { alpha, fmt } from "./graphiquesRapport";
 import { FOND_BENIN } from "./fondCarteBenin";
 import { ChargementRond } from "../../../components/shared/ChargementRond";
-import { LinearProgress, Tooltip } from "@mui/material";
+import { LinearProgress, Tooltip, useMediaQuery } from "@mui/material";
 
 // Cartographie des plaintes par agence (seul élément nouveau du rapport Global).
 // - Données : /api/v1/report/carte, avec le même filtre que le rapport ; le serveur applique le périmètre du rôle.
@@ -50,7 +50,7 @@ const CLASSES = ["vert", "orange", "rouge", "gris"];
 const COULEUR_CLASSE = { vert: SENS.vert, orange: SENS.orange, rouge: SENS.rouge, gris: GRIS };
 
 const POLICE = "'Segoe UI', system-ui, -apple-system, sans-serif";
-const TUILE = 256, HAUTEUR = 640;
+const TUILE = 256, HAUTEUR = 640; // hauteur sur ordinateur ; tablette 460, téléphone 340 (voir hauteur ci-dessous)
 const mx = (lon, z) => ((lon + 180) / 360) * TUILE * 2 ** z;
 const my = (lat, z) => { const s = Math.sin((lat * Math.PI) / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * TUILE * 2 ** z; };
 const volume = (a) => a.reclamations + a.denonciations + a.suggestions;
@@ -89,8 +89,8 @@ function Bulle({ a, x, y }) {
 export function CadreCarte({ titre, accent, onClose, loading = false, children }) {
   return (
     <div style={{ background: "#fff", borderRadius: 8, border: "1px solid #E9ECF1", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", display: "flex", flexDirection: "column", overflow: "hidden", marginBottom: 16, width: "100%" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 18px", borderBottom: `3px solid ${accent}`, background: "#FAFBFC" }}>
-        <span style={{ fontSize: 12.5, fontWeight: 700, color: "#374151", letterSpacing: "0.2px", textTransform: "uppercase" }}>{titre}</span>
+      <div className="tablette:px-3.5 tablette:py-2.5 telephone:px-3" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 18px", borderBottom: `3px solid ${accent}`, background: "#FAFBFC" }}>
+        <span className="telephone:text-[11.5px]" style={{ fontSize: 12.5, fontWeight: 700, color: "#374151", letterSpacing: "0.2px", textTransform: "uppercase" }}>{titre}</span>
         {onClose && <span onClick={onClose} style={{ cursor: "pointer", fontSize: 14, color: "#9CA3AF", lineHeight: 1 }}>✕</span>}
       </div>
       {loading ? (
@@ -106,7 +106,7 @@ export function CadreCarte({ titre, accent, onClose, loading = false, children }
       ) : (
         <div style={{ height: 3 }} />
       )}
-      <div style={{ padding: "16px 18px 12px", flex: 1 }}>{children}</div>
+      <div className="tablette:p-3.5 telephone:p-3" style={{ padding: "16px 18px 12px", flex: 1 }}>{children}</div>
     </div>
   );
 }
@@ -116,6 +116,8 @@ export function CarteRapport({ filtres, version, paysCode, chartRef, visible = t
   const [echecFond, setEchecFond] = useState(false);
   const [vue, setVue] = useState(null);
   const [bulle, setBulle] = useState(null);
+  const tablette = useMediaQuery("(max-width:900px)"), telephone = useMediaQuery("(max-width:600px)");
+  const hauteur = telephone ? 340 : tablette ? 460 : HAUTEUR;
   const [critereCle, setCritereCle] = useState("delai");
   const [classesVisibles, setClassesVisibles] = useState(() => new Set(CLASSES));
   const critere = CRITERES[critereCle];
@@ -155,20 +157,20 @@ export function CarteRapport({ filtres, version, paysCode, chartRef, visible = t
     setVue({ z, cx: (mx(B.minLon, z) + mx(B.maxLon, z)) / 2, cy: (my(B.minLat, z) + my(B.maxLat, z)) / 2 });
   }, [loc]);
   // Recadrage quand la carte devient visible (elle reste montée, masquée, sur les autres onglets).
-  useLayoutEffect(() => { if (visible) cadrer(); }, [cadrer, visible]);
+  useLayoutEffect(() => { if (visible) cadrer(); }, [cadrer, visible, hauteur]); // et quand la hauteur change
   useEffect(() => { tuilesChargees.current = { ok: 0, ko: 0 }; setEchecFond(false); }, [etat.tuilesUrl]);
 
   const W = zoneRef.current?.clientWidth || 600;
   const tuiles = [];
   if (vue && etat.tuilesUrl && !echecFond) {
-    const n = 2 ** vue.z, ox = vue.cx - W / 2, oy = vue.cy - HAUTEUR / 2;
+    const n = 2 ** vue.z, ox = vue.cx - W / 2, oy = vue.cy - hauteur / 2;
     for (let x = Math.floor(ox / TUILE); x <= Math.floor((ox + W) / TUILE); x++) {
-      for (let y = Math.max(0, Math.floor(oy / TUILE)); y <= Math.min(n - 1, Math.floor((oy + HAUTEUR) / TUILE)); y++) {
+      for (let y = Math.max(0, Math.floor(oy / TUILE)); y <= Math.min(n - 1, Math.floor((oy + hauteur) / TUILE)); y++) {
         tuiles.push({ cle: `${vue.z}/${x}/${y}`, x, y, src: etat.tuilesUrl.replace("{z}", vue.z).replace("{x}", ((x % n) + n) % n).replace("{y}", y) });
       }
     }
   }
-  const ox = vue ? vue.cx - W / 2 : 0, oy = vue ? vue.cy - HAUTEUR / 2 : 0;
+  const ox = vue ? vue.cx - W / 2 : 0, oy = vue ? vue.cy - hauteur / 2 : 0;
 
   const zoomer = (dz) => setVue((v) => { if (!v) return v; const z = Math.min(16, Math.max(3, v.z + dz)); const f = 2 ** (z - v.z); return { z, cx: v.cx * f, cy: v.cy * f }; });
   const debut = (e) => { if (e.target.closest("button, a")) return; glisse.current = { x: e.clientX, y: e.clientY }; setBulle(null); };
@@ -181,7 +183,7 @@ export function CarteRapport({ filtres, version, paysCode, chartRef, visible = t
   useImperativeHandle(chartRef, () => ({
     destroy: () => {},
     toBase64Image: () => {
-      const cv = document.createElement("canvas"), w = zoneRef.current?.clientWidth || 900, h = HAUTEUR, lh = 54;
+      const cv = document.createElement("canvas"), w = zoneRef.current?.clientWidth || 900, h = hauteur, lh = 54;
       const parClassement = echecFond || !vue || !loc.length;
       cv.width = w; cv.height = parClassement ? 70 + classementAffiche.length * 22 : h + lh + (filtreActif ? 22 : 0);
       const ctx = cv.getContext("2d"); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.textBaseline = "middle";
@@ -210,7 +212,7 @@ export function CarteRapport({ filtres, version, paysCode, chartRef, visible = t
       if (filtreActif) { ctx.fillStyle = "#92400E"; ctx.fillText("Affichage limité à : " + CLASSES.filter((k) => classesVisibles.has(k)).map((k) => critere.textes[k]).join(", "), 8, h + 60); }
       return cv.toDataURL("image/png");
     },
-  }), [echecFond, vue, loc, classement, departements, etat.attribution, ox, oy, W, maxVol, critereCle, classesVisibles]);
+  }), [echecFond, vue, loc, classement, departements, etat.attribution, ox, oy, W, maxVol, critereCle, classesVisibles, hauteur]);
 
   if (etat.chargement && !agences.length) return <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center" }}><ChargementRond taille={36} /></div>;
   if (etat.erreur) return <div style={styles.encadre}><b style={{ color: SENS.orange }}>La carte n'a pas pu être chargée.</b> Les graphiques du rapport ne sont pas concernés.</div>;
@@ -220,17 +222,18 @@ export function CarteRapport({ filtres, version, paysCode, chartRef, visible = t
     color: actif ? "#fff" : "#334155", borderRadius: 8, padding: "5px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
   return (
     <div onPointerMove={deplacer} onPointerUp={fin} onPointerLeave={fin}>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 12, padding: "10px 12px", background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 8 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>Colorer selon :</span>
+      {/* Téléphone : « Colorer selon » puis « Afficher » l'un sous l'autre, boutons et cases 2 par ligne */}
+      <div className="telephone:flex-col telephone:items-stretch telephone:gap-2.5" style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 12, padding: "10px 12px", background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 8 }}>
+        <div className="telephone:grid telephone:grid-cols-2 telephone:gap-x-2.5 telephone:gap-y-1.5" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span className="telephone:col-span-2" style={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>Colorer selon :</span>
           {Object.entries(CRITERES).map(([cle, c]) => (
             <Tooltip key={cle} title={c.explication} arrow placement="top">
               <button type="button" style={bouton(critereCle === cle)} onClick={() => setCritereCle(cle)}>{c.nom}</button>
             </Tooltip>
           ))}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>Afficher :</span>
+        <div className="telephone:grid telephone:grid-cols-2 telephone:gap-x-2.5 telephone:gap-y-1.5" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span className="telephone:col-span-2" style={{ fontSize: 11.5, fontWeight: 700, color: "#475569" }}>Afficher :</span>
           {CLASSES.map((k) => (
             <Tooltip key={k} title={critere.aides[k]} arrow placement="top">
             <label style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, color: "#334155", cursor: "pointer", whiteSpace: "nowrap" }}>
@@ -245,14 +248,15 @@ export function CarteRapport({ filtres, version, paysCode, chartRef, visible = t
         </div>
       </div>
       <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 52%", minWidth: 300, position: "relative" }}>
+        {/* ≤ 900 px : carte sur toute la largeur, classement dessous */}
+        <div className="tablette:basis-full tablette:min-w-0" style={{ flex: "1 1 52%", minWidth: 300, position: "relative" }}>
           {echecFond || !loc.length ? (
             <div style={styles.encadre}>
               {!loc.length ? <><b style={{ color: SENS.orange }}>Aucune agence n'est encore localisée.</b><br />Renseignez la latitude et la longitude dans Configurations, Points de service.</>
                 : <><b style={{ color: SENS.orange }}>Le fond de carte n'a pas pu être chargé</b> (pas de connexion Internet ou serveur de cartes indisponible).<br />Les chiffres de chaque agence restent consultables dans le classement ci-contre.</>}
             </div>
           ) : (
-            <div ref={zoneRef} style={{ ...styles.zone, cursor: glisse.current ? "grabbing" : "grab" }} onPointerDown={debut}>
+            <div ref={zoneRef} style={{ ...styles.zone, height: hauteur, cursor: glisse.current ? "grabbing" : "grab" }} onPointerDown={debut}>
               <div style={{ position: "absolute", left: 0, top: 0, transform: `translate(${-ox}px, ${-oy}px)` }}>
                 {tuiles.map((t) => <img key={t.cle} data-x={t.x} data-y={t.y} src={t.src} alt="" draggable={false} crossOrigin="anonymous"
                   onLoad={() => surTuile(true)} onError={() => surTuile(false)} style={{ position: "absolute", left: t.x * TUILE, top: t.y * TUILE, width: TUILE, height: TUILE, maxWidth: "none" }} />)}
@@ -281,7 +285,7 @@ export function CarteRapport({ filtres, version, paysCode, chartRef, visible = t
             </div>
           )}
         </div>
-        <div style={{ flex: "1 1 300px", fontSize: 12, maxHeight: HAUTEUR, overflowY: "auto" }}>
+        <div className="tablette:basis-full tablette:max-h-none" style={{ flex: "1 1 300px", fontSize: 12, maxHeight: hauteur, overflowY: "auto" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1.5px solid #E2E8F0", fontSize: 10.5, fontWeight: 700, color: "#64748B", textTransform: "uppercase", letterSpacing: 0.4 }}>
             <span style={{ width: 10 }} /><span style={{ flex: 1 }}>Agence</span><span style={{ width: 52, textAlign: "right" }}>Volume</span><span style={{ width: 90, textAlign: "right" }}>{critere.colonne}</span>
           </div>

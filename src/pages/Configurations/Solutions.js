@@ -29,6 +29,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { KTApp } from "../../Utils/blockui";
 import ConfigKPIBar from "../../components/shared/ConfigKPIBar";
 import ConfigTable from "../../components/shared/ConfigTable";
+import TableauExportExcel from "../../components/shared/TableauExportExcel";
 import ConfigCardView from "../../components/shared/ConfigCardView";
 import AddDuplicateFormModal from "../../components/shared/AddDuplicateFormModal";
 
@@ -100,7 +101,7 @@ const Solutions = (props) => {
         {
             key: "content", label: "Solution proposée", required: true, fullWidth: true,
             render: (value, onChange) => (
-                <textarea value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Ex: La meilleure des solutions dans ce cas est de mener une enquête..."
+                <textarea className="telephone:text-base" value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="Ex: La meilleure des solutions dans ce cas est de mener une enquête..."
                     style={{ width: "100%", boxSizing: "border-box", border: "1.5px solid #e2e8f0", borderRadius: 9, padding: "10px 14px", fontSize: 14, outline: "none", background: "#fff", color: "#1e293b", minHeight: 80, resize: "vertical", fontFamily: "inherit" }}
                     onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
             ),
@@ -141,18 +142,18 @@ const Solutions = (props) => {
 
     return (
         <>
-            <div className="card-panel">
+            <div className="card-panel tablette:m-0 tablette:p-4 telephone:p-3">
                 <AddDuplicateFormModal open={addModalOpen} onClose={() => setAddModalOpen(false)} title="Ajouter des solutions" fields={addFields} onSubmit={handleModalSubmit} loading={addLoading} maxWidth="md" addLabel="Ajouter une autre solution" />
 
-                <Dialog open={editModalOpen} onClose={() => { if (!editLoading) { setEditModalOpen(false); clearComponentState(); } }} fullWidth maxWidth="md" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-                    <div style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <Dialog open={editModalOpen} onClose={() => { if (!editLoading) { setEditModalOpen(false); clearComponentState(); } }} fullWidth maxWidth="md" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
+                    <div className="telephone:px-4 telephone:py-3.5" style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}><EditIcon style={{ color: "#fff", fontSize: 20 }} /></div>
                             <div><div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>Modifier la solution</div><div style={{ color: "rgba(255,255,255,0.7)", fontSize: 11.5, marginTop: 2 }}>{editForm.objetLibelle}</div></div>
                         </div>
                         <IconButton onClick={() => { if (!editLoading) { setEditModalOpen(false); clearComponentState(); } }} disabled={editLoading} size="small" style={{ background: "rgba(255,255,255,0.15)", color: "#fff", borderRadius: 8 }}><CloseIcon style={{ fontSize: 16 }} /></IconButton>
                     </div>
-                    <DialogContent sx={{ p: 3 }}>
+                    <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
                         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                             <div>
                                 <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 5, textTransform: "uppercase", letterSpacing: "0.4px" }}>Objet de réclamation <span style={{ color: "#ef4444" }}>*</span></label>
@@ -166,14 +167,14 @@ const Solutions = (props) => {
                             </div>
                             <div>
                                 <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#475569", marginBottom: 5, textTransform: "uppercase", letterSpacing: "0.4px" }}>Solution proposée <span style={{ color: "#ef4444" }}>*</span></label>
-                                <textarea value={editForm.content} onChange={(e) => { setEditForm(p => ({ ...p, content: e.target.value })); setEditErrors(p => ({ ...p, content: "" })); }} placeholder="Ex: La meilleure des solutions..."
+                                <textarea className="telephone:text-base" value={editForm.content} onChange={(e) => { setEditForm(p => ({ ...p, content: e.target.value })); setEditErrors(p => ({ ...p, content: "" })); }} placeholder="Ex: La meilleure des solutions..."
                                     style={{ width: "100%", boxSizing: "border-box", border: editErrors.content ? "1.5px solid #ef4444" : "1.5px solid #e2e8f0", borderRadius: 9, padding: "10px 14px", fontSize: 14, outline: "none", background: "#fff", color: "#1e293b", minHeight: 80, resize: "vertical", fontFamily: "inherit" }}
                                     onFocus={(e) => { if (!editErrors.content) e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { if (!editErrors.content) e.target.style.borderColor = "#e2e8f0"; }} />
                                 {editErrors.content && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{editErrors.content}</div>}
                             </div>
                         </div>
                     </DialogContent>
-                    <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                    <DialogActions className="telephone:px-4 telephone:[&>span]:flex-1 telephone:[&_button]:w-full telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                         <BlockButton disabled={editLoading}><Button onClick={() => { setEditModalOpen(false); clearComponentState(); }} disabled={editLoading} variant="outlined" sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b", fontWeight: 600, px: 3 }}>Annuler</Button></BlockButton>
                         <BlockButton disabled={editLoading}><LoadingButton onClick={handleEditFormSubmit} loading={editLoading} loadingPosition="start" startIcon={<SaveIcon style={{ fontSize: 15 }} />} variant="contained" sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, px: 3, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, "&.Mui-disabled": { opacity: 0.6 } }}>Modifier</LoadingButton></BlockButton>
                     </DialogActions>
@@ -201,19 +202,21 @@ const Solutions = (props) => {
                         <ViewModeToggle value={viewMode} onChange={setViewMode} />
                     </Box>
                 </Box>
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "nowrap", gap: 1 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", flexShrink: 0 }}>Liste des solutions</Typography>
-                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0 }}>
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "nowrap", gap: 1, "@media (max-width: 600px)": { flexWrap: "wrap" } }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A", flexShrink: 0, "@media (max-width: 600px)": { flexBasis: "100%" } }}>Liste des solutions</Typography>
+                    <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexShrink: 0, "@media (max-width: 600px)": { flex: 1 } }}>
                         <Tooltip title="Exporter en PDF"><IconButton onClick={() => handlePrint(pdfConfig, pdfColumns, filteredItems, 0)} sx={{ border: "1px solid #e2e8f0", borderRadius: 2, color: "#ef4444", "&:hover": { background: "#fee2e2" } }} size="small"><PictureAsPdf fontSize="small" /></IconButton></Tooltip>
                         <Tooltip title="Exporter en Excel"><IconButton onClick={() => table2XLSX("Liste_des_solutions" + today().replaceAll("/", ""), "app-solutions")} sx={{ border: "1px solid #e2e8f0", borderRadius: 2, color: "#16a34a", "&:hover": { background: "#dcfce7" } }} size="small"><GridOn fontSize="small" /></IconButton></Tooltip>
-                        <LoadingButton onClick={() => setAddModalOpen(true)} variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap" }}>Ajouter</LoadingButton>
+                        <LoadingButton onClick={() => setAddModalOpen(true)} variant="contained" startIcon={<AddIcon />} sx={{ textTransform: "none", borderRadius: 2, fontWeight: 700, background: "var(--gpr-primary, #005081)", "&:hover": { background: "var(--gpr-primary-dark, #003d63)" }, fontSize: "0.82rem", px: 2.5, whiteSpace: "nowrap", "@media (max-width: 600px)": { flex: 1, height: 38 } }}>Ajouter</LoadingButton>
                     </Box>
                 </Box>
+                {/* Export Excel : toute la liste, quelle que soit la vue (voir TableauExportExcel) */}
+                <TableauExportExcel className="app-solutions" lignes={filteredItems} colonnes={[{ label: "Objet", texte: (x) => x.objetDto?.libelle }, { label: "Solution", texte: (x) => x.content }]} />
                 {viewMode === "list" ? (
-                    <ConfigTable items={filteredItems} exportClassName="app-solutions" columns={[
-                        { id: "objet",   label: "Objet",    sortable: true,  minWidth: 180, render: (sp) => sp.objetDto?.libelle ?? "-" },
+                    <ConfigTable items={filteredItems} tenirDansLargeur columns={[
+                        { id: "objet",   label: "Objet",    sortable: true,  minWidth: 180, largeurTelephone: "38%", render: (sp) => sp.objetDto?.libelle ?? "-" },
                         { id: "content", label: "Solution", sortable: true,  minWidth: 220 },
-                        { id: "actions", label: "Actions",  sortable: false, minWidth: 110, render: (sp) => (
+                        { id: "actions", label: "Actions",  sortable: false, minWidth: 110, largeurTelephone: 88, render: (sp) => (
                             <div style={{ display: "flex", gap: "5px" }}>
                                 <Tooltip title="Modifier"><IconButton onClick={() => handleEditClick(sp)} color="primary"><EditIcon /></IconButton></Tooltip>
                                 <Tooltip title="Supprimer"><IconButton onClick={() => setDeleteConfirm({ open: true, item: sp, loading: false })} color="error"><DeleteIcon /></IconButton></Tooltip>

@@ -1,6 +1,7 @@
 // Graphiques du Reporting IA (repris de l'ancienne version : choix du type, tableau de données) au style de la refonte.
 // Les valeurs viennent toujours de la réponse de l'IA (liste chiffrée ou tableau de son texte).
 import React, { useMemo, useState } from "react";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -45,9 +46,9 @@ export const typeParDefaut = (question) => {
 
 /** Choix du type de graphique (barre d'outils de la carte et du plein écran). */
 export const ChoixType = ({ type, onChange, avecTableau = false }) => (
-  <div style={{ display: "inline-flex", border: "1px solid #e5e7eb", borderRadius: 8, overflow: "hidden", background: "#fff" }}>
+  <div className="telephone:max-w-full telephone:overflow-x-auto telephone:[scrollbar-width:none]" style={{ display: "inline-flex", border: "1px solid #e5e7eb", borderRadius: 8, overflow: "hidden", background: "#fff" }}>
     {[...TYPES, ...(avecTableau ? [{ id: "table", libelle: "Tableau", Icone: TableChartOutlinedIcon }] : [])].map(({ id, libelle, Icone }) => (
-      <button key={id} type="button" title={libelle} onClick={() => onChange(id)}
+      <button key={id} type="button" title={libelle} onClick={() => onChange(id)} className="telephone:shrink-0"
         style={{ border: "none", borderRight: "1px solid #f1f5f9", padding: "5px 7px", cursor: "pointer", display: "inline-flex",
           background: type === id ? "#e8f4fc" : "#fff", color: type === id ? P : "#64748b" }}>
         <Icone style={{ fontSize: 17 }} />
@@ -71,17 +72,28 @@ export const CarteKpi = ({ serie, sousTitre }) => {
   );
 };
 
+// Téléphone : nom de chaque barre horizontale écrit au-dessus de la barre (l'axe des noms de 180 px ne laissait
+// qu'une barre très courte), comme dans le rapport global.
+const NomAuDessus = ({ x, y, value }) => (
+  <text x={x} y={y - 5} fontSize={12} fontWeight={600} fill="#334155">
+    {String(value).length > 42 ? `${String(value).slice(0, 41)}…` : value}
+  </text>
+);
+
 export const GraphiqueIa = ({ serie, type = "barh", hauteur, sousTitre }) => {
+  const etroit = useMediaQuery("(max-width:600px)");
   if (!Array.isArray(serie) || serie.length === 0) return null;
   if (type === "kpi") return <CarteKpi serie={serie} sousTitre={sousTitre} />;
-  const h = hauteur || (type === "barh" ? Math.max(200, serie.length * 40 + 40) : 300);
+  const h = etroit && type === "barh" ? serie.length * 46 + 30
+    : etroit && (type === "pie" || type === "doughnut") ? 220
+      : hauteur || (type === "barh" ? Math.max(200, serie.length * 40 + 40) : 300);
   return (
     <ResponsiveContainer width="100%" height={h}>
       {type === "pie" || type === "doughnut" ? (
         <PieChart>
           <Tooltip />
-          <Pie data={serie} dataKey="valeur" nameKey="libelle" outerRadius="75%" innerRadius={type === "doughnut" ? "45%" : 0}
-            paddingAngle={type === "doughnut" ? 2 : 0} label={({ libelle, percent }) => `${libelle} (${(percent * 100).toFixed(0)}%)`}>
+          <Pie data={serie} dataKey="valeur" nameKey="libelle" outerRadius={etroit ? "85%" : "75%"} innerRadius={type === "doughnut" ? "45%" : 0}
+            paddingAngle={type === "doughnut" ? 2 : 0} label={etroit ? false : ({ libelle, percent }) => `${libelle} (${(percent * 100).toFixed(0)}%)`}>
             {serie.map((_, i) => <Cell key={i} fill={couleur(i)} />)}
           </Pie>
         </PieChart>
@@ -119,14 +131,15 @@ export const GraphiqueIa = ({ serie, type = "barh", hauteur, sousTitre }) => {
           </Bar>
         </BarChart>
       ) : (
-        <BarChart data={serie} layout="vertical" margin={{ left: 10, right: 44, top: 8, bottom: 8 }}>
+        <BarChart data={serie} layout="vertical" margin={etroit ? { left: 0, right: 40, top: 14, bottom: 4 } : { left: 10, right: 44, top: 8, bottom: 8 }}>
           <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
           <XAxis type="number" tick={axe} />
-          <YAxis type="category" dataKey="libelle" width={180} tick={{ fontSize: 13, fill: "#334155" }} />
+          <YAxis type="category" dataKey="libelle" width={180} tick={{ fontSize: 13, fill: "#334155" }} hide={etroit} />
           <Tooltip />
-          <Bar dataKey="valeur" radius={[0, 4, 4, 0]} barSize={24}>
+          <Bar dataKey="valeur" radius={[0, 4, 4, 0]} barSize={etroit ? 18 : 24}>
             {serie.map((_, i) => <Cell key={i} fill={couleur(i)} />)}
-            <LabelList dataKey="valeur" position="right" style={{ fontSize: 13, fontWeight: 700, fill: "#1e293b" }} />
+            {etroit && <LabelList dataKey="libelle" content={NomAuDessus} />}
+            <LabelList dataKey="valeur" position="right" style={{ fontSize: etroit ? 12 : 13, fontWeight: 700, fill: "#1e293b" }} />
           </Bar>
         </BarChart>
       )}

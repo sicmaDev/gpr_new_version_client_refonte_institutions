@@ -1,4 +1,5 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useMediaQuery } from "@mui/material";
 import { fmt, texteSur } from "./graphiquesRapport";
 
 // Carte de chaleur « par objet et par agence » : mêmes données que les barres empilées (une ligne par agence,
@@ -13,6 +14,8 @@ export function CarteChaleur({ data, couleur, chartRef }) {
   const canvasRef = useRef(null), boiteRef = useRef(null);
   const [bulle, setBulle] = useState(null);
   const grilleRef = useRef(null);
+  // Téléphone : la grille garde 620 px de large (cases lisibles, pourcentages affichés) et défile de côté.
+  const etroit = useMediaQuery("(max-width:600px)");
 
   useImperativeHandle(chartRef, () => ({
     toBase64Image: () => (canvasRef.current ? canvasRef.current.toDataURL("image/png") : ""),
@@ -53,7 +56,7 @@ export function CarteChaleur({ data, couleur, chartRef }) {
     ctx.fillStyle = "#6B7280"; ctx.font = `10.5px ${POLICE}`; ctx.textAlign = "right"; ctx.fillText("0 %", gauche - 6, gy + 5);
     ctx.textAlign = "left"; ctx.fillText(fmt(max, true) + "   part de l'objet dans les plaintes de l'agence", gauche + 228, gy + 5);
     grilleRef.current = { cols, lignes, gauche, haut, cw, ch };
-  }, [data, couleur]);
+  }, [data, couleur, etroit]);
 
   const survol = (e) => {
     const gr = grilleRef.current; if (!gr) return setBulle(null);
@@ -64,13 +67,19 @@ export function CarteChaleur({ data, couleur, chartRef }) {
   };
 
   return (
-    <div ref={boiteRef} style={{ position: "relative", width: "100%", height: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>
+    {etroit && <div style={{ fontSize: 11, color: "#64748B", marginBottom: 6 }}>← Faites glisser le tableau pour voir tous les objets →</div>}
+    {/* ordinateur : aucun débordement imposé, la bulle peut sortir du cadre comme avant */}
+    <div style={{ flex: 1, minHeight: 0, ...(etroit ? { overflowX: "auto", overflowY: "hidden" } : {}) }}>
+    <div ref={boiteRef} style={{ position: "relative", width: "100%", minWidth: etroit ? 620 : 0, height: "100%" }}>
       <canvas ref={canvasRef} onMouseMove={survol} onMouseLeave={() => setBulle(null)} style={{ display: "block" }} />
       {bulle && (
         <div style={{ position: "absolute", left: bulle.x + 14, top: bulle.y + 10, background: "#1E293B", color: "#fff", borderRadius: 6, padding: "8px 10px", fontSize: 11.5, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 5 }}>
           <b>{bulle.agence}</b><br />{bulle.objet} : {fmt(bulle.v, true)}
         </div>
       )}
+    </div>
+    </div>
     </div>
   );
 }

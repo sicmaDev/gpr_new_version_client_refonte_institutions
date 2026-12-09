@@ -120,7 +120,8 @@ const ArbrePointsService = ({ items = [], users = [], onEdit }) => {
     return (
       <React.Fragment key={sp.id}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, py: 0.9, pr: 1, pl: `${8 + niveau * 26}px`, borderBottom: "1px solid #f1f5f9",
-          opacity: sp.deleted ? 0.55 : 1, "&:hover": { background: "#f8fafc" } }}>
+          opacity: sp.deleted ? 0.55 : 1, "&:hover": { background: "#f8fafc" },
+          "@media (max-width: 600px)": { pl: `${4 + niveau * 14}px`, flexWrap: "wrap", rowGap: 0.25 } }}>
           <Box sx={{ width: 28, flexShrink: 0 }}>
             {enfants.length > 0 && (
               <IconButton size="small" onClick={() => basculer(sp.id)} aria-label={ouvert ? "Replier" : "Déplier"}>
@@ -145,16 +146,17 @@ const ArbrePointsService = ({ items = [], users = [], onEdit }) => {
               </Box>
             )}
           </Box>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end",
+            "@media (max-width: 600px)": { flexBasis: "100%", justifyContent: "flex-start", pl: "72px" } }}>
             {u.ra.length > 0
               ? pastille(`RA : ${u.ra.join(", ")}`, "#B45309", "#FEF3C7")
               : pastille("Sans RA", "#64748B", "#F1F5F9")}
-            <Typography sx={{ fontSize: 12, color: "#64748b", minWidth: 86, textAlign: "right" }}>
+            <Typography sx={{ fontSize: 12, color: "#64748b", minWidth: 86, textAlign: "right", "@media (max-width: 600px)": { minWidth: 0, textAlign: "left" } }}>
               {u.nombre} utilisateur{u.nombre > 1 ? "s" : ""}
             </Typography>
             {onEdit && (
               <Tooltip title="Modifier">
-                <IconButton size="small" color="primary" onClick={() => onEdit(sp)}><EditIcon fontSize="small" /></IconButton>
+                <IconButton size="small" color="primary" onClick={() => onEdit(sp)} sx={{ "@media (max-width: 600px)": { ml: "auto" } }}><EditIcon fontSize="small" /></IconButton>
               </Tooltip>
             )}
           </Box>

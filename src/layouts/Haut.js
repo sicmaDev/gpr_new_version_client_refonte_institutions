@@ -585,7 +585,8 @@ export const Haut = (props) => {
 
           <Box sx={{ display: 'flex' }}  >
             <Drawer variant="permanent" open={open}>
-                <div style={{ backgroundColor: colors.sidebarColor, height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                {/* Replié (72 px) : « menu-replie » n'affiche que les icônes (règles dans index.css) */}
+                <div className={open ? undefined : 'menu-replie'} style={{ backgroundColor: colors.sidebarColor, height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                 {/* ── Header brand ── */}
                 <div style={{
                   display: 'flex',

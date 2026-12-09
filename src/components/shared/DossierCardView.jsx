@@ -47,6 +47,7 @@ const selectSx = {
   borderRadius: "10px",
   backgroundColor: "#fff",
   minWidth: 155,
+  "@media (max-width: 600px)": { minWidth: 0 },
   "& .MuiOutlinedInput-notchedOutline": { borderColor: "#E2E8F0" },
   "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#CBD5E1" },
   "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "var(--gpr-primary, #005081)", borderWidth: 1.5 },
@@ -163,6 +164,8 @@ const DossierCardView = ({
           }}
           sx={{
             flex: 1, minWidth: 200,
+            // Téléphone : recherche sur toute la largeur, filtres côte à côte dessous
+            "@media (max-width: 600px)": { flexBasis: "100%", minWidth: 0 },
             "& .MuiOutlinedInput-root": {
               borderRadius: "10px", fontSize: "0.85rem",
               backgroundColor: "#fff",
@@ -174,7 +177,7 @@ const DossierCardView = ({
           }}
         />
         {showStatusFilter && (
-          <FormControl size="small">
+          <FormControl size="small" sx={{ "@media (max-width: 600px)": { flex: 1, minWidth: 0 } }}>
             <Select
               value={filterStatus}
               onChange={(e) => { setFilterStatus(e.target.value); resetPage(); }}
@@ -191,7 +194,7 @@ const DossierCardView = ({
           </FormControl>
         )}
         {showGravityFilter && (
-          <FormControl size="small">
+          <FormControl size="small" sx={{ "@media (max-width: 600px)": { flex: 1, minWidth: 0 } }}>
             <Select
               value={filterGravity}
               onChange={(e) => { setFilterGravity(e.target.value); resetPage(); }}

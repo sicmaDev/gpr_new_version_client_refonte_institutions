@@ -44,7 +44,17 @@ const valeursRapport = {
   id: "valeursRapport",
   afterDatasetsDraw(chart, _a, o) {
     if (!o || !o.mode) return;
-    const { ctx } = chart; ctx.save(); ctx.font = `600 10.5px ${POLICE}`;
+    const { ctx } = chart; ctx.save();
+    if (o.noms) { // téléphone : nom de chaque ligne au-dessus de sa barre, sur toute la largeur (axe des noms masqué)
+      const a = chart.chartArea, largeur = chart.width - a.left - 4;
+      ctx.font = `600 11px ${POLICE}`; ctx.fillStyle = TEXTE.corps; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+      chart.getDatasetMeta(0).data.forEach((el, i) => {
+        let nom = String(chart.data.labels[i] ?? "");
+        if (ctx.measureText(nom).width > largeur) { while (nom.length > 1 && ctx.measureText(nom + "…").width > largeur) nom = nom.slice(0, -1); nom += "…"; }
+        ctx.fillText(nom, a.left, el.y - (el.height || 12) / 2 - 3);
+      });
+    }
+    ctx.font = `600 10.5px ${POLICE}`;
     chart.data.datasets.forEach((ds, di) => {
       if (ds.rail) return; const meta = chart.getDatasetMeta(di); if (meta.hidden) return;
       meta.data.forEach((el, i) => {
@@ -103,7 +113,8 @@ function lignes(data) {
 const trier = (rows) => rows.slice().sort((a, b) => (estAutres(a.l) - estAutres(b.l)) || b.v - a.v); // « Autres » toujours en dernier
 
 // Barres de progression : rail gris jusqu'à la fin d'axe, lignes compactes, couleur du serveur (ou couleur fixe).
-export function progression(data, { pct = true, couleur = null } = {}) {
+// etroit (téléphone) : noms au-dessus des barres au lieu de l'axe de gauche, qui les coupait.
+export function progression(data, { pct = true, couleur = null, etroit = false } = {}) {
   const rows = trier(lignes(data)), haut = rows.length ? Math.max(...rows.map((r) => r.v)) : 0;
   const pas = pct || haut <= 200 ? 10 : 50;
   const max = pct ? Math.min(100, (Math.floor(haut / 10) + 1) * 10) : (Math.floor(haut / pas) + 1) * pas;
@@ -111,22 +122,23 @@ export function progression(data, { pct = true, couleur = null } = {}) {
   const label = data?.datasets?.[0]?.label;
   return {
     type: "bar",
-    hauteur: 52 + rows.length * 26,
+    hauteur: etroit ? 46 + rows.length * 38 : 52 + rows.length * 26,
     data: { labels: rows.map((r) => r.l), datasets: [
       { ...opt, label, data: rows.map((r) => r.v), backgroundColor: rows.map((r) => (estAutres(r.l) ? AUTRES : couleur || r.c)), order: 1 },
       { ...opt, data: rows.map(() => max), backgroundColor: TEXTE.rail, order: 2, rail: true },
     ] },
     options: base({
-      indexAxis: "y", layout: { padding: { right: pct ? 58 : 46 } },
-      plugins: { ...sansEtiquettesParDefaut, legend: { display: false }, valeursRapport: { mode: "rail", pct },
+      indexAxis: "y", layout: { padding: { right: pct ? 58 : 46, top: etroit ? 14 : 0 } },
+      plugins: { ...sansEtiquettesParDefaut, legend: { display: false }, valeursRapport: { mode: "rail", pct, noms: etroit },
         tooltip: { ...infobulle, filter: (c) => !c.dataset.rail, callbacks: { label: (c) => ` ${c.dataset.label ? c.dataset.label + " : " : ""}${fmt(c.raw, pct)}` } } },
-      scales: { x: { min: 0, max, grid: { color: TEXTE.grille, drawBorder: false }, ticks: { stepSize: pas, color: TEXTE.axe, font: { size: 10 }, callback: (v) => (pct ? v + " %" : v.toLocaleString("fr-FR")) } }, y: axeCategories },
+      scales: { x: { min: 0, max, grid: { color: TEXTE.grille, drawBorder: false }, ticks: { stepSize: pas, color: TEXTE.axe, font: { size: 10 }, callback: (v) => (pct ? v + " %" : v.toLocaleString("fr-FR")) } }, y: etroit ? { ...axeCategories, ticks: { display: false } } : axeCategories },
     }),
   };
 }
 
 // Anneau : légende à droite, au centre la plus grande part (pourcentages) ; couleurs du serveur ou couleurs de sens.
-export function anneau(data, { couleurs = null, pct = true } = {}) {
+// etroit (téléphone) : légende sous l'anneau.
+export function anneau(data, { couleurs = null, pct = true, etroit = false } = {}) {
   const rows = lignes(data), bg = rows.map((r) => (estAutres(r.l) ? AUTRES : (couleurs && couleurs(r.l)) || r.c));
   const max = rows.length ? rows.reduce((m, r) => (r.v > m.v ? r : m), rows[0]) : null;
   const total = rows.reduce((s, r) => s + r.v, 0);
@@ -136,28 +148,30 @@ export function anneau(data, { couleurs = null, pct = true } = {}) {
     data: { labels: rows.map((r) => r.l), datasets: [{ data: rows.map((r) => r.v), backgroundColor: bg, borderColor: "#fff", borderWidth: 3, hoverOffset: 6 }] },
     options: base({
       cutout: "64%",
-      plugins: { ...sansEtiquettesParDefaut, legend: legende("right"), tooltip: { ...infobulle, callbacks: { label: (c) => ` ${c.label} : ${fmt(c.raw, pct)}` } },
+      plugins: { ...sansEtiquettesParDefaut, legend: legende(etroit ? "bottom" : "right"), tooltip: { ...infobulle, callbacks: { label: (c) => ` ${c.label} : ${fmt(c.raw, pct)}` } },
         centreRapport: max ? (pct ? { texte: fmt(max.v, true), sous: max.l } : { texte: total.toLocaleString("fr-FR"), sous: "au total" }) : {} },
     }),
   };
 }
 
 // Barres empilées 100 % par agence : séries et agences vides masquées, couleurs du serveur pleines, « Autres » en gris.
-export function empile100(data) {
+// etroit (téléphone) : noms des agences au-dessus des barres.
+export function empile100(data, { etroit = false } = {}) {
   const series = (data?.datasets || []).filter((s) => (s.data || []).some((v) => nombre(v) > 0));
   const garder = (data?.labels || []).map((_, a) => series.some((s) => nombre(s.data[a]) > 0));
   const filtre = (arr) => (arr || []).filter((_, a) => garder[a]);
   return {
     type: "bar",
-    hauteur: 90 + garder.filter(Boolean).length * 30,
+    hauteur: 90 + garder.filter(Boolean).length * (etroit ? 44 : 30),
     data: { labels: filtre(data?.labels), datasets: series.map((s) => ({ label: s.label, data: filtre(s.data).map(nombre),
       backgroundColor: estAutres(s.label) ? AUTRES : pleine(Array.isArray(s.backgroundColor) ? s.backgroundColor[0] : s.backgroundColor),
       borderColor: "#fff", borderWidth: { right: 1 }, barThickness: 16, maxBarThickness: 16, borderSkipped: false, stack: "Stack 0" })) },
     options: base({
       indexAxis: "y",
-      plugins: { ...sansEtiquettesParDefaut, legend: legende("top"), valeursRapport: { mode: "dedans" },
+      layout: { padding: { top: etroit ? 14 : 0 } },
+      plugins: { ...sansEtiquettesParDefaut, legend: legende("top"), valeursRapport: { mode: "dedans", noms: etroit },
         tooltip: { ...infobulle, mode: "index", intersect: false, callbacks: { label: (c) => ` ${c.dataset.label} : ${fmt(c.raw, true)}` } } },
-      scales: { x: { ...axePct, stacked: true }, y: { ...axeCategories, stacked: true } },
+      scales: { x: { ...axePct, stacked: true }, y: { ...axeCategories, stacked: true, ...(etroit ? { ticks: { display: false } } : {}) } },
     }),
   };
 }

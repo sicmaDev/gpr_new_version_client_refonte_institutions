@@ -50,7 +50,7 @@ const FieldWithHelp = ({ label, tooltip, value, onChange, error, valid, type = "
             {tooltip && <Tooltip title={tooltip}><HelpOutlineIcon sx={{ fontSize: 14, color: "#94a3b8", verticalAlign: "middle" }} /></Tooltip>}
         </label>
         <Box sx={{ position: "relative" }}>
-            <input type={showToggle ? (show ? "text" : "password") : type} value={value || ""} onChange={onChange} placeholder={placeholder}
+            <input className="telephone:text-base" type={showToggle ? (show ? "text" : "password") : type} value={value || ""} onChange={onChange} placeholder={placeholder}
                 style={{ ...inputStyle(error), paddingRight: showToggle ? 40 : 14 }}
                 onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = error ? "#ef4444" : "#e2e8f0"; }} />
             {showToggle && (
@@ -292,7 +292,7 @@ const Sms = (props) => {
     const validLibelleMessage = !!props.libelleMessage;
 
     return (
-        <div className="card-panel pb-5">
+        <div className="card-panel pb-5 tablette:m-0 tablette:p-4 telephone:p-3">
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 0.5 }}>
                 <Box sx={{ width: 38, height: 38, borderRadius: 2, background: "#EEF2FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <SmsOutlinedIcon sx={{ color: "var(--gpr-primary, #005081)", fontSize: 20 }} />
@@ -303,7 +303,7 @@ const Sms = (props) => {
                 </Box>
             </Box>
 
-            <Box component="form" id="accountForm" onSubmit={handleSubmit} sx={{ mt: 3 }}>
+            <Box component="form" id="accountForm" onSubmit={handleSubmit} sx={{ mt: 3, "@media (max-width: 600px)": { mt: 2 } }}>
                 <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2.5 }}>
 
                     {/* Colonne gauche */}
@@ -311,19 +311,19 @@ const Sms = (props) => {
                         <SectionTitle icon={LinkIcon} title="Information Générale" />
                         <Box>
                             <label style={labelStyle}>API URL (url) <FieldCheck valid={validUrl} /></label>
-                            <input type="url" value={props.url || ""} onChange={(e) => props.urlChange(e.target.value)} placeholder="https://api.fournisseur.com/sms"
+                            <input className="telephone:text-base" type="url" value={props.url || ""} onChange={(e) => props.urlChange(e.target.value)} placeholder="https://api.fournisseur.com/sms"
                                 style={inputStyle(props.smsErrors.url)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = props.smsErrors.url ? "#ef4444" : "#e2e8f0"; }} />
                             {props.smsErrors.url && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 3 }}>{props.smsErrors.url}</div>}
                         </Box>
 
                         <SectionTitle icon={VpnKeyIcon} title="Informations d'identification de votre compte SMS Banking" />
-                        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
+                        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, "@media (max-width: 600px)": { gridTemplateColumns: "1fr" } }}>
                             <FieldWithHelp label="Libellé paramètre id" tooltip="Nom du paramètre représentant l'identifiant de votre compte SMS Banking."
                                 value={props.libelleId} onChange={(e) => props.libelleIdChanged(e.target.value)} error={props.smsErrors.libelle_id} valid={validLibelleId} />
                             <FieldWithHelp label="Valeur id" tooltip="Valeur de l'identifiant de votre compte SMS Banking."
                                 value={props.valueId} onChange={(e) => props.valueIdChanged(e.target.value)} error={props.smsErrors.value_id} valid={validValueId} />
                         </Box>
-                        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
+                        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, "@media (max-width: 600px)": { gridTemplateColumns: "1fr" } }}>
                             <FieldWithHelp label="Libellé paramètre mot de passe" tooltip="(Nom du paramètre représentant le mot de passe de votre compte SMS Banking.)"
                                 value={props.libellePwd} onChange={(e) => props.libellePwdChanged(e.target.value)} error={props.smsErrors.libelle_pwd} valid={validLibellePwd}
                                 showToggle show={showPassword1} onToggle={toggleShowPassword1} />
@@ -336,7 +336,7 @@ const Sms = (props) => {
                     {/* Colonne droite */}
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <SectionTitle icon={SendIcon} title="Informations sur l'émetteur SMS Banking" />
-                        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
+                        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, "@media (max-width: 600px)": { gridTemplateColumns: "1fr" } }}>
                             <FieldWithHelp label="Libellé paramètre émetteur" tooltip="Nom du paramètre représentant le sender de votre compte SMS Banking."
                                 value={props.libelleSender} onChange={(e) => props.libelleSenderChanged(e.target.value)} error={props.smsErrors.libelle_sender} valid={validLibelleSender} />
                             <FieldWithHelp label="Valeur émetteur" tooltip="Valeur du sender configuré auprès de votre fournisseur SMS Banking."
@@ -361,8 +361,9 @@ const Sms = (props) => {
                     position: "sticky", bottom: 0, zIndex: 5, mt: 3, pt: 2, pb: 1,
                     display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 2,
                     background: "rgba(255,255,255,0.92)", backdropFilter: "blur(6px)", borderTop: "1px solid #e2e8f0",
+                    "@media (max-width: 600px)": { flexWrap: "wrap", gap: 1, pt: 1.5, "& .MuiButton-root": { flex: 1, height: 42, px: 1.5 } },
                 }}>
-                    <Typography sx={{ fontSize: 12, color: "#94a3b8", mr: "auto" }}>
+                    <Typography sx={{ fontSize: 12, color: "#94a3b8", mr: "auto", "@media (max-width: 600px)": { flexBasis: "100%", mr: 0 } }}>
                         Les champs marqués d'un <CheckCircleIcon sx={{ fontSize: 12, color: "#16a34a", verticalAlign: "middle" }} /> sont valides
                     </Typography>
                     <LoadingButton
@@ -387,8 +388,8 @@ const Sms = (props) => {
             </Box>
 
             {/* ── Modal test ── */}
-            <Dialog open={showTestModal} onClose={() => setShowTestModal(false)} fullWidth maxWidth="sm" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-                <div style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <Dialog open={showTestModal} onClose={() => setShowTestModal(false)} fullWidth maxWidth="sm" PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
+                <div className="telephone:px-4 telephone:py-3.5" style={{ background: "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)", padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{ width: 36, height: 36, borderRadius: 9, background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                             <ForwardToInboxOutlined style={{ color: "#fff", fontSize: 20 }} />
@@ -402,21 +403,21 @@ const Sms = (props) => {
                         <CloseIcon style={{ fontSize: 16 }} />
                     </IconButton>
                 </div>
-                <DialogContent sx={{ p: 3 }}>
+                <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         <Box>
                             <label style={labelStyle}>Téléphone</label>
-                            <input type="tel" value={phoneTest || ""} onChange={(e) => setPhoneTest(e.target.value)} placeholder="Ex: +225 07 00 00 00 00"
+                            <input className="telephone:text-base" type="tel" value={phoneTest || ""} onChange={(e) => setPhoneTest(e.target.value)} placeholder="Ex: +225 07 00 00 00 00"
                                 style={inputStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                         <Box>
                             <label style={labelStyle}>Message</label>
-                            <textarea defaultValue={messageTest} onChange={(e) => setMessageTest(e.target.value)} placeholder="Contenu du message"
+                            <textarea className="telephone:text-base" defaultValue={messageTest} onChange={(e) => setMessageTest(e.target.value)} placeholder="Contenu du message"
                                 style={textareaStyle(false)} onFocus={(e) => { e.target.style.borderColor = "var(--gpr-primary, #005081)"; }} onBlur={(e) => { e.target.style.borderColor = "#e2e8f0"; }} />
                         </Box>
                     </Box>
                 </DialogContent>
-                <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+                <DialogActions className="telephone:px-4 telephone:[&>*]:ml-0 telephone:[&_button]:flex-1 telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
                     <Button onClick={() => setShowTestModal(false)} variant="outlined"
                         sx={{ textTransform: "none", borderRadius: 2, borderColor: "#e2e8f0", color: "#64748b", fontWeight: 600, px: 3 }}>
                         Fermer

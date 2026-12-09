@@ -302,6 +302,12 @@ const ConfigCardView = ({
           ".MuiTablePagination-toolbar": { fontSize: "0.8rem", color: "#64748B" },
           ".MuiTablePagination-select": { fontSize: "0.8rem" },
           ".MuiTablePagination-displayedRows": { fontSize: "0.8rem" },
+          // Téléphone : comme la pagination du tableau (ConfigTable), sans « Cartes par page » qui débordait
+          "@media (max-width: 600px)": {
+            ".MuiTablePagination-toolbar": { pl: 0, pr: 0 },
+            ".MuiTablePagination-selectLabel, .MuiTablePagination-input": { display: "none" },
+            ".MuiTablePagination-actions": { ml: 1 },
+          },
         }}
       />
     </Box>

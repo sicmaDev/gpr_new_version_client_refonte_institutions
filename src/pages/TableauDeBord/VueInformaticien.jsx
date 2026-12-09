@@ -22,7 +22,7 @@ const VueInformaticien = ({
       <QuotaUtilisateurs utilises={dashboard.userQuotaUsed} total={dashboard.userQuotaTotal} pct={dashboard.userQuotaPct} />
     )}
 
-    <div className="grid grid-cols-4 max-[1000px]:grid-cols-2 max-[650px]:grid-cols-1 gap-[14px] max-[650px]:gap-3 mb-5 max-[650px]:mb-4">
+    <div className="grid grid-cols-4 sous-1000:grid-cols-2 sous-650:grid-cols-1 gap-[14px] sous-650:gap-3 mb-5 sous-650:mb-4">
       <StatCard value={`${compte} / 7`} label="Modules configurés" sub="modules requis" IconComp={SettingsIcon} iconColor={primary} iconBg={primary + '22'} loading={false} />
       <StatCard value={Math.round((compte / 7) * 100) + '%'} label="Taux de config" sub="progression totale" IconComp={TrendingUpIcon} iconColor="#059669" iconBg="#d1fae5" loading={false} />
       <StatCard

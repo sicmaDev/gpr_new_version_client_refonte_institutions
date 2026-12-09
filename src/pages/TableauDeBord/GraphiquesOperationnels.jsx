@@ -3,7 +3,7 @@ import { Card, CardHeader, AnneauAvecLegende, VerticalBars, HorizontalBars } fro
 
 // Les trois graphiques : 3 colonnes, 2 sous 900 px, 1 sous 600 px
 const GraphiquesOperationnels = ({ donutSegments, parCategorie, parGravite, loading }) => (
-  <div className="grid grid-cols-3 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1 gap-4 max-[600px]:gap-3 mb-4 items-stretch">
+  <div className="grid grid-cols-3 tablette:grid-cols-2 telephone:grid-cols-1 gap-4 telephone:gap-3 mb-4 items-stretch">
     <Card>
       <CardHeader title="Par statut" subtitle="Répartition des dossiers" />
       <AnneauAvecLegende

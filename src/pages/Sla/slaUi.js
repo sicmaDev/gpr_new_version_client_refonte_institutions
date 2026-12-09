@@ -35,20 +35,20 @@ export const SlaKpiBar = ({ kpis, chargement }) => <ConfigKPIBar items={[]} kpis
 
 // ── Titres et zones vides ───────────────────────────────────────────────────────────────────────
 
-export const SectionHeader = ({ title, subtitle, right }) => (
+export const SectionHeader = ({ title, subtitle, right, adapteTel }) => (
   <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, gap: 1.5, flexWrap: "wrap" }}>
     <Box>
       <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#0F172A" }}>{title}</Typography>
       {subtitle && <Typography sx={{ fontSize: "0.78rem", color: "#64748B", mt: 0.3, maxWidth: 820, lineHeight: 1.5 }}>{subtitle}</Typography>}
     </Box>
-    {right && <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>{right}</Box>}
+    {right && <Box className={adapteTel ? "telephone:basis-full telephone:[&>*]:flex-1 telephone:[&_button]:h-10" : undefined} sx={{ display: "flex", gap: 1, alignItems: "center" }}>{right}</Box>}
   </Box>
 );
 
-/** Bloc blanc de la refonte (card-panel) avec titre optionnel. */
-export const Panel = ({ title, subtitle, right, children, style }) => (
-  <div className="card-panel" style={{ marginTop: 0, marginBottom: 20, ...style }}>
-    {(title || right) && <SectionHeader title={title} subtitle={subtitle} right={right} />}
+/** Bloc blanc de la refonte (card-panel) avec titre optionnel. adapteTel : marges et bouton adaptés au téléphone. */
+export const Panel = ({ title, subtitle, right, children, style, adapteTel }) => (
+  <div className={"card-panel" + (adapteTel ? " tablette:p-4 telephone:p-3 telephone:mb-3.5" : "")} style={{ marginTop: 0, marginBottom: 20, ...style }}>
+    {(title || right) && <SectionHeader title={title} subtitle={subtitle} right={right} adapteTel={adapteTel} />}
     {children}
   </div>
 );
@@ -120,7 +120,7 @@ export const FieldLabel = ({ children, required }) => (
 export const fieldProps = {
   size: "small", fullWidth: true,
   sx: {
-    "& .MuiOutlinedInput-root": { borderRadius: "10px", fontSize: 14, background: "#fff" },
+    "& .MuiOutlinedInput-root": { borderRadius: "10px", fontSize: 14, background: "#fff", "@media (max-width: 600px)": { fontSize: 16 } },
     "& input": {
       height: "40px !important", boxSizing: "border-box !important", padding: "0 14px !important", margin: "0 !important",
       boxShadow: "none !important", borderBottom: "none !important", background: "transparent !important",
@@ -171,8 +171,8 @@ export const SlaDialog = ({
   open, onClose, title, subtitle, icon: Icon, children, onSubmit, submitLabel = "Enregistrer",
   loading = false, danger = false, maxWidth = "sm", hideSubmit = false, submitIcon: SubmitIcon = SaveIcon,
 }) => (
-  <Dialog open={open} onClose={() => { if (!loading) onClose(); }} fullWidth maxWidth={maxWidth} PaperProps={{ style: { borderRadius: 16, overflow: "hidden" } }}>
-    <div style={{
+  <Dialog open={open} onClose={() => { if (!loading) onClose(); }} fullWidth maxWidth={maxWidth} PaperProps={{ style: { borderRadius: 16, overflow: "hidden" }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
+    <div className="telephone:px-4 telephone:py-3.5" style={{
       background: danger ? "linear-gradient(135deg, var(--gpr-primary-dark, #003d62) 0%, var(--gpr-primary, #005081) 100%)" : "linear-gradient(135deg, var(--gpr-primary-dark) 0%, var(--gpr-primary) 100%)",
       padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between",
     }}>
@@ -189,8 +189,8 @@ export const SlaDialog = ({
         <CloseIcon style={{ fontSize: 16 }} />
       </IconButton>
     </div>
-    <DialogContent sx={{ p: 3 }}>{children}</DialogContent>
-    <DialogActions style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
+    <DialogContent sx={{ p: 3, "@media (max-width: 600px)": { p: 2 } }}>{children}</DialogContent>
+    <DialogActions className="telephone:px-4 telephone:[&>*]:ml-0 telephone:[&_button]:flex-1 telephone:[&_button]:h-[42px]" style={{ padding: "12px 20px 16px", borderTop: "1px solid #f1f5f9", gap: 10 }}>
       <OutlineButton onClick={onClose} disabled={loading}>Annuler</OutlineButton>
       {!hideSubmit && (
         <LoadingButton

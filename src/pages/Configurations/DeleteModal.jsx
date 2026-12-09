@@ -51,10 +51,10 @@ const DeleteModal = ({ open, loading = false, onClose, onConfirm }) => {
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth
-      PaperProps={{ style: { borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.15)', overflow: 'hidden' } }}
+      PaperProps={{ style: { borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.15)', overflow: 'hidden' }, sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}
     >
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg, var(--gpr-primary-dark, #003d62) 0%, var(--gpr-primary, #005081) 100%)', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div className="telephone:px-4 telephone:py-3.5" style={{ background: 'linear-gradient(135deg, var(--gpr-primary-dark, #003d62) 0%, var(--gpr-primary, #005081) 100%)', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
             <Delete style={{ color: '#fff', fontSize: 20 }} />
@@ -71,7 +71,7 @@ const DeleteModal = ({ open, loading = false, onClose, onConfirm }) => {
         </button>
       </div>
 
-      <DialogContent sx={{ pt: 3 }}>
+      <DialogContent sx={{ pt: 3, '@media (max-width: 600px)': { px: 2, pt: 2.5 } }}>
         {!confirmStep && (
           <div style={{ fontSize: 13.5, color: '#64748b', marginBottom: 20, padding: '10px 14px', background: '#fff7ed', borderRadius: 10, border: '1px solid #fed7aa', display: 'flex', alignItems: 'center', gap: 8 }}>
             <WarningAmber style={{ color: '#f59e0b', fontSize: 18, flexShrink: 0 }} />
@@ -92,7 +92,7 @@ const DeleteModal = ({ open, loading = false, onClose, onConfirm }) => {
           onChange={(e) => setLocalCode(e.target.value)}
           error={Boolean(errors.code)}
           helperText={errors.code}
-          sx={{ mb: 2.5, '& .MuiOutlinedInput-root': { borderRadius: 2.5 }, '& input': { borderBottom: 'none !important', boxShadow: 'none !important' } }}
+          sx={{ mb: 2.5, '& .MuiOutlinedInput-root': { borderRadius: 2.5, '@media (max-width: 600px)': { fontSize: 16 } }, '& input': { borderBottom: 'none !important', boxShadow: 'none !important' } }}
         />
         <TextField
           fullWidth multiline rows={4}
@@ -102,11 +102,11 @@ const DeleteModal = ({ open, loading = false, onClose, onConfirm }) => {
           onChange={(e) => setReason(e.target.value)}
           error={Boolean(errors.reason)}
           helperText={errors.reason}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 }, '& textarea': { borderBottom: 'none !important', boxShadow: 'none !important' } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '@media (max-width: 600px)': { fontSize: 16 } }, '& textarea': { borderBottom: 'none !important', boxShadow: 'none !important' } }}
         />
       </DialogContent>
 
-      <DialogActions style={{ padding: '12px 24px 20px', gap: 10 }}>
+      <DialogActions className="telephone:px-4 telephone:[&>*]:ml-0 telephone:[&>span]:flex-1 telephone:[&_button]:flex-1 telephone:[&_button]:h-[42px]" style={{ padding: '12px 24px 20px', gap: 10 }}>
         <BlockButton disabled={loading}>
           <LoadingButton
             onClick={onClose}

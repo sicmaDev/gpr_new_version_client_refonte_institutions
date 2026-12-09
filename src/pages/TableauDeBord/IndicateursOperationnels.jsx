@@ -13,7 +13,7 @@ const IndicateursOperationnels = ({ chiffres, tauxSatisfaction, loading }) => {
   const tauxConnu = !isNaN(taux) && taux > 0;
 
   return (
-    <div className="grid grid-cols-3 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1 gap-[14px] max-[600px]:gap-3 mb-5 max-[600px]:mb-4">
+    <div className="grid grid-cols-3 tablette:grid-cols-2 telephone:grid-cols-1 gap-[14px] telephone:gap-3 mb-5 telephone:mb-4">
       <StatCard value={chiffres.total}           label="RSD enregistrées" sub={`${chiffres.claimsCount} réc., ${chiffres.denUnsCount} dén., ${chiffres.suggestCount} sug.`} IconComp={SummarizeIcon} iconColor="var(--gpr-primary, #005081)" loading={loading} />
       <StatCard value={chiffres.affected}        label="Affectés"                 IconComp={RedoIcon}           iconColor="#8b5cf6" loading={loading} />
       <StatCard value={chiffres.overdue}         label="En retard de traitement"  IconComp={AssignmentLateIcon} iconColor="#f43f5e" loading={loading} />
