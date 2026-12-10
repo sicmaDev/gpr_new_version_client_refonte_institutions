@@ -110,6 +110,29 @@ const lireFlux = async (reponse, surEvenement, signal) => {
 };
 
 /**
+ * Analyse historique du Core IA : champ « analyse_approfondie_satisfaction » de la réponse finale.
+ * Il n'est rempli qu'en mode APPROFONDI (en mode STANDARD il vaut null). Réponse réelle du Core :
+ *   { ancrage_precedents_satisfaits: true, nb_cas_analogues_satisfaits: 3,
+ *     motif_dominant_confirme: "…", taux_satisfaction_historique_motif: "95.0%",
+ *     delai_moyen_resolution_succes_heures: 24, cause_racine_probable: "…",
+ *     precedents_cles: [{ code, statut, resume, resolution, satisfaction, categorie, motif }] }
+ * Renvoie ces informations avec le taux en nombre (95), ou null si le Core n'a rien envoyé.
+ */
+export const lireHistorique = (f) => {
+  const a = f && f.analyse_approfondie_satisfaction;
+  if (!a || typeof a !== "object") return null;
+  const taux = parseFloat(String(a.taux_satisfaction_historique_motif ?? "").replace(",", ".")); // "95.0%" → 95
+  return {
+    taux: Number.isFinite(taux) ? taux : null,
+    nbCasSatisfaits: a.nb_cas_analogues_satisfaits ?? null,
+    motifDominant: a.motif_dominant_confirme || null,
+    delaiMoyenHeures: a.delai_moyen_resolution_succes_heures ?? null,
+    causeRacine: a.cause_racine_probable || null,
+    precedents: Array.isArray(a.precedents_cles) ? a.precedents_cles : [],
+  };
+};
+
+/**
  * Analyse d'un texte à l'enregistrement, au fil de l'eau.
  * rappels : { surBase({sentiment, motsCles, resume}), surUrgence(urgence), surRaisonnementUrgence(morceau),
  *             surRaisonnementClassification(morceau), surFin({categorie, motif, urgence, raisonnement, ...}), surErreur(message) }
@@ -155,6 +178,7 @@ export const analyserTexte = async ({ texte, nature = "RECLAMATION", correlation
           raisonnementUrgence: f.raisonnement_urgence || null,
           menaces: f.menaces_detectees || null,
           orientation: f.orientation_recommandee || null,
+          historique: lireHistorique(f),
         });
       }
     }, signal);

@@ -1424,9 +1424,12 @@ const EnregistrerDenonciation = (props) => {
                             <small className="errorTxt4"><div className="error">{props.errors?.unit}</div></small>
                         </div>
 
+                        {/* Analyse IA du contenu : au-dessus du libellé « Contenu », comme la version 1.3.4 */}
+                        <div className="col l12 m12 s12">
+                            <PanneauAnalyseIa analyse={analyseIa} onRemplacerContenu={props.contentChanged} />
+                        </div>
                         <div className="col l12 m12 s12 input-field" ref={contentRef} style={{ position: "relative" }}>
                             {formAudio}
-                            <PanneauAnalyseIa analyse={analyseIa} />
                             <textarea id="content" name="content" placeholder="" rows="3"
                                 className="materialize-textarea" value={props.content}
                                 onChange={(e) => props.contentChanged(e.target.value)}

@@ -3,6 +3,7 @@
 // Rendu des captures de référence (Suggestion IA + Appliquer, « Analysé en Xs », blocs de raisonnement).
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import CircularProgress from "@mui/material/CircularProgress";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import { analyserTexte, iaDisponible, nouveauNumeroAnalyse } from "../../apis/IA/IaApi";
 
 const sansAccent = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -23,10 +24,10 @@ export const niveauUrgence = (u) => {
   const v = sansAccent(u);
   if (!v) return null;
   if (["grave", "high", "haute", "eleve", "elevee", "critique", "majeur", "urgent"].some((x) => v.includes(x)))
-    return { libelle: "HAUTE", couleur: "#b91c1c", fond: "#fee2e2", bord: "#fca5a5" };
+    return { libelle: "HAUTE", plein: "#ef4444", couleur: "#b91c1c", fond: "#fee2e2", bord: "#fca5a5" };
   if (["moyen", "medium", "moderee", "modere"].some((x) => v.includes(x)))
-    return { libelle: "MOYENNE", couleur: "#b45309", fond: "#fef3c7", bord: "#fcd34d" };
-  return { libelle: "BASSE", couleur: "#15803d", fond: "#dcfce7", bord: "#86efac" };
+    return { libelle: "MOYENNE", plein: "#f59e0b", couleur: "#b45309", fond: "#fef3c7", bord: "#fcd34d" };
+  return { libelle: "BASSE", plein: "#22c55e", couleur: "#15803d", fond: "#dcfce7", bord: "#86efac" };
 };
 
 /**
@@ -39,6 +40,7 @@ export const useAnalyseIa = ({ texte, nature = "RECLAMATION", actif = true }) =>
     urgence: null, sentiment: null, resume: null, motsCles: [],
     raisonnementUrgence: "", raisonnementClassification: "", categorie: null, motif: null,
     dureeUrgence: null, dureeClassification: null, termine: false,
+    historique: null,
   };
   const [etat, setEtat] = useState(vide);
   const [disponible, setDisponible] = useState(false);
@@ -93,6 +95,7 @@ export const useAnalyseIa = ({ texte, nature = "RECLAMATION", actif = true }) =>
         raisonnementClassification: f.raisonnement || e.raisonnementClassification,
         raisonnementUrgence: f.raisonnementUrgence || e.raisonnementUrgence,
         dureeClassification: Math.max(0, Math.round((ecoule() - (e.dureeUrgence || 0)) * 10) / 10),
+        historique: f.historique || null,
       })),
       surErreur: (m) => setEtat((e) => ({ ...e, chargement: false, erreur: m })),
     });
@@ -118,8 +121,13 @@ export const useAnalyseIa = ({ texte, nature = "RECLAMATION", actif = true }) =>
     dernierTexte.current = "";
     setEtat(vide);
   };
+  // Le contenu va être remplacé par un texte venant de l'IA (le résumé) : on le note comme déjà analysé,
+  // pour que ce changement ne relance pas une analyse (l'analyse affichée reste celle du texte d'origine).
+  const adopterTexte = (nouveau) => {
+    dernierTexte.current = (nouveau || "").trim();
+  };
 
-  return { ...etat, disponible, relancer, reinitialiser };
+  return { ...etat, disponible, relancer, reinitialiser, adopterTexte };
 };
 
 /** Encadré sous un champ : « Suggestion IA : X » (bleu) ou « L'IA suggère plutôt : X » (orange) + Appliquer. */
@@ -145,87 +153,206 @@ export const SuggestionIa = ({ suggestion, valeurActuelle, onAppliquer }) => {
   );
 };
 
-/** Étiquette à côté du libellé « Contenu » : URGENCE : BASSE / MOYENNE / HAUTE. */
+/** Étiquette à côté du libellé « Contenu » : GRAVITÉ : BASSE / MOYENNE / HAUTE (pastille pleine, texte blanc). */
 export const BadgeUrgenceIa = ({ urgence }) => {
   const n = niveauUrgence(urgence);
   if (!n) return null;
   return (
-    <span style={{ marginLeft: 8, padding: "2px 8px", borderRadius: 10, fontSize: 10.5, fontWeight: 800, letterSpacing: 0.4,
-      color: n.couleur, background: n.fond, border: `1px solid ${n.bord}`, verticalAlign: "middle" }}>
+    <span style={{ marginLeft: 10, padding: "1px 8px", borderRadius: 10, fontSize: 10.5, fontWeight: 800, letterSpacing: 0.3,
+      color: "#fff", background: n.plein, verticalAlign: "middle" }}>
       GRAVITÉ : {n.libelle}
     </span>
   );
 };
 
-const Bloc = ({ titre, duree, texte, enCours, children }) => {
-  const [ouvert, setOuvert] = useState(true);
+// ── Panneau « Analysé en Xs » (présentation de la version 1.3.4) ─────────────────────────────────────
+// Police à chasse fixe pour tout le panneau, comme la capture de référence.
+const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+const BLEU = "var(--gpr-primary, #005081)";
+const VERT = "#2e7d32";
+
+/** Petite flèche d'ouverture : « v » ouvert, « > » fermé. */
+const Fleche = ({ ouvert, couleur = "#64748b" }) => (
+  <span style={{ marginLeft: 6, fontSize: 12, color: couleur, fontWeight: 400 }}>{ouvert ? "v" : ">"}</span>
+);
+
+/** Texte cité : trait gris à gauche, italique (résumé et réflexion). */
+const Citation = ({ children, couleur = "#334155" }) => (
+  <div style={{ margin: "10px 0 6px", padding: "2px 0 2px 16px", borderLeft: "3px solid #cbd5e1", fontFamily: MONO,
+    fontStyle: "italic", fontSize: 13, lineHeight: 1.75, color: couleur, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+    {children}
+  </div>
+);
+
+/** Ligne « Libellé : #VALEUR » en gras (catégorie, motif, urgence). */
+const LigneResultat = ({ libelle, valeur }) => (
+  <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: "#1e293b", marginTop: 8, overflowWrap: "anywhere" }}>
+    {libelle} : #{valeur}
+  </div>
+);
+
+/**
+ * Détail de l'analyse historique (champ analyse_approfondie_satisfaction du Core IA) : chiffres puis précédents.
+ * h : ce que renvoie lireHistorique (IaApi.js).
+ */
+const DetailHistorique = ({ h }) => {
+  const lignes = [
+    ["Cas analogues satisfaits", h.nbCasSatisfaits],
+    ["Motif dominant confirmé", h.motifDominant],
+    ["Délai moyen de résolution réussie", h.delaiMoyenHeures != null ? `${h.delaiMoyenHeures} h` : null],
+    ["Cause racine probable", h.causeRacine],
+  ].filter(([, v]) => v !== null && v !== undefined && v !== "");
   return (
-    <div style={{ padding: "10px 0" }}>
-      <div style={{ display: "flex", alignItems: "center", cursor: "pointer" }} onClick={() => setOuvert(!ouvert)}>
-        <span style={{ fontSize: 13.5, fontWeight: 700, color: "var(--gpr-primary, #005081)" }}>{titre} {ouvert ? "▾" : "▸"}</span>
-        <span style={{ flex: 1 }} />
-        {duree != null && <span style={{ fontFamily: "monospace", fontSize: 11, color: "#64748b" }}>Réflexion : {duree}s</span>}
-        {enCours && duree == null && <CircularProgress size={11} style={{ color: "#f59e0b" }} />}
-      </div>
-      {ouvert && (
-        <>
-          {texte && (
-            <div style={{ margin: "8px 0", padding: "8px 12px", borderLeft: "3px solid var(--gpr-primary, #005081)", background: "#fff",
-              fontStyle: "italic", fontSize: 12.5, color: "#334155", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
-              {texte}
+    <div style={{ paddingLeft: 20, marginTop: 8 }}>
+      {lignes.map(([libelle, valeur]) => (
+        <div key={libelle} style={{ fontSize: 12.5, color: "#334155", marginTop: 4, overflowWrap: "anywhere" }}>
+          <span style={{ color: "#64748b" }}>{libelle} :</span> <strong>{valeur}</strong>
+        </div>
+      ))}
+      {h.precedents.length > 0 && (
+        <div style={{ marginTop: 10 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: VERT }}>Précédents clés</div>
+          {h.precedents.map((p, k) => (
+            <div key={p.code || k} style={{ marginTop: 8, paddingLeft: 12, borderLeft: `3px solid ${VERT}33` }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#1e293b" }}>
+                #{p.code}{p.statut ? ` · ${p.statut}` : ""}{p.satisfaction ? ` · ${p.satisfaction}` : ""}
+              </div>
+              {p.resume && <div style={{ fontSize: 12.5, fontStyle: "italic", color: "#475569", marginTop: 2, lineHeight: 1.6 }}>{p.resume}</div>}
+              {p.resolution && (
+                <div style={{ fontSize: 12.5, color: "#334155", marginTop: 2, lineHeight: 1.6 }}>
+                  <span style={{ color: "#64748b" }}>Résolution :</span> {p.resolution}
+                </div>
+              )}
             </div>
-          )}
-          {children}
-        </>
+          ))}
+        </div>
       )}
     </div>
   );
 };
 
-/** « ● Analysé en Xs ▶ » + raisonnement de l'urgence et de la classification + bouton pour relancer. */
-export const PanneauAnalyseIa = ({ analyse }) => {
-  const [ouvert, setOuvert] = useState(false);
+/** Icône « tendance » de l'analyse historique (petit graphique dessiné, sans dépendance). */
+const IconeTendance = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={VERT} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <polyline points="3 17 9 11 13 15 21 7" />
+    <polyline points="15 7 21 7 21 13" />
+  </svg>
+);
+
+/**
+ * Panneau d'analyse IA au-dessus du Contenu :
+ *   ● Analysé en Xs v                                    ⟳
+ *     Résumé automatique          [Remplacer le contenu par le résumé IA]
+ *       « résumé »
+ *     Analyse de la classification v
+ *       Réflexion : Xs v
+ *         raisonnement
+ *       Catégorie suggérée : #…   Motif suggéré : #…   Urgence analysée : #…
+ *     - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ *     ↗ Analyse historique & Taux de satisfaction >         Satisfaction : 95.0%
+ *
+ * analyse            : ce que renvoie useAnalyseIa
+ * onRemplacerContenu : (texte) => void ; sans elle, le bouton « Remplacer… » n'est pas affiché
+ */
+export const PanneauAnalyseIa = ({ analyse, onRemplacerContenu }) => {
+  const [ouvert, setOuvert] = useState(true);              // tout le panneau
+  const [classification, setClassification] = useState(true); // bloc « Analyse de la classification »
+  const [reflexion, setReflexion] = useState(true);          // raisonnement dans ce bloc
+  const [historiqueOuvert, setHistoriqueOuvert] = useState(false);
   if (!analyse || (!analyse.chargement && !analyse.termine && !analyse.erreur)) return null;
+
   const n = niveauUrgence(analyse.urgence);
-  // Placé au-dessus du texte du Contenu (comme les captures) : l'espace du haut laisse la place au libellé.
+  const h = analyse.historique;
+  const point = analyse.erreur ? "#ef4444" : analyse.chargement ? "#f59e0b" : "#22c55e";
+  const raisonnement = [analyse.raisonnementClassification, analyse.raisonnementUrgence].filter((x) => x && x.trim()).join("\n\n");
+  const remplacer = () => {
+    analyse.adopterTexte?.(analyse.resume); // pas de nouvelle analyse pour ce changement
+    onRemplacerContenu(analyse.resume);
+  };
+
   return (
-    <div style={{ paddingTop: 24, marginBottom: 6 }}>
+    <div style={{ marginBottom: 10, fontFamily: MONO }}>
+      {/* En-tête : état de l'analyse et bouton pour la relancer */}
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ color: analyse.erreur ? "#ef4444" : analyse.chargement ? "#f59e0b" : "#22c55e", fontSize: 12 }}>●</span>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "#1e293b", cursor: analyse.erreur ? "default" : "pointer" }}
-          onClick={() => !analyse.erreur && setOuvert(!ouvert)}>
+        <span style={{ color: point, fontSize: 12 }}>●</span>
+        <span onClick={() => !analyse.erreur && setOuvert(!ouvert)}
+          style={{ fontSize: 14, fontWeight: 700, color: "#1e293b", cursor: analyse.erreur ? "default" : "pointer" }}>
           {analyse.erreur ? analyse.erreur : analyse.chargement ? `Analyse en cours… ${analyse.secondes}s` : `Analysé en ${analyse.secondes}s`}
-          {!analyse.erreur && <span style={{ marginLeft: 6, fontSize: 11, color: "#475569" }}>{ouvert ? "▼" : "▶"}</span>}
+          {!analyse.erreur && <Fleche ouvert={ouvert} />}
         </span>
         {analyse.chargement && <CircularProgress size={12} style={{ color: "#f59e0b" }} />}
         <span style={{ flex: 1 }} />
         {!analyse.chargement && (
           <button type="button" title="Relancer l'analyse IA" onClick={analyse.relancer}
-            style={{ background: "none", border: "none", cursor: "pointer", color: "var(--gpr-primary, #005081)", fontSize: 16, padding: 0 }}>⟳</button>
+            style={{ background: "none", border: "none", cursor: "pointer", color: BLEU, padding: 4, display: "flex" }}>
+            <RefreshIcon style={{ fontSize: 22 }} />
+          </button>
         )}
       </div>
+
       {ouvert && !analyse.erreur && (
-        <div style={{ marginTop: 8, padding: "4px 16px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10 }}>
-          <Bloc titre="Analyse de l'urgence" duree={analyse.dureeUrgence} texte={analyse.raisonnementUrgence} enCours={analyse.chargement}>
-            {analyse.urgence && (
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#1e293b" }}>
-                Urgence analysée :{" "}
-                <span style={{ fontFamily: "monospace", padding: "1px 6px", borderRadius: 4, color: n?.couleur, background: n?.fond }}>
-                  #{String(analyse.urgence).toUpperCase()}
+        <div style={{ paddingLeft: 22, marginTop: 6 }}>
+          {/* Résumé automatique */}
+          {analyse.resume && (
+            <div style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 13.5, fontWeight: 700, color: BLEU }}>Résumé automatique</span>
+                <span style={{ flex: 1 }} />
+                {onRemplacerContenu && !analyse.chargement && (
+                  <button type="button" onClick={remplacer}
+                    style={{ background: "#e3f2fd", color: "#1565c0", border: "none", borderRadius: 6, padding: "4px 10px",
+                      fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                    Remplacer le contenu par le résumé IA
+                  </button>
+                )}
+              </div>
+              <Citation>"{analyse.resume}"</Citation>
+            </div>
+          )}
+
+          {/* Analyse de la classification : réflexion puis résultats */}
+          <div>
+            <span onClick={() => setClassification(!classification)} style={{ fontSize: 13.5, fontWeight: 700, color: BLEU, cursor: "pointer" }}>
+              Analyse de la classification<Fleche ouvert={classification} />
+            </span>
+            {classification && (
+              <div style={{ paddingLeft: 20, marginTop: 8 }}>
+                {(raisonnement || analyse.chargement) && (
+                  <>
+                    <span onClick={() => setReflexion(!reflexion)} style={{ fontSize: 12.5, color: "#64748b", cursor: "pointer" }}>
+                      Réflexion : {analyse.secondes}s<Fleche ouvert={reflexion} />
+                    </span>
+                    {reflexion && raisonnement && <Citation couleur="#64748b">{raisonnement}</Citation>}
+                  </>
+                )}
+                {analyse.categorie && <LigneResultat libelle="Catégorie suggérée" valeur={analyse.categorie} />}
+                {analyse.motif && <LigneResultat libelle="Motif suggéré" valeur={analyse.motif} />}
+                {analyse.urgence && <LigneResultat libelle="Urgence analysée" valeur={n ? n.libelle : String(analyse.urgence).toUpperCase()} />}
+              </div>
+            )}
+          </div>
+
+          {/* Analyse historique & taux de satisfaction (seulement si l'IA l'a envoyée) */}
+          {h && (
+            <>
+              <div style={{ borderTop: "1px dashed #cbd5e1", margin: "16px 0 12px" }} />
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span onClick={() => setHistoriqueOuvert(!historiqueOuvert)}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 700, color: VERT, cursor: "pointer" }}>
+                  <IconeTendance />
+                  Analyse historique &amp; Taux de satisfaction
+                  <Fleche ouvert={historiqueOuvert} couleur={VERT} />
                 </span>
+                <span style={{ flex: 1 }} />
+                {h.taux !== null && (
+                  <span style={{ background: "#e8f5e9", color: VERT, borderRadius: 14, padding: "3px 10px", fontSize: 12.5, fontWeight: 700 }}>
+                    Satisfaction : {h.taux.toFixed(1)}%
+                  </span>
+                )}
               </div>
-            )}
-          </Bloc>
-          <div style={{ borderTop: "1px dashed #cbd5e1" }} />
-          <Bloc titre="Analyse de la classification" duree={analyse.dureeClassification} texte={analyse.raisonnementClassification}
-            enCours={analyse.chargement}>
-            {(analyse.categorie || analyse.motif) && (
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#1e293b", display: "flex", gap: 24, flexWrap: "wrap" }}>
-                {analyse.categorie && <span>Catégorie suggérée : <span style={{ color: "var(--gpr-primary, #005081)" }}>#{analyse.categorie}</span></span>}
-                {analyse.motif && <span>Motif suggéré : <span style={{ color: "var(--gpr-primary, #005081)" }}>#{analyse.motif}</span></span>}
-              </div>
-            )}
-          </Bloc>
+              {historiqueOuvert && <DetailHistorique h={h} />}
+            </>
+          )}
         </div>
       )}
     </div>

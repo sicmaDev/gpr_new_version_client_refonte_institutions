@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import { connect } from 'react-redux';
 import { addSelectMessage, isFail, isOK, newConvert, removeSelectMessage, reset, resetConvert, resetSelectMessage, setCurrentInbox, setInboxs, setIsLoading, setMessage, setMessageIsLoading, setShowAside, setShowMessage, setStartConvert, toggleIsLoading, toggleMessageIsLoading, toggleShowAside } from '../redux/actions/WhatsappActions';
-import { Avatar, Badge, Box, Button, Checkbox, Dialog, DialogContent, DialogContentText, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Paper, styled, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Avatar, Badge, Box, Button, Checkbox, Dialog, DialogContent, DialogContentText, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem, Paper, styled, Tooltip, Typography, useMediaQuery } from '@mui/material';
 import { downloadFilesApi, getList } from '../apis/WhatsappApi';
-import { AudioFile, DownloadTwoTone, FileDownload, FilePresent, ImageRounded, MenuOpen, MessageRounded, Person, RefreshTwoTone, StickyNote2Rounded } from '@mui/icons-material';
+import { ArrowBack, AudioFile, DownloadTwoTone, FileDownload, FilePresent, ImageRounded, MessageRounded, MoreVert, Person, RefreshTwoTone, StickyNote2Rounded } from '@mui/icons-material';
 
 import { NavLink } from "react-router-dom";
 import moment from "moment"
 import "moment/locale/fr"
+
+// Téléphone (≤ 600 px) : comme WhatsApp, la liste OU la conversation occupe tout l'écran.
+const TELEPHONE = "@media (max-width: 600px)";
 
 const Container = styled(Box)(({ theme }) => ({
     display: "flex",
@@ -19,13 +22,17 @@ const Sidebar = styled(Box)(({ theme }) => ({
     width: 320,
     backgroundColor: "#fff",
     borderRight: "1px solid rgba(0, 0, 0, 0.12)",
+    flexShrink: 0,
+    overflowY: "auto",
+    // Tablette : la liste reste à côté de la conversation, un peu plus étroite
     [theme.breakpoints.down("md")]: {
-        display: "none"
+        width: 280
     }
 }));
 
 const ChatArea = styled(Box)({
     flex: 1,
+    minWidth: 0,
     display: "flex",
     flexDirection: "column"
 });
@@ -35,6 +42,7 @@ const MessageContainer = styled(Box)({
     flex: 1,
     overflowY: "auto",
     padding: "20px",
+    [TELEPHONE]: { padding: "12px" },
     "&::-webkit-scrollbar": {
         width: "4px"
     },
@@ -58,6 +66,7 @@ const FileCard = styled(Paper)(({ theme, sent }) => ({
     marginTop: "10px",
     maxWidth: "60%",
     minWidth: "20%",
+    [TELEPHONE]: { maxWidth: "85%" },
     display: "flex",
     marginLeft: !sent ? "auto" : "0",
     marginRight: !sent ? "0" : "auto",
@@ -96,6 +105,7 @@ const Message = styled(Paper)(({ sent }) => ({
     color: !sent ? "#fff" : "#333",
     maxWidth: "70%",
     minWidth: "20%",
+    [TELEPHONE]: { maxWidth: "85%" },
     boxShadow: "none",
     marginBottom: "4px",
     marginLeft: !sent ? "auto" : "0",
@@ -123,7 +133,8 @@ const ChatHeader = styled(Box)({
     borderBottom: "1px solid rgba(0, 0, 0, 0.12)",
     display: "flex",
     alignItems: "center",
-    gap: "15px"
+    gap: "15px",
+    [TELEPHONE]: { padding: "8px 10px", gap: "8px" }
 });
 
 
@@ -134,14 +145,16 @@ const Whatsapp = (props) => {
 
 
     const [claimTypeBox, setClaimTypeBox] = useState(false);
-    const [drawerOpen, setDrawerOpen] = useState(false);
+    // Téléphone : la liste occupe l'écran tant qu'aucune conversation n'est ouverte, puis la conversation (← pour revenir)
+    const telephone = useMediaQuery("(max-width: 600px)");
+    const [menuActions, setMenuActions] = useState(null); // ancre du menu ⋮ (Sélectionner / Ignorer)
+    const ouverte = !!props.currentInbox;
+    const revenirALaListe = () => { props.resetConvert(); props.setCurrentInbox(null); };
 
     useEffect(() => {
         getList(props);
         moment.locale("fr")
     }, [""])
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down("md"));
     const getFileIcon = (type) => {
         switch (type) {
 
@@ -188,7 +201,7 @@ const Whatsapp = (props) => {
 
 
             <div>
-                <Dialog open={claimTypeBox} onClose={() => { setClaimTypeBox(false) }}>
+                <Dialog open={claimTypeBox} onClose={() => { setClaimTypeBox(false) }} PaperProps={{ sx: { "@media (max-width: 600px)": { m: 1.5, width: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" } } }}>
                     <DialogContent>
                        
 
@@ -213,7 +226,7 @@ const Whatsapp = (props) => {
                                 <div className="col l4 m12 s12 mt-4">
                                     <NavLink
                                         to="/reclamations/enregistrement"
-                                        className="waves-effect waves-effect-b waves-light btn-small"
+                                        className="waves-effect waves-effect-b waves-light btn-small telephone:h-[42px] telephone:leading-[42px]"
                                         style={{ width: "100%" }}
                                     >
                                         Réclamations
@@ -223,7 +236,7 @@ const Whatsapp = (props) => {
                                     <NavLink
                                         to="/denonciations/enregistrement"
 
-                                        className="waves-effect waves-effect-b waves-light btn-small"
+                                        className="waves-effect waves-effect-b waves-light btn-small telephone:h-[42px] telephone:leading-[42px]"
                                         style={{ width: "100%" }}
                                     >
                                         Dénonciations
@@ -232,7 +245,7 @@ const Whatsapp = (props) => {
                                 <div className="col l4 m12 s12 mt-4">
                                     <NavLink
                                         to="/suggestions/enregistrement"
-                                        className="waves-effect waves-effect-b waves-light btn-small"
+                                        className="waves-effect waves-effect-b waves-light btn-small telephone:h-[42px] telephone:leading-[42px]"
                                         style={{ width: "100%" }}
                                     >
                                         Suggestions
@@ -247,38 +260,7 @@ const Whatsapp = (props) => {
             </div>
 
             <Container>
-                {isMobile && (
-                    <Drawer
-                        anchor="left"
-                        open={drawerOpen}
-                        onClose={() => setDrawerOpen(false)}
-                    >
-                        <Box width={320}>
-                            <List>
-
-                                {props.inboxs?.map((inbox) => {
-
-                                    return (<ListItemButton  
-                                                onClick={() => { props.resetConvert();props.setCurrentInbox(inbox) }} 
-                                                key={inbox.id} 
-                                                sx={{ pl: 1 }} 
-                                                className='lib' 
-                                                selected={inbox.id === props?.currentInbox?.id}
-                                                >
-
-                                        <ListItemIcon >
-                                            <Avatar  ></Avatar>
-                                        </ListItemIcon>
-                                        <ListItemText primary={inbox.phone} secondary={inbox.messages[inbox.messages.length - 1] ? inbox.messages[inbox.messages.length - 1]["content"] : "-"} />
-                                    </ListItemButton>)
-
-                                })}
-
-                            </List>
-                        </Box>
-                    </Drawer>
-                )}
-                <Sidebar component="aside">
+                <Sidebar component="aside" sx={telephone ? { width: "100%", borderRight: 0, display: ouverte ? "none" : "block" } : undefined}>
                     <List>
                         <ChatHeader>
 
@@ -305,18 +287,15 @@ const Whatsapp = (props) => {
 
                     </List>
                 </Sidebar>
-                <ChatArea>
+                <ChatArea sx={telephone && !ouverte ? { display: "none" } : undefined}>
                     {props.currentInbox && (<ChatHeader>
-                        {isMobile && (
-                            <IconButton
-                                onClick={() => setDrawerOpen(true)}
-                                aria-label="open contacts"
-                            >
-                                <MenuOpen />
+                        {telephone && (
+                            <IconButton onClick={revenirALaListe} aria-label="Retour aux conversations" title="Retour aux conversations">
+                                <ArrowBack />
                             </IconButton>
                         )}
-                        <div style={{ display: 'flex', width: "100%" }}>
-                            <div style={{ display: 'flex', flex: "1 auto", alignItems: "center" }}>
+                        <div style={{ display: 'flex', width: "100%", minWidth: 0, alignItems: "center" }}>
+                            <div style={{ display: 'flex', flex: "1 auto", alignItems: "center", minWidth: 0 }}>
                                 <Badge
                                     overlap="circular"
                                     anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
@@ -325,11 +304,23 @@ const Whatsapp = (props) => {
                                 >
                                     <Avatar  ><Person /> </Avatar>
                                 </Badge>
-                                <Box>
-                                    <Typography variant="h6" marginLeft={1}>{props.currentInbox.phone} </Typography>
+                                <Box sx={{ minWidth: 0 }}>
+                                    <Typography variant="h6" marginLeft={1} noWrap sx={{ "@media (max-width: 600px)": { fontSize: "1rem" } }}>{props.currentInbox.phone} </Typography>
                                 </Box>
                             </div>
-                            <div>
+                            {/* Téléphone : Sélectionner et Ignorer dans le menu ⋮ ; la sélection passe dans la barre sous l'en-tête */}
+                            {telephone && !props.startConvert && (
+                                <>
+                                    <IconButton onClick={(e) => setMenuActions(e.currentTarget)} aria-label="Actions" title="Actions">
+                                        <MoreVert />
+                                    </IconButton>
+                                    <Menu anchorEl={menuActions} open={!!menuActions} onClose={() => setMenuActions(null)}>
+                                        <MenuItem onClick={() => { setMenuActions(null); props.setStartConvert(true); }}>Sélectionner des messages</MenuItem>
+                                        <MenuItem onClick={() => setMenuActions(null)} sx={{ color: "#d32f2f" }}>Ignorer</MenuItem>
+                                    </Menu>
+                                </>
+                            )}
+                            <div className="telephone:hidden">
 
                                 {!props.startConvert ? (<>
                                     <Button variant="contained" style={{ marginRight: "4px" }} onClick={(e) => { props.setStartConvert(true) }} color="primary">
@@ -351,6 +342,18 @@ const Whatsapp = (props) => {
                             </div>
                         </div>
                     </ChatHeader>)}
+                    {/* Téléphone, mode sélection : nombre de messages, Convertir et Annuler sous l'en-tête */}
+                    {telephone && props.currentInbox && props.startConvert && (
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 10px", background: "#e3f2fd", borderBottom: "1px solid #bbdefb", fontSize: 14, color: "#0d47a1" }}>
+                            <b style={{ flex: 1, minWidth: 0 }}>{props.selectMessage.length} {props.selectMessage.length > 1 ? "messages" : "message"} dont({props.selectMessage.filter((data) => (data.type !== "chat"))?.length} preuves)</b>
+                            {props.selectMessage.length > 0 && (<Button size="small" onClick={() => { setClaimTypeBox(true) }} variant="contained" color="primary">
+                                Convertir
+                            </Button>)}
+                            <Button size="small" variant="contained" onClick={() => { props.setStartConvert(false) }} color="error">
+                                Annuler
+                            </Button>
+                        </div>
+                    )}
 
                     <MessageContainer>
                         {props.messages.map((msg) => (

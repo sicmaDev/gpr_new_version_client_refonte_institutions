@@ -65,11 +65,14 @@ const allerAuFormulaire = () => {
   }, 50);
 };
 
+// Étiquette compacte sur une seule ligne : « Urgence : ● #MINEUR » (titre en normal, valeur en gras).
 const Badge = ({ titre, valeur, couleur, fond }) => (
-  <div className="telephone:flex-1 telephone:min-w-0 telephone:px-3" style={{ padding: "6px 14px", borderRadius: 999, background: fond, border: `1px solid ${couleur}33`, minWidth: 130 }}>
-    <div style={{ fontSize: 12, fontWeight: 700, color: couleur }}>{titre} :</div>
-    <div className="truncate" style={{ fontSize: 13, fontWeight: 800, color: couleur }}>● #{String(valeur).toUpperCase()}</div>
-  </div>
+  <span className="telephone:min-w-0" style={{ display: "inline-flex", alignItems: "center", gap: 4, maxWidth: "100%",
+    padding: "2px 10px", borderRadius: 999, background: fond, border: `1px solid ${couleur}33`,
+    fontSize: 11.5, lineHeight: "18px", color: couleur, whiteSpace: "nowrap" }}>
+    <span style={{ fontWeight: 600 }}>{titre} :</span>
+    <span className="truncate" style={{ fontWeight: 800 }}>● #{String(valeur).toUpperCase()}</span>
+  </span>
 );
 
 
