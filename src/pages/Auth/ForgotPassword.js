@@ -79,11 +79,11 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="gpr-auth flex h-screen" style={{ background: "#F8FAFC", fontFamily: "'Inter', -apple-system, sans-serif" }}>
+    <div className="gpr-auth flex" style={{ background: "#F8FAFC", fontFamily: "'Inter', -apple-system, sans-serif" }}>
 
       {/* ── Colonne gauche - hero ── */}
       <div
-        className="hidden md:flex relative overflow-hidden flex-col items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:px-12 lg:py-16"
+        className="flex tablette:hidden relative overflow-hidden flex-col items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:px-12 lg:py-16"
         style={{ width: "50%" }}
       >
         {/* Couche 1 - fond dégradé */}
@@ -172,11 +172,11 @@ const ForgotPassword = () => {
 
       {/* ── Colonne droite - formulaire ── */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white flex flex-col">
-        <div className="flex flex-col items-center justify-center px-6 sm:px-10 lg:px-0 py-8 flex-1">
+        <div className="flex flex-col items-center justify-center px-6 sm:px-10 lg:px-0 py-8 telephone:justify-start telephone:px-4 telephone:pt-7 flex-1">
           <div className="w-full max-w-[440px] animate-fade-up">
 
             {/* Logos - mobile uniquement */}
-            <div className="flex md:hidden items-center justify-center gap-4 mb-7">
+            <div className="hidden tablette:flex items-center justify-center gap-4 mb-7 telephone:mb-5">
               <div className="bg-[#f4f7fb] rounded-xl w-10 h-10 flex-shrink-0 overflow-hidden">
                 <img src={logo} alt="Logo GPR" className="h-full w-auto object-cover object-left" />
               </div>
@@ -192,7 +192,7 @@ const ForgotPassword = () => {
               <span className="text-[12px] font-bold" style={{ color: primaryColor }}>Mot de passe oublié</span>
             </div>
             <h2 className="text-[22px] sm:text-[24px] font-extrabold text-[#1a2b3c] mb-1.5">Mot de passe oublié</h2>
-            <p className="text-[#8a9bb0] text-[13.5px] mb-7">
+            <p className="text-[#8a9bb0] text-[13.5px] mb-7 telephone:mb-5">
               Saisissez votre adresse électronique pour recevoir les instructions de réinitialisation
             </p>
 
@@ -205,7 +205,7 @@ const ForgotPassword = () => {
                   <SvgEmail />
                   <input
                     id="email" type="email"
-                    className="validate border-0 outline-none flex-1 h-full text-sm text-[#1a2b3c] bg-transparent"
+                    className="validate border-0 outline-none flex-1 h-full text-sm telephone:text-base text-[#1a2b3c] bg-transparent"
                     placeholder="exemple@domaine.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

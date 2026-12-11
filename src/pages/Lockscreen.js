@@ -105,11 +105,11 @@ const Lockscreen = (props) => {
     const toggleShowPassword = () => { setShowPassword(!showPassword); };
 
     return (
-        <div className="gpr-auth flex h-screen" style={{ background: "#F8FAFC", fontFamily: "'Inter', -apple-system, sans-serif" }}>
+        <div className="gpr-auth flex" style={{ background: "#F8FAFC", fontFamily: "'Inter', -apple-system, sans-serif" }}>
 
             {/* ── Colonne gauche - hero ── */}
             <div
-                className="hidden md:flex relative overflow-hidden flex-col items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:px-12 lg:py-16"
+                className="flex tablette:hidden relative overflow-hidden flex-col items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:px-12 lg:py-16"
                 style={{ width: "50%" }}
             >
                 {/* Couche 1 - fond dégradé */}
@@ -197,11 +197,11 @@ const Lockscreen = (props) => {
 
             {/* ── Colonne droite - déverrouillage ── */}
             <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white flex flex-col">
-                <div className="flex flex-col items-center justify-center px-6 sm:px-10 lg:px-0 py-8 flex-1">
+                <div className="flex flex-col items-center justify-center px-6 sm:px-10 lg:px-0 py-8 telephone:justify-start telephone:px-4 telephone:pt-7 flex-1">
                     <div className="w-full max-w-[440px] animate-fade-up">
 
                         {/* Logos - mobile uniquement */}
-                        <div className="flex md:hidden items-center justify-center gap-4 mb-7">
+                        <div className="hidden tablette:flex items-center justify-center gap-4 mb-7 telephone:mb-5">
                             <div className="bg-[#f4f7fb] rounded-xl w-10 h-10 flex-shrink-0 overflow-hidden">
                                 <img src={logo} alt="Logo GPR" className="h-full w-auto object-cover object-left" />
                             </div>
@@ -210,11 +210,11 @@ const Lockscreen = (props) => {
                         </div>
 
                         {/* Profil utilisateur */}
-                        <div className="flex items-center gap-4 mb-7">
-                            <Avatar alt="Avatar" src={FemalAvatar} sx={{ width: 64, height: 64 }} />
+                        <div className="flex items-center gap-4 mb-7 telephone:gap-3 telephone:mb-5">
+                            <Avatar alt="Avatar" src={FemalAvatar} sx={{ width: { xs: 52, sm: 64 }, height: { xs: 52, sm: 64 } }} />
                             <div className="flex-1 min-w-0">
-                                <div className="text-[#1a2b3c] font-bold text-[16px] leading-tight truncate">{userInfo?.firstAndLastName}</div>
-                                <br /> <div className="text-[#8a9bb0] text-[13px] truncate mt-1">({userInfo?.email})</div>
+                                <div className="text-[#1a2b3c] font-bold text-[16px] leading-tight truncate telephone:whitespace-normal telephone:break-words">{userInfo?.firstAndLastName}</div>
+                                <div className="text-[#8a9bb0] text-[13px] truncate telephone:whitespace-normal telephone:break-words mt-1">({userInfo?.email})</div>
                             </div>
                             <button
                                 type="button"
@@ -227,7 +227,7 @@ const Lockscreen = (props) => {
                         </div>
 
                         <h2 className="text-[22px] sm:text-[24px] font-extrabold text-[#1a2b3c] mb-1.5">Session verrouillée</h2>
-                        <p className="text-[#8a9bb0] text-[13.5px] mb-7">
+                        <p className="text-[#8a9bb0] text-[13.5px] mb-7 telephone:mb-5">
                             Entrez votre mot de passe pour continuer
                         </p>
 
@@ -242,7 +242,7 @@ const Lockscreen = (props) => {
                                         id="pass"
                                         type={showPassword ? "text" : "password"}
                                         placeholder="••••••••"
-                                        className="validate border-0 outline-none flex-1 h-full text-sm text-[#1a2b3c] bg-transparent"
+                                        className="validate border-0 outline-none flex-1 h-full text-sm telephone:text-base text-[#1a2b3c] bg-transparent"
                                         onChange={(e) => setPassword(e.target.value)}
                                     />
                                     <span onClick={toggleShowPassword} className="cursor-pointer text-[#94a3b8] flex flex-shrink-0">

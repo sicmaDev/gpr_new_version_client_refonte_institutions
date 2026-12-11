@@ -82,7 +82,7 @@ const CARD_POSITIONS = [
 
 const selectSx = {
     flex: 1,
-    "& .MuiSelect-select": { padding: 0, fontSize: "0.875rem", color: "#1a2b3c", minHeight: "unset !important", display: "flex", alignItems: "center" },
+    "& .MuiSelect-select": { padding: 0, fontSize: "0.875rem", color: "#1a2b3c", minHeight: "unset !important", display: "flex", alignItems: "center", "@media (max-width: 600px)": { fontSize: "16px" } },
     "&:before, &:after": { display: "none" },
     "&:hover:not(.Mui-disabled):before": { display: "none" },
 };
@@ -402,16 +402,16 @@ const SignCompteUser = (props) => {
 
     const fieldShellClass = "gpr-sign-field flex items-center gap-2.5 border-2 border-[#e2e8f0] bg-[#f8fafc] rounded-xl px-4 h-[48px] transition-all duration-200";
     const labelClass = "block text-[10px] font-bold text-[#94a3b8] uppercase tracking-[0.6px] mb-1";
-    const inputClass = "validate border-0 outline-none flex-1 h-full text-sm text-[#1a2b3c] bg-transparent placeholder-[#94a3b8]";
+    const inputClass = "validate border-0 outline-none flex-1 h-full text-sm telephone:text-base text-[#1a2b3c] bg-transparent placeholder-[#94a3b8]";
     const iconSx = { fontSize: 20, color: "#64748b" };
 
     return (
-        <div className="gpr-auth flex h-screen" style={{ background: "#F8FAFC", fontFamily: "'Inter', -apple-system, sans-serif" }}>
+        <div className="gpr-auth flex" style={{ background: "#F8FAFC", fontFamily: "'Inter', -apple-system, sans-serif" }}>
             <style>{`.gpr-sign-field:focus-within { border-color: ${primaryColor} !important; background: white !important; box-shadow: 0 0 0 4px ${primaryColor}1a !important; }`}</style>
 
             {/* ── Colonne gauche - hero storytelling ── */}
             <div
-                className="hidden md:flex relative overflow-hidden flex-col items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:px-12 lg:py-16"
+                className="flex tablette:hidden relative overflow-hidden flex-col items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:px-12 lg:py-16"
                 style={{ width: "50%" }}
             >
                 {/* Couche 1 - fond dégradé */}
@@ -500,7 +500,7 @@ const SignCompteUser = (props) => {
 
             {/* ── Colonne droite - formulaire ── */}
             <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white flex flex-col">
-                <div className="flex flex-col items-center px-6 sm:px-10 lg:px-4 pt-10 sm:pt-14 flex-1">
+                <div className="flex flex-col items-center px-6 sm:px-10 lg:px-4 pt-10 sm:pt-14 telephone:px-4 telephone:pt-6 flex-1">
                     <div className="w-full max-w-[680px] animate-fade-up">
 
                         {/* Logos header - toujours visible */}
@@ -513,7 +513,7 @@ const SignCompteUser = (props) => {
                                 <img src={institutionLogo || logoSicma} alt="Logo Institution" className="h-10 object-contain" />
                             </div>
                             {/* Titre visible uniquement quand le panneau gauche est masqué */}
-                            <div className="md:hidden text-center">
+                            <div className="hidden tablette:block text-center">
                                 <p className="text-[#1a2b3c] font-bold text-[15px]">Gestion des Plaintes ou Réclamations</p>
                                 <p className="text-[#64748b] text-[12px] mt-0.5">Inscrivez-vous pour accéder à la plateforme</p>
                             </div>
@@ -531,7 +531,7 @@ const SignCompteUser = (props) => {
                             Renseignez vos informations pour accéder à la plateforme
                         </p>
 
-                        <form className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+                        <form className="grid grid-cols-2 sous-1200:grid-cols-1 tablette:grid-cols-2 telephone:grid-cols-1 gap-x-4 gap-y-3">
 
                             {/* Nom et Prénom(s) */}
                             <div>
@@ -685,7 +685,7 @@ const SignCompteUser = (props) => {
                             </div>
 
                             {/* Mot de passe */}
-                            <div className="md:col-span-2">
+                            <div className="col-span-2 sous-1200:col-span-1 tablette:col-span-2 telephone:col-span-1">
                                 <div className="flex items-center justify-between mb-1.5">
                                     <label htmlFor="pass" className={labelClass + " mb-0"}>Mot de passe</label>
                                     <span
@@ -716,7 +716,7 @@ const SignCompteUser = (props) => {
                             </div>
 
                             {/* Confirmer le mot de passe */}
-                            <div className="md:col-span-2">
+                            <div className="col-span-2 sous-1200:col-span-1 tablette:col-span-2 telephone:col-span-1">
                                 <label htmlFor="confirm" className={labelClass}>Confirmer le mot de passe</label>
                                 <div className={fieldShellClass}>
                                     <SvgLock />
@@ -738,7 +738,7 @@ const SignCompteUser = (props) => {
                             </div>
 
                             {/* Bouton S'inscrire */}
-                            <div className="md:col-span-2">
+                            <div className="col-span-2 sous-1200:col-span-1 tablette:col-span-2 telephone:col-span-1">
                                 <BlockButton disabled={props.etat} style={{ display: 'block' }}>
                                     <LoadingButton
                                         style={{
@@ -763,7 +763,7 @@ const SignCompteUser = (props) => {
                         </form>
 
                         {/* Lien connexion - mobile uniquement */}
-                        <div className="md:hidden text-center mt-6">
+                        <div className="hidden tablette:block text-center mt-6">
                             <span className="text-[#64748b] text-[13px]">Déjà un compte ?&nbsp;</span>
                             <NavLink to="/login" className="text-[13px] font-semibold hover:underline" style={{ color: primaryColor }}>
                                 Se connecter

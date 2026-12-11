@@ -222,11 +222,11 @@ const Login = (props) => {
       )}
 
       {/* ── Layout 2 colonnes ── */}
-      <div className="gpr-auth flex h-screen" style={{ background: "#F8FAFC", fontFamily: "'Inter', -apple-system, sans-serif" }}>
+      <div className="gpr-auth flex" style={{ background: "#F8FAFC", fontFamily: "'Inter', -apple-system, sans-serif" }}>
 
         {/* ── Colonne gauche - hero storytelling ── */}
         <div
-          className="hidden md:flex relative overflow-hidden flex-col items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:px-12 lg:py-16"
+          className="flex tablette:hidden relative overflow-hidden flex-col items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:px-12 lg:py-16"
           style={{ width: "50%" }}
         >
 
@@ -329,11 +329,11 @@ const Login = (props) => {
 
         {/* ── Colonne droite - formulaire ── */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white flex flex-col">
-          <div className="flex flex-col items-center px-6 sm:px-10 lg:px-0 pt-8 sm:pt-10 flex-1">
+          <div className="flex flex-col items-center px-6 sm:px-10 lg:px-0 pt-8 sm:pt-10 telephone:px-4 telephone:pt-6 flex-1">
             <div className="w-full max-w-[540px] animate-fade-up">
 
               {/* Logos header */}
-              <div className="mb-7">
+              <div className="mb-7 telephone:mb-5">
                 <div className="flex items-center justify-center gap-4 mb-5">
                   <div className="bg-[#f4f7fb] rounded-xl w-12 h-12 flex-shrink-0 overflow-hidden">
                     <img src={logo} alt="Logo GPR" className="h-12 w-auto object-cover object-left" />
@@ -347,7 +347,7 @@ const Login = (props) => {
               </div>
 
               <h2 className="text-[22px] sm:text-[24px] font-extrabold text-[#1a2b3c] mb-1.5">Connexion</h2>
-              <p className="text-[#8a9bb0] text-[13.5px] mb-7">
+              <p className="text-[#8a9bb0] text-[13.5px] mb-7 telephone:mb-5">
                 Entrez vos identifiants pour accéder à la plateforme
               </p>
 
@@ -382,14 +382,13 @@ const Login = (props) => {
 
               {/* Profil de la dernière connexion, affiché en mode Offline */}
               {!online && offlineUser && (
-                <div className="flex items-center gap-3.5 mb-6 p-4 rounded-xl" style={{ background: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                <div className="flex items-center gap-3.5 mb-6 p-4 rounded-xl telephone:flex-wrap telephone:p-3.5" style={{ background: "#f8fafc", border: "1px solid #e2e8f0" }}>
                   <Avatar alt="Avatar" src={offlineAvatar} sx={{ width: 48, height: 48, flexShrink: 0 }} />
                   <div className="flex-1 min-w-0">
-                    <div className="text-[#1a2b3c] font-bold text-[14.5px] leading-tight truncate">{offlineUser.firstAndLastName}</div>
-                    <br />
-                    <div className="text-[#8a9bb0] text-[12.5px] truncate mt-1">({offlineUser.email})</div>
+                    <div className="text-[#1a2b3c] font-bold text-[14.5px] leading-tight truncate telephone:whitespace-normal telephone:break-words">{offlineUser.firstAndLastName}</div>
+                    <div className="text-[#8a9bb0] text-[12.5px] truncate telephone:whitespace-normal telephone:break-words mt-1">({offlineUser.email})</div>
                   </div>
-                  <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+                  <div className="gpr-auth-actions-offline flex flex-col items-end gap-1.5 flex-shrink-0 telephone:basis-full telephone:flex-row telephone:justify-between telephone:items-center telephone:pt-2.5">
                     <span
                       className="text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full whitespace-nowrap"
                       style={{ background: "#fef3c7", color: "#92400e" }}
@@ -422,7 +421,7 @@ const Login = (props) => {
                     <SvgEmail />
                     <input
                       id="email" type="email"
-                      className="validate border-0 outline-none flex-1 h-full text-sm text-[#1a2b3c] bg-transparent placeholder-[#94a3b8]"
+                      className="validate border-0 outline-none flex-1 h-full text-sm telephone:text-base text-[#1a2b3c] bg-transparent placeholder-[#94a3b8]"
                       placeholder="exemple@domaine.com"
                       value={props.email || ""}
                       readOnly={!online && !!offlineUser}
@@ -445,7 +444,7 @@ const Login = (props) => {
                       id="pass"
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
-                      className="validate border-0 outline-none flex-1 h-full text-sm text-[#1a2b3c] bg-transparent"
+                      className="validate border-0 outline-none flex-1 h-full text-sm telephone:text-base text-[#1a2b3c] bg-transparent"
                       onChange={(e) => props.passChanged(e.target.value)}
                     />
                     <span onClick={toggleShowPassword} className="cursor-pointer text-[#94a3b8] flex flex-shrink-0">
@@ -494,7 +493,7 @@ const Login = (props) => {
               </form>
 
               {/* Lien création de compte - mobile uniquement */}
-              <div className="lg:hidden text-center mt-6">
+              <div className="hidden tablette:block text-center mt-6">
                 <span className="text-[#64748b] text-[13px]">Pas encore de compte ?&nbsp;</span>
                 <NavLink to="/SignUser" style={{ color: primaryColor }} className="text-[13px] font-semibold hover:underline">
                   Créer un compte
